@@ -8,9 +8,9 @@ from urllib.parse import urlsplit
 GROUPS={
  "money":{"safe","store","towatm","bank","payday","gang","fence"},
  "vehicles":{"vehicle"},
- "weapons":{"weapon","knife"},
+ "weapons":{"weapon"},
  "collection":{"flamingo","card","package","waink","magazine","meteorite","streetart","bookswap","playlist","bottle","treasure","mural"},
- "activities":{"event","stunt","race","hoop","arcade","drone","fishing","smash","basejump","range","leisure","meditation","hunting","bridge"},
+ "activities":{"knife","event","stunt","race","hoop","arcade","drone","fishing","smash","basejump","range","leisure","meditation","hunting","bridge"},
  "services":{"shop","food","civic","safehouse"},
  "transport":{"transport"},
  "secrets":{"secret","easteregg","easter-egg","mystery"},
@@ -45,6 +45,8 @@ def money_fields(kind,description,subtype=""):
     return dict(money=eligible,hidden_money=hidden and eligible,gain_min=low,gain_max=high,gain_basis=basis,requirement=requirement)
 def classify(kind,name,subtype):
     if subtype=="easter egg" or name.lower().startswith("easter egg:"):return "secrets"
+    # Knife flights are aircraft stunts, not knife weapons. Preserve the source ID.
+    if subtype=="knife flight":return "activities"
     if subtype in ("yellow loot box","scoop container"):return "money"
     if subtype in ("luxury watch","waink noflusher"):return "collection"
     if subtype in ("wyman car","car meet"):return "vehicles"
