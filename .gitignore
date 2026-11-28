@@ -20,3 +20,12 @@ preview/landmark-catalog*.json
 preview/geography.json
 tiles/
 local-data/
+
+# Reviewed decorative assets (licenses in preview/art-credits.json)
+!preview/art-hero.webp
+!preview/art-vehicles.webp
+!preview/art-secrets.webp
+!preview/art-weapons.webp
+!preview/art-collection.webp
+!preview/art-money.webp
+!preview/art-activities.webp
