@@ -40,7 +40,7 @@ function mediaGallery(point){
  rows.forEach((row,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Image "+(i+1)+" : "+row.caption);const img=document.createElement("img");img.src="./"+row.thumb;img.alt="";img.loading="lazy";img.onerror=()=>b.replaceChildren(visualIcon(point.kind));b.append(img);b.onclick=()=>show(i);controls.push(b);picks.append(b)});show(0);return gallery;
 }
 $("map-style").onclick=()=>{mapStyle=mapStyle==="atlas"?"hd":"atlas";$("map-style").setAttribute("aria-pressed",String(mapStyle==="hd"));schedule()};
-function initNavigation(){const items=[...document.querySelectorAll(".bottom-nav button")];for(const [i,b] of items.entries()){b.prepend(visualIcon(["home","map","explore","progress"][i]));b.onclick=()=>{for(const q of items)q.removeAttribute("aria-current");b.setAttribute("aria-current","true");const target=$(b.dataset.section);if(target.tagName==="DETAILS")target.open=true;target.scrollIntoView({block:"start",behavior:"instant"})}}}
+function initNavigation(){const items=[...document.querySelectorAll(".bottom-nav button")];for(const [i,b] of items.entries()){b.prepend(visualIcon(["home","map","explore","progress"][i]));b.onclick=()=>{for(const q of items)q.removeAttribute("aria-current");b.setAttribute("aria-current","true");document.body.dataset.view=b.dataset.section==="progress-panel"?"progress":"explore";const target=$(b.dataset.section);if(target.tagName==="DETAILS")target.open=true;target.scrollIntoView({block:"start",behavior:"instant"})}}}
 
 function applyTheme(){
  const dark=personal.theme!=="light",toggle=$("theme-toggle");
@@ -98,10 +98,40 @@ function completionButton(point){
  b.setAttribute("aria-label",(done?"Rouvrir « ":repeatable?"Noter un passage pour « ":"Terminer « ")+point.name+" »");
  return b;
 }
+const trackedCategories=[["collection","Collections"],["money","Argent"],["weapons","Armes"],["vehicles","Véhicules"],["activities","Activités"],["secrets","Secrets"],["missions","Missions"]];
+function browseProgress(kind){
+ const tab=document.querySelector('[data-section="discover-panel"]');
+ tab.click();$("goal").value=kind;$("radius").value="1500";$("hidedone").value="remaining";$("nearquery").value="";$("goal").dispatchEvent(new Event("change"));
+ $("discover-panel").scrollIntoView({block:"start"});
+}
+function renderProgressDashboard(known,favorites){
+ const tracking=known.filter(p=>trackedCategories.some(([k])=>k===p.kind));
+ const total=tracking.length,done=tracking.filter(checked).length;
+ const percent=total?Math.floor(done/total*100):0,fmt=n=>n.toLocaleString("fr-FR");
+ $("progress-percent").textContent=total?percent+" %":"—";
+ $("progress-ring").style.setProperty("--progress",percent+"%");
+ $("progress-ring").setAttribute("aria-label",total?fmt(done)+" sur "+fmt(total)+" objectifs cochés":"Catalogue indisponible");
+ $("progress-total").textContent=fmt(done)+" / "+fmt(total)+" objectifs";
+ $("progress-remaining").textContent=fmt(total-done)+" restants";
+ $("progress-favorites").textContent=fmt(favorites)+" favoris";
+ const grid=$("progress-categories");grid.replaceChildren();
+ for(const [kind,label] of trackedCategories){
+  const points=tracking.filter(p=>p.kind===kind);if(!points.length)continue;
+  const n=points.filter(checked).length,pct=Math.floor(n/points.length*100);
+  const card=button("",()=>browseProgress(kind));card.className="progress-category";card.style.setProperty("--category-color",visualColors[kind]||"#56718a");
+  const header=document.createElement("span");header.className="category-heading";header.append(visualIcon(kind));const name=document.createElement("strong");name.textContent=label;header.append(name);
+  const value=document.createElement("span");value.className="category-value";value.textContent=pct+" %";
+  const count=document.createElement("span");count.className="category-count";count.textContent=fmt(n)+" / "+fmt(points.length)+" cochés";
+  const bar=document.createElement("progress");bar.max=points.length;bar.value=n;bar.setAttribute("aria-label",label);
+  card.setAttribute("aria-label",label+" : "+count.textContent+". Afficher les objectifs restants");card.append(header,value,count,bar);grid.append(card);
+ }
+}
+
 function renderProgress(){
  const known=pool();
  const completed=known.filter(checked).length;
  const favorites=known.filter(point=>stateRecord(point,"favorites")?.value===true).length;
+ renderProgressDashboard(known,favorites);
  $("progress-count").textContent=`${completed} objectifs cochés · ${favorites} favoris`;
  $("undo-progress").disabled=!lastCompletion;
  undoNearby.hidden=!lastCompletion;
@@ -264,8 +294,8 @@ function renderNearby(){
  nearResult=result.points;
  const el=$("nearby");el.replaceChildren();
  $("coverage").textContent=(activityLoaded?activities.length+" fiches Open GTA 6 Map":"Catalogue d’activités indisponible")+" · "+catalog.length+" lieux GTADB · "+merged().aliases.size+" doublons d’affichage rapprochés. Sources communautaires non vérifiées individuellement.";
- $("nearcount").textContent=!data.position&&prefs.goal!=="essential"?"Indique ta position sur la carte.":nearResult.length+" affichés / "+result.total+" trouvés"+(prefs.goal==="money"?" · "+result.known+" montants documentés":"");
- if((data.position||prefs.goal==="essential")&&!nearResult.length)msg(el,prefs.limit===0?"Affichage des points désactivé.":"Aucun résultat. Essaie un rayon plus large ou une autre catégorie.");
+ $("nearcount").textContent=!data.position&&prefs.goal!=="essential"&&prefs.radius!==1500?"Indique ta position ou choisis Toute la carte.":nearResult.length+" affichés / "+result.total+" trouvés"+(prefs.goal==="money"?" · "+result.known+" montants documentés":"");
+ if((data.position||prefs.goal==="essential"||prefs.radius===1500)&&!nearResult.length)msg(el,prefs.limit===0?"Affichage des points désactivé.":"Aucun résultat. Essaie un rayon plus large ou une autre catégorie.");
  if(nearSelected&&!nearResult.some(p=>p.id===nearSelected))nearSelected=null;
  for(const [i,p] of nearResult.entries()){
   const row=document.createElement("div"),b=button("",()=>chooseNearby(p));
