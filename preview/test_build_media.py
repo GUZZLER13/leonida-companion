@@ -31,4 +31,17 @@ class MediaTests(unittest.TestCase):
     def test_hash_mismatch(self):
         (self.root/"media"/self.name).write_bytes(png(512))
         with self.assertRaises(ValueError):self.build({self.id:[self.row]})
+class DecorativeAssetTests(unittest.TestCase):
+    def test_decorative_assets(self):
+        import hashlib, json
+        from build_release import SHELL
+        root=Path(__file__).parent
+        rows=json.loads((root/"art-credits.json").read_text())
+        self.assertEqual({r["key"] for r in rows},{"hero","vehicles","secrets","weapons","collection","money","activities"})
+        for row in rows:
+            self.assertIn(row["file"],SHELL)
+            self.assertEqual(hashlib.sha256((root/row["file"]).read_bytes()).hexdigest(),row["sha256"])
+            self.assertIn(row["license"],{"CC0 1.0","CC BY 4.0","Public domain"})
+            self.assertTrue(row["source"].startswith("https://commons.wikimedia.org/wiki/File:"))
+            self.assertIn(row["source"],(root/"index.html").read_text())
 if __name__=="__main__":unittest.main()
