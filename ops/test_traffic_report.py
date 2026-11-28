@@ -31,4 +31,13 @@ class TrafficTests(unittest.TestCase):
         r=report(["null","{}","[]","bad"],ZoneInfo("UTC"),dt.date(2026,11,28))
         self.assertEqual(r["total_in_input"],0)
         self.assertEqual(r["malformed_lines"],1)
+    def test_redacted_log(self):
+        zone=ZoneInfo("UTC")
+        today=dt.date(2026,11,28)
+        stamp=dt.datetime.combine(today,dt.time(12),zone).timestamp()
+        rows=[json.dumps({"ts":stamp,"status":200}),json.dumps({"ts":stamp,"status":304}),json.dumps({"ts":stamp,"status":404}),json.dumps({"ts":stamp,"status":200,"request":{"remote_ip":"192.0.2.1"}})]
+        r=report(rows,zone,today,sanitized=True)
+        self.assertEqual(r["today"],2)
+        self.assertEqual(r["daily"][today.isoformat()]["unspecified"],2)
+        self.assertNotIn("192.0.2.1",json.dumps(r))
 if __name__=="__main__":unittest.main()
