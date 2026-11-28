@@ -21,3 +21,4 @@ jobs:
           node --check preview/sw.js
           python preview/test_landmark_catalog.py
           python preview/test_catalog_refresh.py
+          python preview/test_geography_detail.py
