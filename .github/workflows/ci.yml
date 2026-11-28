@@ -22,3 +22,4 @@ jobs:
           python preview/test_landmark_catalog.py
           python preview/test_catalog_refresh.py
           python preview/test_geography_detail.py
+          python preview/test_build_media.py
