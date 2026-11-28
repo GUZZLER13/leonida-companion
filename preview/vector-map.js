@@ -2,8 +2,8 @@
 (function (root) {
   "use strict";
   const palettes = {
-    dark: { sea: "#162a31", land: "#263b3b", shore: "#577371", minor: "#586966", street: "#78827b", main: "#aeb5a1", highway: "#d8d1a5" },
-    light: { sea: "#c8e6e8", land: "#e8e9d8", shore: "#a4b8ab", minor: "#adb5a1", street: "#ffffff", main: "#fffbed", highway: "#cfab72" },
+    dark: { sea: "#073542", land: "#315d35", shore: "#38c9bc", minor: "#719774", street: "#b2c2a1", main: "#e7dac0", highway: "#f3c971" },
+    light: { sea: "#b3e5e6", land: "#d5e4bf", shore: "#59a99f", minor: "#9aa993", street: "#ffffff", main: "#fffbed", highway: "#c4984e" },
   };
   const weights = { minor: .65, street: .9, main: 1.3, highway: 1.9 };
 
