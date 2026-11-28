@@ -18,7 +18,7 @@ function options(o){
 }
 function select(points,position,config,query="",done=[]){
  const o=options(config),q=normalize(query).trim(),completed=new Set(done),seen=new Set();
- const overview=!valid(position)&&o.goal==="essential";
+ const overview=!valid(position)&&(o.goal==="essential"||o.radius===1500);
  if(!valid(position)&&!overview)return {total:0,points:[]};
  const rows=[];
  for(const p of points){
@@ -56,7 +56,7 @@ function select(points,position,config,query="",done=[]){
   }
   return {total:rows.length,known:rows.filter(p=>p.knownGain).length,points:selected,overview};
  }
- const byDistance=(a,b)=>a.distance-b.distance||a.id.localeCompare(b.id);
+ const byDistance=(a,b)=>(a.distance??0)-(b.distance??0)||a.name.localeCompare(b.name,"fr")||a.id.localeCompare(b.id);
  rows.sort((a,b)=>{if(o.goal!=="money"||o.moneySort==="near")return byDistance(a,b);if(a.blocked!==b.blocked)return Number(a.blocked)-Number(b.blocked);if(o.moneySort==="rate"){const ar=Number.isFinite(a.observation?.rate),br=Number.isFinite(b.observation?.rate);if(ar!==br)return Number(br)-Number(ar);if(ar&&a.observation.rate!==b.observation.rate)return b.observation.rate-a.observation.rate;return byDistance(a,b)}if(a.knownGain!==b.knownGain)return Number(b.knownGain)-Number(a.knownGain);if(a.knownGain){const k=o.moneySort==="minimum"?"gain_min":"gain_max";if(a[k]!==b[k])return b[k]-a[k]}return byDistance(a,b)});
  return {total:rows.length,known:rows.filter(p=>p.knownGain).length,points:rows.slice(0,o.limit)};
 }

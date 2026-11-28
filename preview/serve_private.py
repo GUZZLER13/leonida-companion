@@ -43,10 +43,14 @@ def make_handler(root,tiles):
             if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"):
                 self.send_error(403);return
             p=urlsplit(self.path).path
-            if p in ("/landmark-catalog.json","/activity-catalog.json","/geography.json"):
+            if p in ("/landmark-catalog.json","/activity-catalog.json","/geography.json","/media-catalog.json"):
                 f=root/p[1:]
-                if not f.is_file() or f.stat().st_size>5_000_000:self.send_error(404);return
+                if not f.is_file() or f.stat().st_size>(8_000_000 if p=="/geography.json" else 5_000_000):self.send_error(404);return
                 self.reply(f.read_bytes(),"application/json");return
+            if re.fullmatch(r"/media/[a-f0-9]{64}\.(png|jpg|webp)",p):
+                f=root/p[1:]
+                if f.is_symlink() or f.resolve().parent!=(root/"media").resolve() or not f.is_file() or not 0<f.stat().st_size<=2_000_000:self.send_error(404);return
+                self.reply(f.read_bytes(),{"png":"image/png","jpg":"image/jpeg","webp":"image/webp"}[f.suffix[1:]]);return
             if p=="/sw.js":
                 self.reply(worker(),"text/javascript; charset=utf-8");return
             if p in icons:
