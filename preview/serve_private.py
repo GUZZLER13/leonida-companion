@@ -8,8 +8,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 def make_handler(root,tiles):
-    root=Path(root).resolve(strict=True);tiles=Path(tiles).resolve(strict=True)
-    source=json.loads((tiles/"manifest.json").read_text(encoding="utf-8-sig"))
+    root=Path(root).resolve(strict=True);tiles=Path(tiles).resolve(strict=True) if tiles else None
+    source=json.loads((tiles/"manifest.json").read_text(encoding="utf-8-sig")) if tiles else {"version":2,"packs":[],"tiles":{},"style":"demo","source":"No game imagery"}
     if source.get("version")!=2:raise ValueError("unsupported manifest")
     packs=source["packs"]
     files={}
@@ -23,9 +23,9 @@ def make_handler(root,tiles):
         if not m or not isinstance(v,list) or len(v)!=3 or any(type(x) is not int for x in v):continue
         i,o,n=v
         if i in files and 0<=o and 0<n<=200000 and o+n<=files[i][1] and max(int(m[2]),int(m[3]))<4*2**int(m[1]):entries[k]=v
-    if not entries:raise ValueError("no valid local tiles")
+    if tiles and not entries:raise ValueError("no valid local tiles")
     levels=sorted({int(k.split("/")[0]) for k in entries})
-    manifest=json.dumps({**source,"tiles":entries,"minLevel":levels[0]},separators=(",",":")).encode()
+    manifest=json.dumps({**source,"tiles":entries,"minLevel":levels[0] if levels else 0},separators=(",",":")).encode()
     by_name={p.name:(p,n) for p,n in files.values()}
     static={"/":("index.html","text/html; charset=utf-8"),"/index.html":("index.html","text/html; charset=utf-8"),"/manual-map-model.js":("manual-map-model.js","text/javascript; charset=utf-8"),"/manual-map-app.js":("manual-map-app.js","text/javascript; charset=utf-8"),"/nearby-model.js":("nearby-model.js","text/javascript; charset=utf-8"),"/money-journal.js":("money-journal.js","text/javascript; charset=utf-8"),"/circuit-model.js":("circuit-model.js","text/javascript; charset=utf-8"),"/pwa.js":("pwa.js","text/javascript; charset=utf-8"),"/manifest.webmanifest":("manifest.webmanifest","application/manifest+json")}
     icons={f"/icon-{n}.png":png(n) for n in (192,512)}
@@ -77,7 +77,7 @@ def make_handler(root,tiles):
     return Handler
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--tiles",required=True,type=Path);p.add_argument("--port",type=int,default=18782);p.add_argument("--auto-catalog",action="store_true",help="Refresh licensed community data every six hours");args=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--tiles",type=Path);p.add_argument("--port",type=int,default=18782);p.add_argument("--auto-catalog",action="store_true",help="Refresh licensed community data every six hours");args=p.parse_args()
     handler=make_handler(Path(__file__).parent,args.tiles)
     with ThreadingHTTPServer(("127.0.0.1",args.port),handler) as server:
         if args.auto_catalog:start_catalog_refresh(Path(__file__).parent/"activity-catalog.json")

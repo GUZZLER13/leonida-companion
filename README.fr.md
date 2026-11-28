@@ -13,6 +13,10 @@ Compagnon cartographique interactif indépendant et open source pour GTA VI, ave
 - Actualisation communautaire contrôlée et sauvegarde avant remplacement.
 - Descriptions françaises lorsque les traductions sont disponibles.
 
+## D?marrage rapide
+
+T?l?charger le ZIP du d?p?t depuis GitHub et le d?compresser. Installer Python 3.10 ou sup?rieur. Sous Windows, double-cliquer sur **start-windows.bat** ; sous macOS/Linux, lancer **python3 start.py**. Le navigateur s?ouvre automatiquement. Au premier lancement, le catalogue communautaire ouvert est t?l?charg? sans cl? API. Sans tuiles, une grille clairement identifi?e permet d?essayer les filtres, points et suivi personnel. Pour un fond HD autoris?, lancer `python start.py --tiles chemin/tuiles`.
+
 ## Installation locale
 
 Prérequis : Python 3.10+ et Node.js 20+ pour les tests. Aucune clé API.

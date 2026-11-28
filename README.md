@@ -12,6 +12,10 @@ An independent, open-source, French-first interactive map companion for GTA VI. 
 - Community catalogue refresh with validation and rollback.
 - French descriptions where editorial translations are available.
 
+## Quick start
+
+Download the repository ZIP from GitHub and extract it. Install Python 3.10 or newer. Double-click **start-windows.bat** on Windows, or run **python3 start.py** on macOS/Linux. The browser opens automatically. The first launch downloads the open community location catalogue; no API key is required. Without map tiles, a clearly labelled coordinate grid lets you try the filters, markers and personal tracking. To use an authorized HD map bundle, run `python start.py --tiles path/to/tile-bundle`.
+
 ## Local development
 
 Requirements: Python 3.10+ and Node.js 20+ for tests. No API keys.
