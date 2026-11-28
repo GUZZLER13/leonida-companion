@@ -2,10 +2,10 @@
 (function (root) {
   "use strict";
   const palettes = {
-    dark: { sea: "#073542", land: "#315d35", shore: "#38c9bc", minor: "#719774", street: "#b2c2a1", main: "#e7dac0", highway: "#f3c971" },
+    dark: { sea: "#062a39", land: "#396639", shore: "#4be1d1", minor: "#78946e", street: "#b6b6a8", main: "#d8c5a8", highway: "#e4b650" },
     light: { sea: "#b3e5e6", land: "#d5e4bf", shore: "#59a99f", minor: "#9aa993", street: "#ffffff", main: "#fffbed", highway: "#c4984e" },
   };
-  const weights = { minor: .65, street: .9, main: 1.3, highway: 1.9 };
+  const weights = { minor: .45, street: .60, main: .90, highway: 1.25 };
 
   function draw(ctx, atlas, view, width, height, theme) {
     const style = palettes[theme] || palettes.dark;
@@ -21,25 +21,34 @@
         if (close) ctx.closePath();
       }
     };
-    ctx.fillStyle = style.sea;
+    const light=theme==="light";
+    const ocean=ctx.createLinearGradient(0,0,width,height);
+    ocean.addColorStop(0,light?"#c5eeee":"#0b4551");
+    ocean.addColorStop(.5,style.sea);
+    ocean.addColorStop(1,light?"#92cbd2":"#031b2d");
+    ctx.fillStyle = ocean;
     ctx.fillRect(0, 0, width, height);
     const detail=atlas.surface||{};
-    const light=theme==="light";
-    const layerColors=light?{shallow:"#8cd9d3",park:"#a7c78c",urban:"#ded1cf",paved:"#b3b9b5",building:"#b1a8b6",sand:"#f6e4b4"}:{shallow:"#126d75",park:"#244c32",urban:"#716b76",paved:"#8c8d94",building:"#a49aab",sand:"#c9af72"};
+    const layerColors=light?{shallow:"#8cd9d3",park:"#a7c78c",urban:"#ded1cf",paved:"#b3b9b5",building:"#b1a8b6",sand:"#f6e4b4"}:{shallow:"#13898c",park:"#234a30",urban:"#6e667a",paved:"#8a8791",building:"#b0a2b5",sand:"#e1c386"};
     const layer=(name)=>{ctx.fillStyle=layerColors[name];ctx.beginPath();for(const area of detail[name]||[])if(visible(area))trace(area[4],true);ctx.fill("evenodd")};
     layer("shallow");
-    ctx.fillStyle = style.land;
+    const terrain=ctx.createLinearGradient(0,0,width,height);
+    terrain.addColorStop(0,light?"#e5e8bd":"#4b7339");terrain.addColorStop(.52,style.land);terrain.addColorStop(1,light?"#bad7aa":"#284f32");
+    ctx.fillStyle = terrain;
     ctx.strokeStyle = style.shore;
     ctx.lineWidth = .7;
     ctx.beginPath();
     for (const area of atlas.land) if (visible(area)) trace(area[4], true);
-    ctx.fill("evenodd");ctx.stroke();
-    for(const name of ["park","urban","paved","sand","building"])if(name!=="building"||scale>=.8)layer(name);
+    ctx.save();
+    if(!light){ctx.shadowColor="#16dfd2";ctx.shadowBlur=9;ctx.strokeStyle="#178a91";ctx.lineWidth=3;ctx.stroke()}
+    ctx.restore();ctx.fill("evenodd");ctx.stroke();
+    for(const name of ["park","urban","paved","sand","building"])if(name!=="building"||scale>=.45)layer(name);
     ctx.lineJoin = "round";ctx.lineCap = "round";
     for (const [kind, weight] of Object.entries(weights)) {
-      if ((kind === "minor" && scale < 2.4) || (kind === "street" && scale < .7)) continue;
+      if ((kind === "minor" && scale < 1.15) || (kind === "street" && scale < .38)) continue;
       ctx.beginPath();
       for (const road of atlas.roads[kind] || []) if (visible(road)) trace(road[4]);
+      if(kind==="main"||kind==="highway"){ctx.strokeStyle=light?"#a58c6b":"#344032";ctx.lineWidth=weight+1.2;ctx.stroke()}
       ctx.strokeStyle = style[kind];
       ctx.lineWidth = weight * Math.min(1.7, Math.max(1, scale / 3));
       ctx.stroke();
