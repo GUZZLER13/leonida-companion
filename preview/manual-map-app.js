@@ -9,7 +9,7 @@ let prefs=personal.prefs,journal=personal.journal,lastCompletion=null;
 if(!prefs.rememberGoal)prefs=N.options({...prefs,goal:"essential",subtype:""});
 const spoilerReveals=new Set();
 const visibleSpoiler=point=>!point.spoiler||spoilerReveals.has(point.id)||["details","solution"].includes(prefs.spoilerLevel);
-const nearColors={money:"#a9e8a0",vehicles:"#71d0ff",weapons:"#f6a498",collection:"#c8b2ff",secrets:"#ffd38c",activities:"#f2b3d0",missions:"#edeb9a",explore:"#a6dfc1",services:"#ffe3a3",transport:"#a4cef5",other:"#f2f4f2"};
+const nearColors={money:"#b98113",vehicles:"#c8328d",weapons:"#9045c1",collection:"#7251cb",secrets:"#8050b3",activities:"#17805c",missions:"#b38432",explore:"#237ba2",services:"#a57948",transport:"#347e9e",other:"#738192"};
 const catalogLabels={explore:"Découverte",services:"Commerces et services",transport:"Transports",lodging:"Hébergements et planques",infrastructure:"Infrastructures",public:"Bâtiments publics",buildings:"Bâtiments",geography:"Repères géographiques"};
 const hint=s=>$("hint").textContent=s;
 function currentPersonal(){return {...personal,map:data,prefs,journal,circuit:{enabled:circuitEnabled}}}
@@ -33,7 +33,7 @@ function applyTheme(){
 }
 $("theme-toggle").onclick=()=>{personal.theme=personal.theme==="light"?"dark":"light";applyTheme();store()};
 function size(){return [c.clientWidth,c.clientHeight]}
-function overview(){let [w,h]=size();view={x:416,y:480,scale:Math.min(w/640,h/800)*.95};schedule()}
+function overview(){let [w,h]=size();view={x:400.25,y:488.315,scale:Math.min(Math.max(1,w-28)/378,Math.max(1,h-28)/547)};schedule()}
 function zoom(f,x=c.clientWidth/2,y=c.clientHeight/2){let [w,h]=size();view=M.constrain(M.zoomAt(view,w,h,x,y,f,Math.min(w,h)/1200,64),w,h);schedule()}
 function focus(p){let [w,h]=size();view={x:p.x,y:p.y,scale:Math.max(view.scale,4)};schedule()}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
@@ -358,6 +358,17 @@ function tile(k){let a=cache.get(k);if(a){cache.delete(k);cache.set(k,a)}return 
 function request(k,priority){if(manifest.tiles[k]&&!cache.has(k))wanted.set(k,Math.min(priority,wanted.get(k)??Infinity))}
 function pump(){while(active<8&&wanted.size){let k=[...wanted].reduce((a,b)=>a[1]<=b[1]?a:b)[0];wanted.delete(k);if(cache.has(k))continue;let [pack,offset,length]=manifest.tiles[k],name=manifest.packs[pack];if(!/^level-[0-6]-[0-9]+\.bin$/.test(name)||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(length)||length<1||length>200000)continue;let entry={loading:true};cache.set(k,entry);active++;fetch("./game-tiles/"+name,{headers:{Range:"bytes="+offset+"-"+(offset+length-1)}}).then(async r=>{if(r.status!==206||!(r.headers.get("content-range")||"").startsWith("bytes "+offset+"-"+(offset+length-1)+"/"))throw Error("range");let blob=await r.blob();if(blob.size!==length)throw Error("tile");return createImageBitmap(blob)}).then(img=>{entry.img=img}).catch(()=>{failed=true;entry.failed=true}).finally(()=>{entry.loading=false;active--;trim();schedule();pump()})}}
 function trim(){for(let [k,t] of cache){if(cache.size<=256)break;if(!t.loading){t.img?.close();cache.delete(k)}}}
+function drawObjectiveMarker(p,w,h){
+ const a=M.screenAt(view,w,h,p),done=checked(p),r=p.id===nearSelected?15:12;
+ if(a.x<-r||a.x>w+r||a.y<-r||a.y>h+r)return;
+ ctx.save();ctx.translate(a.x,a.y);ctx.beginPath();ctx.moveTo(0,5);ctx.lineTo(-6,0);ctx.lineTo(6,0);ctx.closePath();ctx.fillStyle=done?"#168650":nearColors[p.kind]||"#50627a";ctx.fill();
+ ctx.beginPath();ctx.arc(0,-r*.5,r,0,Math.PI*2);ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=p.id===nearSelected?14:4;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=done?"#adffd0":"#ffffffba";ctx.lineWidth=1.5;ctx.stroke();
+ ctx.translate(-r*.58,-r*1.08);ctx.scale(r*1.16/24,r*1.16/24);ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";
+ const icon=done?'<path d="m4 12 5 5 11-11"/>':visualIcons[p.kind]||visualIcons.explore;
+ for(const m of icon.matchAll(/<path d="([^"]+)"/g))ctx.stroke(new Path2D(m[1]));
+ for(const m of icon.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)){ctx.beginPath();ctx.arc(+m[1],+m[2],+m[3],0,2*Math.PI);ctx.stroke()}
+ ctx.restore();
+}
 function dot(p,color,r){let a=M.screenAt(view,...size(),p);ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#10171a";ctx.lineWidth=2;ctx.stroke()}
 function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio)){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#2d8ba7";ctx.fillRect(0,0,w,h);let count=0;wanted.clear();
  if(geography)G.draw(ctx,geography,view,w,h,personal.theme);
@@ -368,7 +379,7 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
   :geography?"Atlas couleur · Open GTA 6 Map":manifest?.style==="demo"?"Grille de découverte":failed?"Fond indisponible":"Chargement de la carte…";
  if($("showcatalog").checked&&view.scale>=2){let seen=new Set();for(let p of catalogMatches()){let a=M.screenAt(view,w,h,p);if(a.x<0||a.y<0||a.x>w||a.y>h)continue;let k=Math.floor(a.x/18)+":"+Math.floor(a.y/18);if(seen.has(k))continue;seen.add(k);dot(p,"#fff0ac",3)}}if(catalogSelection){dot(catalogSelection,"#f4cf88",8)}
 
- for(let [i,p] of nearResult.entries()){if(p.hintOnly)continue;let a=M.screenAt(view,w,h,p),done=checked(p);dot(p,done?"#90e5a8":nearColors[p.kind]||"#d8ef78",p.id===nearSelected?12:9);ctx.font=done?"bold 12px system-ui":"bold 10px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#142027";ctx.fillText(done?"✓":String(i+1),a.x,a.y)}
+ for(const p of nearResult){if(p.hintOnly)continue;drawObjectiveMarker(p,w,h)}
  if(data.position){dot(data.position,"#78c5ff",9);dot(data.position,"#eaf6ff",4)}
  if(mode&&draft)dot(draft,"#d8ef78",8);
  if(formPoint)dot(formPoint,"#d8ef78",8);
