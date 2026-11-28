@@ -23,9 +23,17 @@ def header(request, name):
             return " ".join(v for v in value if isinstance(v, str)) if isinstance(value, list) else value if isinstance(value, str) else ""
     return ""
 
-def classify(event, zone):
+def classify(event, zone, sanitized=False):
     if not isinstance(event, dict):
         return None
+    if sanitized:
+        # Dedicated Caddy log: request matching occurred before redaction.
+        if "request" in event or event.get("status") not in (200, 304):
+            return None
+        stamp = event.get("ts")
+        if type(stamp) not in (int, float):
+            return None
+        return dt.datetime.fromtimestamp(stamp, zone).date().isoformat(), "unspecified"
     request = event.get("request")
     if not isinstance(request, dict) or request.get("method") != "GET":
         return None
@@ -52,7 +60,7 @@ def classify(event, zone):
     device = "mobile_or_tablet" if re.search(r"mobile|android|iphone|ipad|tablet", agent, re.I) else "other"
     return day, device
 
-def report(lines, zone, today=None):
+def report(lines, zone, today=None, sanitized=False):
     today = today or dt.datetime.now(zone).date()
     days = collections.defaultdict(collections.Counter)
     malformed = 0
@@ -61,7 +69,7 @@ def report(lines, zone, today=None):
             malformed += 1
             continue
         try:
-            row = classify(json.loads(line), zone)
+            row = classify(json.loads(line), zone, sanitized)
             if row:
                 day, device = row
                 if day <= today.isoformat():
@@ -85,5 +93,6 @@ def report(lines, zone, today=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timezone", default="UTC")
+    parser.add_argument("--sanitized", action="store_true", help="Only use with a dedicated prefiltered and redacted log")
     args = parser.parse_args()
-    print(json.dumps(report(sys.stdin, ZoneInfo(args.timezone)), indent=2, ensure_ascii=False))
+    print(json.dumps(report(sys.stdin, ZoneInfo(args.timezone), sanitized=args.sanitized), indent=2, ensure_ascii=False))
