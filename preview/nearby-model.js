@@ -6,7 +6,7 @@ const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
 const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1024&&p.y>=0&&p.y<=1024;
 function options(o){
  o=o||{};
- const spoilerLevel=["none","hints","details","solution"].includes(o.spoilerLevel)?o.spoilerLevel:o.spoilers===true?"solution":"none";
+ const spoilerLevel=["none","hints","details","solution"].includes(o.spoilerLevel)?o.spoilerLevel:o.spoilers===true?"solution":"details";
  const progress=["remaining","all","finished"].includes(o.progress)?o.progress:o.hideDone!==false?"remaining":"all";
  return {goal:Object.hasOwn(types,o.goal)?o.goal:"essential",rememberGoal:o.rememberGoal===true,
   limit:limits.includes(o.limit)?o.limit:10,radius:radii.includes(o.radius)?o.radius:25,
