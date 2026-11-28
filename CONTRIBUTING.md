@@ -1,0 +1,5 @@
+# Contributing
+
+English and French contributions are welcome. Open an issue or fork the repository and submit a pull request. For new discoveries, include a stable source URL, game version/platform, coordinates and coordinate system, access conditions, whether a reward is unique or repeatable, and confidence. Distinguish actual observations from estimates. Never invent missing rewards, rarity or coordinates.
+
+Use a small focused PR, add tests, and describe what changed. Run `node tests/test_manual_map.cjs` and the other `tests/test_*.cjs` files, plus `python preview/test_landmark_catalog.py` and `python preview/test_catalog_refresh.py`. Do not include personal data, credentials, local exports, private game screenshots, copied proprietary maps or unlicensed content. Keep sources and attribution. Contributions to code are under MIT; adapted licensed data under its applicable license. Respect others; no harassment or spam. Maintainers review changes before merging; community submissions are never executed automatically.

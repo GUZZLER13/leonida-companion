@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict"),N=require("../preview/nearby-model.js");
+const p={x:500,y:500},base={kind:"money",x:501,y:500,name:"Test"};
+const rows=[{...base,id:"small",gain_min:100,gain_max:300,gain_basis:"source_take_range"},{...base,id:"large",x:510,gain_min:500,gain_max:1200,gain_basis:"source_take_range"},{...base,id:"vault",gain_min:10000,gain_max:20000,gain_basis:"source_take_range",requirement:"vault_unlock"},{...base,id:"hidden",kind:"collection",money:true,hidden_money:true,gain_min:800,gain_max:800,gain_basis:"source_hidden_amount"},{...base,id:"unknown",gain_max:999999}];
+const get=o=>N.select(rows,p,{goal:"money",radius:25,limit:10,...o}).points.map(x=>x.id);
+assert.deepEqual(get({}),["large","hidden","small","unknown"]);
+assert.deepEqual(get({moneySort:"minimum"}),["hidden","large","small","unknown"]);
+assert.deepEqual(get({hiddenMoney:false}),["large","small","unknown"]);
+assert.deepEqual(get({knownOnly:true}),["large","hidden","small"]);
+assert.equal(get({jammer:true,vault:true})[0],"vault");
+assert.equal(get({jammer:true}).includes("vault"),false);
+assert.equal(get({showLocked:true}).at(-1),"vault");
+assert.equal(get({limit:0}).length,0);
+assert.equal(N.select(rows,p,{goal:"collection",radius:25,limit:10}).points[0].id,"hidden");
+console.log("9 money assertions passed");

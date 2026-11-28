@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict"),N=require("../preview/nearby-model.js");
+const p={x:500,y:500},base={name:"Test",x:501,y:500};
+const rows=[{...base,id:"geo",kind:"geography"},{...base,id:"bank",kind:"money",gain_min:1000,gain_max:10000,gain_basis:"source_take_range"},{...base,id:"locked",kind:"money",gain_min:2000,gain_max:30000,gain_basis:"source_take_range",requirement:"vault_unlock"},{...base,id:"gun",kind:"weapons",frLabel:"Arme unique"},{...base,id:"secret",kind:"secrets",description_fr:"Description"},{...base,id:"car",kind:"vehicles",frLabel:"Véhicule remarquable"},{...base,id:"far",kind:"secrets",x:800,description:"Secret"},{...base,id:"uncertain",kind:"money"}];
+assert.equal(N.options(null).goal,"essential");
+assert.equal(N.options(null).rememberGoal,false);
+let a=N.select(rows,p,{});assert.equal(a.points.length,4);assert.equal(new Set(a.points.map(p=>p.highlight.group)).size,4);
+assert(!a.points.some(p=>["geo","locked","far","uncertain"].includes(p.id)));
+assert.equal(N.select(rows,null,{}).overview,true);
+assert.equal(N.select(rows,null,{}).points.length,5);
+assert.equal(N.select(rows,p,{limit:0}).points.length,0);
+assert(!N.select(rows,p,{},"",["gun"]).points.some(p=>p.id==="gun"));
+assert(N.select(rows,p,{jammer:true,vault:true}).points.some(p=>p.id==="locked"));
+assert.equal(N.select(rows,p,{goal:"geography"}).points[0].id,"geo");
+console.log("11 essential assertions passed");

@@ -1,0 +1,18 @@
+const assert=require("node:assert/strict"),N=require("../preview/nearby-model.js");
+const p={x:500,y:500};
+const rows=Array.from({length:30},(_,i)=>({id:"v"+i,name:"Vehicule "+i,kind:"vehicles",x:500+i,y:500,area:"Rockridge"}));
+rows.push({id:"w1",name:"Arme",kind:"weapons",x:501,y:500});
+rows.push({...rows[0]});
+assert.equal(N.select(rows,p,{goal:"vehicles",radius:25,limit:5}).points.length,5);
+assert.equal(N.select(rows,p,{goal:"vehicles",radius:25,limit:5}).total,26);
+assert.equal(N.select(rows,p,{goal:"vehicles",radius:25,limit:0}).points.length,0);
+assert.equal(N.select(rows,p,{goal:"vehicles",radius:25,limit:20}).points.length,20);
+assert.deepEqual(N.select(rows,p,{goal:"weapons",radius:25,limit:10}).points.map(p=>p.id),["w1"]);
+assert.equal(N.select(rows,p,{goal:"vehicles",radius:8,limit:100}).total,9);
+assert.equal(N.select(rows,p,{goal:"vehicles",radius:8,limit:100},"rockridge",["v0"]).total,8);
+assert.equal(N.select(rows,p,{goal:"vehicles",radius:8,limit:100,hideDone:false},"",["v0"]).points[0].done,true);
+assert.equal(N.select(rows,p,{goal:"secrets",radius:1500,limit:100}).total,0);
+assert.equal(N.select(rows,null,{}).points.length,0);
+assert.equal(N.options({limit:9999,radius:-5}).limit,10);
+assert.equal(N.options({limit:9999,radius:-5}).radius,25);
+console.log("12 nearby assertions passed");

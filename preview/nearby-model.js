@@ -1,0 +1,63 @@
+/* One ranked result set shared by map and list. No invented gains or distances. */
+(function(root){"use strict";
+const types={essential:"L’essentiel",all:"Tout",money:"Gagner de l’argent",vehicles:"Véhicules",weapons:"Armes",collection:"Collections",secrets:"Secrets",activities:"Activités",missions:"Missions",explore:"Exploration",services:"Services",transport:"Transports",lodging:"Hébergements et planques",infrastructure:"Infrastructures",public:"Bâtiments publics",buildings:"Bâtiments",geography:"Repères géographiques",personal:"Repères personnels"};
+const limits=[0,5,10,20,50,100,200],radii=[8,25,75,200,1500];
+const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1024&&p.y>=0&&p.y<=1024;
+function options(o){o=o||{};return {goal:Object.hasOwn(types,o.goal)?o.goal:"essential",rememberGoal:o.rememberGoal===true,limit:limits.includes(o.limit)?o.limit:10,radius:radii.includes(o.radius)?o.radius:25,hideDone:o.hideDone!==false,spoilers:o.spoilers===true,moneySort:["maximum","minimum","near","rate"].includes(o.moneySort)?o.moneySort:"maximum",hiddenMoney:o.hiddenMoney!==false,knownOnly:o.knownOnly===true,jammer:o.jammer===true,vault:o.vault===true,showLocked:o.showLocked===true,subtype:typeof o.subtype==="string"?o.subtype.slice(0,150):"",repeatFilter:["all","repeatable","unique","unknown"].includes(o.repeatFilter)?o.repeatFilter:"all"}}
+function select(points,position,config,query="",done=[]){
+ const o=options(config),q=normalize(query).trim(),completed=new Set(done),seen=new Set();
+ const overview=!valid(position)&&o.goal==="essential";
+ if(!valid(position)&&!overview)return {total:0,points:[]};
+ const rows=[];
+ for(const p of points){
+  if(!valid(p)||typeof p.id!=="string"||seen.has(p.id)||typeof p.name!=="string"||!Object.hasOwn(types,p.kind)||["all","essential"].includes(p.kind))continue;
+  seen.add(p.id);
+  if(o.hideDone&&completed.has(p.id)||!["all","essential"].includes(o.goal)&&(o.goal==="money"?!(p.kind==="money"||p.money===true):p.kind!==o.goal)||q&&!normalize(p.name+" "+(p.area||"")+" "+(p.label||"")).includes(q))continue;
+  const known=Number.isFinite(p.gain_min)&&Number.isFinite(p.gain_max)&&p.gain_min>0&&p.gain_max>=p.gain_min&&["source_take_range","source_hidden_amount"].includes(p.gain_basis);
+  const blocked=(p.requirement==="jammer"&&!o.jammer)||(p.requirement==="vault_unlock"&&(!o.vault||!o.jammer));
+  if(o.goal==="money"&&(o.repeatFilter!=="all"&&p.repeat!==o.repeatFilter||!o.hiddenMoney&&p.hidden_money||o.knownOnly&&!known||!o.showLocked&&blocked))continue;
+  if(o.goal!=="essential"&&o.subtype&&p.frLabel!==o.subtype)continue;
+  const distance=overview?null:Math.hypot(p.x-position.x,p.y-position.y);
+  if(!overview&&distance>o.radius)continue;
+  let highlight=null;
+  if(o.goal==="essential"){
+   if(blocked||completed.has(p.id))continue;
+   if(known&&p.gain_max>=1000)highlight={group:"money",weight:p.gain_max>=10000?5:4,reason:"Butin chiffré par la source"};
+   else if(p.kind==="weapons"&&p.frLabel==="Arme unique")highlight={group:"weapons",weight:5,reason:"Arme signalée comme unique"};
+   else if(p.kind==="secrets"&&(p.description_fr||p.description))highlight={group:"secrets",weight:4,reason:"Secret documenté par la communauté"};
+   else if(p.kind==="vehicles"&&p.frLabel==="Véhicule remarquable")highlight={group:"vehicles",weight:3,reason:"Véhicule signalé comme remarquable"};
+   else if(p.kind==="collection"&&p.type==="treasure"&&p.description)highlight={group:"collection",weight:3,reason:"Trésor décrit par la source"};
+   if(!highlight)continue;
+  }
+  rows.push({...p,distance,knownGain:known,blocked,highlight,done:completed.has(p.id)});
+ }
+ if(o.goal==="essential"){
+  // Editorial priority, not a verified ranking of rarity or value.
+  const groups=new Map();
+  for(const p of rows){if(!groups.has(p.highlight.group))groups.set(p.highlight.group,[]);groups.get(p.highlight.group).push(p)}
+  const order=(a,b)=>b.highlight.weight-a.highlight.weight||Number(b.confidence==="community")-Number(a.confidence==="community")||(a.distance??0)-(b.distance??0)||a.id.localeCompare(b.id);
+  for(const g of groups.values())g.sort(order);
+  const selected=[];while(selected.length<o.limit){
+   const heads=[...groups.values()].filter(g=>g.length).sort((a,b)=>order(a[0],b[0]));if(!heads.length)break;
+   for(const g of heads){if(selected.length>=o.limit)break;let i=0;if(overview&&selected.length){const diverse=g.findIndex(p=>selected.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=18));if(diverse>=0)i=diverse}selected.push(g.splice(i,1)[0])}
+  }
+  return {total:rows.length,known:rows.filter(p=>p.knownGain).length,points:selected,overview};
+ }
+ const byDistance=(a,b)=>a.distance-b.distance||a.id.localeCompare(b.id);
+ rows.sort((a,b)=>{if(o.goal!=="money"||o.moneySort==="near")return byDistance(a,b);if(a.blocked!==b.blocked)return Number(a.blocked)-Number(b.blocked);if(o.moneySort==="rate"){const ar=Number.isFinite(a.observation?.rate),br=Number.isFinite(b.observation?.rate);if(ar!==br)return Number(br)-Number(ar);if(ar&&a.observation.rate!==b.observation.rate)return b.observation.rate-a.observation.rate;return byDistance(a,b)}if(a.knownGain!==b.knownGain)return Number(b.knownGain)-Number(a.knownGain);if(a.knownGain){const k=o.moneySort==="minimum"?"gain_min":"gain_max";if(a[k]!==b[k])return b[k]-a[k]}return byDistance(a,b)});
+ return {total:rows.length,known:rows.filter(p=>p.knownGain).length,points:rows.slice(0,o.limit)};
+}
+// Merge only a unique exact normalized name, same category, very close location.
+function mergeCatalogs(activities,landmarks){
+ const key=p=>normalize(p.name).replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ const index=rows=>{let m=new Map();for(const p of rows){if(!valid(p)||typeof p.name!=="string")continue;let k=key(p);if(!k)continue;if(!m.has(k))m.set(k,[]);m.get(k).push(p)}return m};
+ const a=index(activities),b=index(landmarks),aliases=new Map(),combined=[];
+ for(const [k,ps] of a){const qs=b.get(k);if(ps.length!==1||qs?.length!==1)continue;const p=ps[0],q=qs[0];if(p.kind!==q.kind||Math.hypot(p.x-q.x,p.y-q.y)>.25)continue;aliases.set(q.id,p.id)}
+ const reverse=new Map([...aliases].map(([k,v])=>[v,k]));
+ for(const p of activities)combined.push(reverse.has(p.id)?{...p,aliasIds:[reverse.get(p.id)],sources:[p.source,"GTADB"]}:p);
+ for(const p of landmarks)if(!aliases.has(p.id))combined.push(p);
+ return {points:combined,aliases};
+}
+const api={types,limits,radii,options,select,mergeCatalogs};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaNearby=api;
+})(typeof globalThis!=="undefined"?globalThis:this);

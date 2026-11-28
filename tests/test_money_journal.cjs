@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict"),J=require("../preview/money-journal.js");
+const b=J.read(null),a={gain:1000,cost:100,minutes:10,repeat:"repeatable",at:"2026-11-28"};
+J.record(b,"x",a);J.record(b,"x",{...a,gain:500,cost:0,minutes:5});
+assert.equal(J.stats(b.entries.x).net,700);
+assert.equal(J.stats(b.entries.x).rate,1400/15);
+assert.equal(J.enrich({id:"x"},b).repeat,"repeatable");
+assert.equal(J.enrich({id:"y"},b).observation,null);
+assert.throws(()=>J.record(b,"x",{...a,minutes:0}));
+assert.throws(()=>J.record(b,"x",{...a,gain:-1}));
+assert.equal(J.read(JSON.stringify(b)).entries.x.runs.length,2);
+assert.equal(Object.keys(J.read("{bad").entries).length,0);
+for(let i=0;i<40;i++)J.record(b,"x",a);
+assert.equal(b.entries.x.runs.length,30);
+console.log("9 journal assertions passed");

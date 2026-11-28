@@ -1,0 +1,23 @@
+name: Tests
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          for test in tests/test_*.cjs; do node "$test" || exit 1; done
+          node --check preview/manual-map-app.js
+          node --check preview/sw.js
+          python preview/test_landmark_catalog.py
+          python preview/test_catalog_refresh.py

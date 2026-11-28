@@ -1,0 +1,21 @@
+# Local data, user exports, secrets and generated assets
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.sqlite*
+*.db
+*.mp4
+*.jpg
+*.jpeg
+*.webp
+*.png
+*.bin
+*.zip
+__pycache__/
+node_modules/
+preview/activity-catalog*.json
+preview/landmark-catalog*.json
+tiles/
+local-data/
