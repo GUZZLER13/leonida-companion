@@ -28,7 +28,39 @@ def with_bounds(paths):
     return [min(x), min(y), max(x), max(y), paths]
 
 
-def build(roads_file, land_file):
+def add_detail(atlas, surface_file=None, labels_file=None):
+    if surface_file:
+        raw=Path(surface_file).read_bytes()
+        if len(raw)>10_000_000:raise ValueError("surface exceeds size limit")
+        data=json.loads(raw)
+        if data.get("type")!="FeatureCollection" or len(data["features"])>20000:raise ValueError("invalid surface")
+        layers={k:[] for k in ("shallow","park","urban","paved","building","sand")}
+        for f in data["features"]:
+            layer=f["properties"]["layer"];geom=f["geometry"]
+            if layer not in layers or geom["type"] not in ("Polygon","MultiPolygon"):raise ValueError("unknown surface layer")
+            polygons=[geom["coordinates"]] if geom["type"]=="Polygon" else geom["coordinates"]
+            for poly in polygons:
+                if not poly:raise ValueError("empty surface polygon")
+                rings=[path(r,3) for r in poly]
+                if rings[0]:layers[layer].append(with_bounds([r for r in rings if r]))
+        atlas["surface"]=layers
+        atlas["sha256"]["surface"]=hashlib.sha256(raw).hexdigest()
+    if labels_file:
+        raw=Path(labels_file).read_bytes()
+        if len(raw)>200_000:raise ValueError("labels exceeds size limit")
+        rows=json.loads(raw)
+        if not isinstance(rows,list) or len(rows)>1000:raise ValueError("invalid labels")
+        labels=[]
+        for r in rows:
+            name=r["name"];x,y=r["x"],r["y"]
+            if not isinstance(name,str) or not 0<len(name)<=100 or any(type(v) not in (int,float) or not math.isfinite(v) or not 0<=v<=1024 for v in (x,y)):raise ValueError("invalid label")
+            labels.append({"name":name,"x":x,"y":y})
+        atlas["labels"]=labels
+        atlas["sha256"]["labels"]=hashlib.sha256(raw).hexdigest()
+    return atlas
+
+
+def build(roads_file, land_file, surface_file=None, labels_file=None):
     roads_raw, land_raw = [Path(file).read_bytes() for file in (roads_file, land_file)]
     if max(len(roads_raw), len(land_raw)) > 10_000_000:
         raise ValueError("geometry source exceeds size limit")
@@ -54,14 +86,14 @@ def build(roads_file, land_file):
                 classes[kind].append(with_bounds([line]))
     if not regions or not any(classes.values()):
         raise ValueError("empty atlas")
-    return {
+    return add_detail({
         "version": 1,
         "source": "Open GTA 6 Map",
         "license": "CC BY 4.0",
         "sha256": {"roads": hashlib.sha256(roads_raw).hexdigest(), "land": hashlib.sha256(land_raw).hexdigest()},
         "land": regions,
         "roads": classes,
-    }
+    },surface_file,labels_file)
 
 
 if __name__ == "__main__":
@@ -69,6 +101,8 @@ if __name__ == "__main__":
     parser.add_argument("roads")
     parser.add_argument("land")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--surface")
+    parser.add_argument("--labels")
     args = parser.parse_args()
-    geography = build(args.roads, args.land)
+    geography = build(args.roads, args.land,args.surface,args.labels)
     args.output.write_text(json.dumps(geography, separators=(",", ":")), encoding="utf-8")
