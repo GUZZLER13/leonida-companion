@@ -4,16 +4,28 @@ const types={essential:"L’essentiel",all:"Tout",money:"Gagner de l’argent",v
 const limits=[0,5,10,20,50,100,200],radii=[8,25,75,200,1500];
 const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1024&&p.y>=0&&p.y<=1024;
-function options(o){o=o||{};return {goal:Object.hasOwn(types,o.goal)?o.goal:"essential",rememberGoal:o.rememberGoal===true,limit:limits.includes(o.limit)?o.limit:10,radius:radii.includes(o.radius)?o.radius:25,hideDone:o.hideDone!==false,spoilers:o.spoilers===true,moneySort:["maximum","minimum","near","rate"].includes(o.moneySort)?o.moneySort:"maximum",hiddenMoney:o.hiddenMoney!==false,knownOnly:o.knownOnly===true,jammer:o.jammer===true,vault:o.vault===true,showLocked:o.showLocked===true,subtype:typeof o.subtype==="string"?o.subtype.slice(0,150):"",repeatFilter:["all","repeatable","unique","unknown"].includes(o.repeatFilter)?o.repeatFilter:"all"}}
+function options(o){
+ o=o||{};
+ const spoilerLevel=["none","hints","details","solution"].includes(o.spoilerLevel)?o.spoilerLevel:o.spoilers===true?"solution":"details";
+ const progress=["remaining","all","finished"].includes(o.progress)?o.progress:o.hideDone!==false?"remaining":"all";
+ return {goal:Object.hasOwn(types,o.goal)?o.goal:"essential",rememberGoal:o.rememberGoal===true,
+  limit:limits.includes(o.limit)?o.limit:10,radius:radii.includes(o.radius)?o.radius:25,
+  progress,hideDone:progress==="remaining",spoilerLevel,spoilers:spoilerLevel==="solution",
+  moneySort:["maximum","minimum","near","rate"].includes(o.moneySort)?o.moneySort:"maximum",
+  hiddenMoney:o.hiddenMoney!==false,knownOnly:o.knownOnly===true,jammer:o.jammer===true,vault:o.vault===true,
+  showLocked:o.showLocked===true,subtype:typeof o.subtype==="string"?o.subtype.slice(0,150):"",
+  repeatFilter:["all","repeatable","unique","unknown"].includes(o.repeatFilter)?o.repeatFilter:"all"};
+}
 function select(points,position,config,query="",done=[]){
  const o=options(config),q=normalize(query).trim(),completed=new Set(done),seen=new Set();
- const overview=!valid(position)&&o.goal==="essential";
+ const overview=!valid(position)&&(o.goal==="essential"||o.radius===1500);
  if(!valid(position)&&!overview)return {total:0,points:[]};
  const rows=[];
  for(const p of points){
   if(!valid(p)||typeof p.id!=="string"||seen.has(p.id)||typeof p.name!=="string"||!Object.hasOwn(types,p.kind)||["all","essential"].includes(p.kind))continue;
   seen.add(p.id);
-  if(o.hideDone&&completed.has(p.id)||!["all","essential"].includes(o.goal)&&(o.goal==="money"?!(p.kind==="money"||p.money===true):p.kind!==o.goal)||q&&!normalize(p.name+" "+(p.area||"")+" "+(p.label||"")).includes(q))continue;
+  const done=completed.has(p.id),past=done||p.repeat==="repeatable"&&p.recorded===true;
+  if((o.hideDone&&done)||(o.progress==="finished"&&!past)||!["all","essential"].includes(o.goal)&&(o.goal==="money"?!(p.kind==="money"||p.money===true):p.kind!==o.goal)||q&&!normalize(p.name+" "+(p.area||"")+" "+(p.label||"")).includes(q))continue;
   const known=Number.isFinite(p.gain_min)&&Number.isFinite(p.gain_max)&&p.gain_min>0&&p.gain_max>=p.gain_min&&["source_take_range","source_hidden_amount"].includes(p.gain_basis);
   const blocked=(p.requirement==="jammer"&&!o.jammer)||(p.requirement==="vault_unlock"&&(!o.vault||!o.jammer));
   if(o.goal==="money"&&(o.repeatFilter!=="all"&&p.repeat!==o.repeatFilter||!o.hiddenMoney&&p.hidden_money||o.knownOnly&&!known||!o.showLocked&&blocked))continue;
@@ -22,7 +34,7 @@ function select(points,position,config,query="",done=[]){
   if(!overview&&distance>o.radius)continue;
   let highlight=null;
   if(o.goal==="essential"){
-   if(blocked||completed.has(p.id))continue;
+   if(blocked||(o.progress!=="finished"&&done))continue;
    if(known&&p.gain_max>=1000)highlight={group:"money",weight:p.gain_max>=10000?5:4,reason:"Butin chiffré par la source"};
    else if(p.kind==="weapons"&&p.frLabel==="Arme unique")highlight={group:"weapons",weight:5,reason:"Arme signalée comme unique"};
    else if(p.kind==="secrets"&&(p.description_fr||p.description))highlight={group:"secrets",weight:4,reason:"Secret documenté par la communauté"};
@@ -44,7 +56,7 @@ function select(points,position,config,query="",done=[]){
   }
   return {total:rows.length,known:rows.filter(p=>p.knownGain).length,points:selected,overview};
  }
- const byDistance=(a,b)=>a.distance-b.distance||a.id.localeCompare(b.id);
+ const byDistance=(a,b)=>(a.distance??0)-(b.distance??0)||a.name.localeCompare(b.name,"fr")||a.id.localeCompare(b.id);
  rows.sort((a,b)=>{if(o.goal!=="money"||o.moneySort==="near")return byDistance(a,b);if(a.blocked!==b.blocked)return Number(a.blocked)-Number(b.blocked);if(o.moneySort==="rate"){const ar=Number.isFinite(a.observation?.rate),br=Number.isFinite(b.observation?.rate);if(ar!==br)return Number(br)-Number(ar);if(ar&&a.observation.rate!==b.observation.rate)return b.observation.rate-a.observation.rate;return byDistance(a,b)}if(a.knownGain!==b.knownGain)return Number(b.knownGain)-Number(a.knownGain);if(a.knownGain){const k=o.moneySort==="minimum"?"gain_min":"gain_max";if(a[k]!==b[k])return b[k]-a[k]}return byDistance(a,b)});
  return {total:rows.length,known:rows.filter(p=>p.knownGain).length,points:rows.slice(0,o.limit)};
 }

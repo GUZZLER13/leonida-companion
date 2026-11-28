@@ -28,6 +28,8 @@ def make_handler(root,tiles):
     manifest=json.dumps({**source,"tiles":entries,"minLevel":levels[0] if levels else 0},separators=(",",":")).encode()
     by_name={p.name:(p,n) for p,n in files.values()}
     static={"/":("index.html","text/html; charset=utf-8"),"/index.html":("index.html","text/html; charset=utf-8"),"/manual-map-model.js":("manual-map-model.js","text/javascript; charset=utf-8"),"/manual-map-app.js":("manual-map-app.js","text/javascript; charset=utf-8"),"/nearby-model.js":("nearby-model.js","text/javascript; charset=utf-8"),"/money-journal.js":("money-journal.js","text/javascript; charset=utf-8"),"/circuit-model.js":("circuit-model.js","text/javascript; charset=utf-8"),"/pwa.js":("pwa.js","text/javascript; charset=utf-8"),"/manifest.webmanifest":("manifest.webmanifest","application/manifest+json")}
+    static["/personal-store.js"]=("personal-store.js","text/javascript; charset=utf-8")
+    static["/vector-map.js"]=("vector-map.js","text/javascript; charset=utf-8")
     icons={f"/icon-{n}.png":png(n) for n in (192,512)}
     def worker():
         raw=(root/"sw.js").read_bytes()
@@ -41,10 +43,14 @@ def make_handler(root,tiles):
             if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"):
                 self.send_error(403);return
             p=urlsplit(self.path).path
-            if p in ("/landmark-catalog.json","/activity-catalog.json"):
+            if p in ("/landmark-catalog.json","/activity-catalog.json","/geography.json","/media-catalog.json"):
                 f=root/p[1:]
-                if not f.is_file() or f.stat().st_size>4_000_000:self.send_error(404);return
+                if not f.is_file() or f.stat().st_size>(8_000_000 if p=="/geography.json" else 5_000_000):self.send_error(404);return
                 self.reply(f.read_bytes(),"application/json");return
+            if re.fullmatch(r"/media/[a-f0-9]{64}\.(png|jpg|webp)",p):
+                f=root/p[1:]
+                if f.is_symlink() or f.resolve().parent!=(root/"media").resolve() or not f.is_file() or not 0<f.stat().st_size<=2_000_000:self.send_error(404);return
+                self.reply(f.read_bytes(),{"png":"image/png","jpg":"image/jpeg","webp":"image/webp"}[f.suffix[1:]]);return
             if p=="/sw.js":
                 self.reply(worker(),"text/javascript; charset=utf-8");return
             if p in icons:

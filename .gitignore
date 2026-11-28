@@ -17,5 +17,6 @@ __pycache__/
 node_modules/
 preview/activity-catalog*.json
 preview/landmark-catalog*.json
+preview/geography.json
 tiles/
 local-data/

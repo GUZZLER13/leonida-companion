@@ -1,7 +1,7 @@
 /* Version replaced by server with hash of the full app shell. */
 const VERSION="__LEONIDA_BUILD__",CACHE="leonida-shell-"+VERSION,DATA="leonida-data-v1";
-const SHELL=["/","/index.html","/manifest.webmanifest","/icon-192.png","/icon-512.png","/manual-map-model.js","/manual-map-app.js","/nearby-model.js","/money-journal.js","/circuit-model.js","/pwa.js"];
-const CATALOGS=["/landmark-catalog.json","/activity-catalog.json","/game-tiles/manifest.json"];
+const SHELL=["/","/index.html","/manifest.webmanifest","/icon-192.png","/icon-512.png","/manual-map-model.js","/manual-map-app.js","/nearby-model.js","/money-journal.js","/circuit-model.js","/personal-store.js","/vector-map.js","/pwa.js"];
+const CATALOGS=["/landmark-catalog.json","/activity-catalog.json","/geography.json","/game-tiles/manifest.json"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(x=>new Request(x,{cache:"reload"}))))));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith("leonida-shell-")&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener("message",e=>{if(e.data?.type==="activate")self.skipWaiting()});
