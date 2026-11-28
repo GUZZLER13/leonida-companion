@@ -71,12 +71,13 @@ function completionButton(point){
  return b;
 }
 function renderProgress(){
- const completed=Object.values(personal.progress).filter(record=>record.value).length;
- const favorites=Object.values(personal.favorites).filter(record=>record.value).length;
+ const known=pool();
+ const completed=known.filter(checked).length;
+ const favorites=known.filter(point=>stateRecord(point,"favorites")?.value===true).length;
  $("progress-count").textContent=`${completed} objectifs cochés · ${favorites} favoris`;
  $("undo-progress").disabled=!lastCompletion;
  undoNearby.hidden=!lastCompletion;
- const collection=pool().filter(point=>point.kind==="collection");
+ const collection=known.filter(point=>point.kind==="collection");
  $("collection-progress-region").hidden=!collection.length;
  if(collection.length){
   const found=collection.filter(checked).length;
@@ -85,7 +86,7 @@ function renderProgress(){
   $("collection-count").textContent=`Collections du catalogue · ${found}/${collection.length}`;
  }
  const favoriteList=$("favorite-results");favoriteList.replaceChildren();
- const points=pool().filter(point=>stateRecord(point,"favorites")?.value&&visibleSpoiler(point));
+ const points=known.filter(point=>stateRecord(point,"favorites")?.value&&visibleSpoiler(point));
  for(const point of points.slice(0,50)){
   const item=document.createElement("li");item.append(button(point.name,()=>{focus(point);hint("Favori sélectionné sur la carte.")}));favoriteList.append(item);
  }
@@ -359,7 +360,7 @@ function dot(p,color,r){let a=M.screenAt(view,...size(),p);ctx.beginPath();ctx.a
 function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio)){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#2d8ba7";ctx.fillRect(0,0,w,h);let count=0;wanted.clear();
  if(geography)G.draw(ctx,geography,view,w,h,personal.theme);
  else if(manifest?.style==="demo"){ctx.strokeStyle="#426474";ctx.lineWidth=1;const step=32;for(let n=0;n<=1024;n+=step){let a=M.screenAt(view,w,h,{x:n,y:0}),b=M.screenAt(view,w,h,{x:n,y:1024}),d=M.screenAt(view,w,h,{x:0,y:n}),e=M.screenAt(view,w,h,{x:1024,y:n});ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(d.x,d.y);ctx.lineTo(e.x,e.y);ctx.stroke()}}
- if(manifest){let z=Math.min(6,Math.max(manifest.minLevel??0,Math.floor(Math.log2(view.scale*ratio)))),unit=256/2**z,a=M.worldAt(view,w,h,0,0),b=M.worldAt(view,w,h,w,h),minX=Math.max(0,Math.floor(a.x/unit)),maxX=Math.min(4*2**z-1,Math.floor(b.x/unit)),minY=Math.max(0,Math.floor(a.y/unit)),maxY=Math.min(4*2**z-1,Math.floor(b.y/unit));for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){let k=tileKey(z,x,y),p=M.screenAt(view,w,h,{x:x*unit,y:y*unit}),s=unit*view.scale,im=tile(k),priority=Math.hypot(x+.5-view.x/unit,y+.5-view.y/unit);if(im){ctx.drawImage(im,p.x,p.y,s+.3,s+.3);count++;continue}request(k,priority+20);for(let l=z-1;l>=(manifest.minLevel??0);l--){let f=2**(z-l),pk=tileKey(l,Math.floor(x/f),Math.floor(y/f)),pi=tile(pk);if(pi){let n=256/f;ctx.drawImage(pi,(x%f)*n,(y%f)*n,n,n,p.x,p.y,s+.3,s+.3);count++;break}request(pk,priority)}}trim();pump()}
+ if(manifest&&(!geography||personal.theme!=="light")){let z=Math.min(6,Math.max(manifest.minLevel??0,Math.floor(Math.log2(view.scale*ratio)))),unit=256/2**z,a=M.worldAt(view,w,h,0,0),b=M.worldAt(view,w,h,w,h),minX=Math.max(0,Math.floor(a.x/unit)),maxX=Math.min(4*2**z-1,Math.floor(b.x/unit)),minY=Math.max(0,Math.floor(a.y/unit)),maxY=Math.min(4*2**z-1,Math.floor(b.y/unit));for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){let k=tileKey(z,x,y),p=M.screenAt(view,w,h,{x:x*unit,y:y*unit}),s=unit*view.scale,im=tile(k),priority=Math.hypot(x+.5-view.x/unit,y+.5-view.y/unit);if(im){ctx.drawImage(im,p.x,p.y,s+.3,s+.3);count++;continue}request(k,priority+20);for(let l=z-1;l>=(manifest.minLevel??0);l--){let f=2**(z-l),pk=tileKey(l,Math.floor(x/f),Math.floor(y/f)),pi=tile(pk);if(pi){let n=256/f;ctx.drawImage(pi,(x%f)*n,(y%f)*n,n,n,p.x,p.y,s+.3,s+.3);count++;break}request(pk,priority)}}trim();pump()}
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
  $("mapstatus").textContent=count?(failed?"Fond HD · tuiles partiellement indisponibles":"Fond HD · GTADB")
   :geography?"Carte communautaire · Open GTA 6 Map":manifest?.style==="demo"?"Grille de découverte":failed?"Fond indisponible":"Chargement de la carte…";
