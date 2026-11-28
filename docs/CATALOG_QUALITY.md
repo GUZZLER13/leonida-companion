@@ -18,8 +18,12 @@ The regenerated catalogue contains 5,838 entries. Comparison with the deployed b
 | Collections | 1,370 | 947 | 0 | 0 |
 | Money | 1,010 | 777 | 0 | 0 |
 
-The weapon description count was measured on the original category and must be rechecked after reclassification before treating it as the corrected count. Community descriptions and confidence labels do not establish in-game verification. Missing descriptions must remain unknown until reviewed. Do not infer prices, rarity or performance from a location name.
+The corrected weapon description count was rechecked on the regenerated catalogue: 196. Community descriptions and confidence labels do not establish in-game verification. Missing descriptions must remain unknown until reviewed. Do not infer prices, rarity or performance from a location name.
 
 ## Release note
 
 The source SHA is unchanged by a converter correction. Rebuild from the pinned input explicitly; a source-only refresh can legitimately report unchanged. Review classification changes as an intentional migration, run the quality test, compare identifiers and coordinates, and use the approved immutable release process. Do not disable the automated refresh classification guard to publish this correction.
+
+## Three incomplete secrets: review queue
+
+The existing IDs `easter-egg-007` (Killer Whale), `easter-egg-009` (SOS Phone Video) and `easter-egg-048` (#NoFlushers QR Code) lack descriptions. Public guides name these themes, but place labels differ and the exact correspondence of individual map points has not been established. Do not merge or relocate them on name alone. Review against in-game captures and these candidate references: https://www.gtabase.com/gta-6/map/?feature=easter-eggs ; https://gtaguide.fr/carte/easter-eggs/ ; https://www.dexerto.com/wikis/gta-6/easter-eggs/dont-flush-qr-code-easter-egg/ . The QR code may occur at multiple sites. No external description has been copied into the catalogue.
