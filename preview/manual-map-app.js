@@ -77,7 +77,28 @@ function mediaGallery(point){
  rows.forEach((row,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Image "+(i+1)+" : "+row.caption);const img=document.createElement("img");img.src="./"+row.thumb;img.alt="";img.loading="lazy";img.onerror=()=>b.replaceChildren(visualIcon(point.kind));b.append(img);b.onclick=()=>show(i);controls.push(b);picks.append(b)});show(0);return gallery;
 }
 $("map-style").onclick=()=>{mapStyle=mapStyle==="atlas"?"hd":"atlas";$("map-style").setAttribute("aria-pressed",String(mapStyle==="hd"));schedule()};
-function initNavigation(){const items=[...document.querySelectorAll(".bottom-nav button")];for(const [i,b] of items.entries()){b.prepend(visualIcon(["home","map","explore","progress"][i]));b.onclick=()=>{for(const q of items)q.removeAttribute("aria-current");b.setAttribute("aria-current","true");document.body.dataset.view=b.dataset.section==="progress-panel"?"progress":"explore";const target=$(b.dataset.section);if(target.tagName==="DETAILS")target.open=true;target.scrollIntoView({block:"start",behavior:"instant"})}}}
+function navigate(view){
+ const items=[...document.querySelectorAll(".bottom-nav button")],b=items.find(x=>x.dataset.view===view);if(!b)return;
+ for(const q of items)q.removeAttribute("aria-current");b.setAttribute("aria-current","true");document.body.dataset.view=view;
+ const target=$(b.dataset.section);
+ if(view==="home")window.scrollTo({top:0,behavior:"instant"});
+ else if(view==="favorites"){target.closest("details").open=true;target.closest("details").scrollIntoView({block:"start",behavior:"instant"})}
+ else if(view==="catalog"){window.scrollTo({top:0,behavior:"instant"})}
+ else target.scrollIntoView({block:"start",behavior:"instant"});
+ schedule();
+}
+function initNavigation(){
+ const items=[...document.querySelectorAll(".bottom-nav button")];
+ const favorite='<path d="m12 21-8-8C-2 6 7 1 12 8c5-7 14-2 8 5z"/>';
+ visualIcons.favorite=favorite;
+ for(const [i,b] of items.entries()){b.prepend(visualIcon(["home","map","collection","favorite","progress"][i]));b.onclick=()=>navigate(b.dataset.view)}
+ $("hero-map").onclick=$("home-map-shortcut").onclick=()=>navigate("map");
+ $("home-progress").onclick=()=>navigate("progress");
+ $("home-catalog").onclick=()=>{navigate("catalog");$("goal").value="all";$("radius").value="1500";$("goal").dispatchEvent(new Event("change"))};
+ $("home-favorites-shortcut").onclick=()=>navigate("favorites");
+ $("home-map-shortcut").prepend(visualIcon("map"));$("home-favorites-shortcut").prepend(visualIcon("favorite"));
+ $("home-settings").onclick=()=>{navigate("home");$("position-panel").open=true;$("position-panel").scrollIntoView({block:"start",behavior:"instant"})};
+}
 
 function applyTheme(){
  const dark=personal.theme!=="light",toggle=$("theme-toggle");
@@ -141,10 +162,30 @@ function browseProgress(kind){
  tab.click();$("goal").value=kind;$("radius").value="1500";$("hidedone").value="remaining";$("nearquery").value="";$("goal").dispatchEvent(new Event("change"));
  $("discover-panel").scrollIntoView({block:"start"});
 }
+function renderHomeDashboard(tracking,done,total,percent){
+ const fmt=n=>n.toLocaleString("fr-FR");
+ $("home-percent").textContent=total?percent+" %":"—";
+ $("home-ring").style.setProperty("--p",percent+"%");
+ $("home-total").textContent=fmt(done)+" / "+fmt(total)+" objectifs cochés";
+ $("home-bar").max=total||1;$("home-bar").value=done;
+ $("home-remaining").textContent=fmt(total-done)+" restants · Objectif 100 %";
+ const grid=$("home-categories");grid.replaceChildren();
+ for(const kind of ["secrets","vehicles","weapons","collection","money","activities","missions"]){
+  const points=tracking.filter(p=>p.kind===kind);if(!points.length)continue;
+  const n=points.filter(checked).length,pct=Math.floor(n/points.length*100),name=trackedCategories.find(x=>x[0]===kind)[1];
+  const card=button("",()=>browseProgress(kind));card.className="home-category";card.style.setProperty("--category-color",visualColors[kind]);
+  const art=visualIcon(kind);art.classList.add("category-art");
+  const title=document.createElement("span");title.className="home-category-title";title.append(visualIcon(kind),document.createTextNode(name));
+  const meta=document.createElement("span");meta.className="home-category-meta";const number=document.createElement("strong");number.textContent=pct+" %";meta.append(document.createTextNode(fmt(n)+" / "+fmt(points.length)),number);
+  const bar=document.createElement("progress");bar.max=points.length;bar.value=n;bar.setAttribute("aria-label",name);
+  card.setAttribute("aria-label",name+" : "+fmt(n)+" sur "+fmt(points.length)+" objectifs cochés");card.append(art,title,meta,bar);grid.append(card);
+ }
+}
 function renderProgressDashboard(known,favorites){
  const tracking=known.filter(p=>trackedCategories.some(([k])=>k===p.kind));
  const total=tracking.length,done=tracking.filter(checked).length;
  const percent=total?Math.floor(done/total*100):0,fmt=n=>n.toLocaleString("fr-FR");
+ renderHomeDashboard(tracking,done,total,percent);
  $("progress-percent").textContent=total?percent+" %":"—";
  $("progress-ring").style.setProperty("--progress",percent+"%");
  $("progress-ring").setAttribute("aria-label",total?fmt(done)+" sur "+fmt(total)+" objectifs cochés":"Catalogue indisponible");
@@ -183,7 +224,7 @@ function renderProgress(){
  const favoriteList=$("favorite-results");favoriteList.replaceChildren();
  const points=known.filter(point=>stateRecord(point,"favorites")?.value&&visibleSpoiler(point));
  for(const point of points.slice(0,50)){
-  const item=document.createElement("li");item.append(button(point.name,()=>{focus(point);hint("Favori sélectionné sur la carte.")}));favoriteList.append(item);
+  const item=document.createElement("li");item.append(button(point.name,()=>{navigate("map");focus(point);hint("Favori sélectionné sur la carte.")}));favoriteList.append(item);
  }
  if(!points.length){const empty=document.createElement("li");empty.textContent="Aucun favori à afficher.";favoriteList.append(empty)}
  try{$("restore-backup").disabled=!localStorage.getItem(P.recoveryKey)}catch{$("restore-backup").disabled=true}
@@ -347,7 +388,7 @@ function renderNearby(){
  }
  renderDetails();schedule()}
 
-function chooseNearby(p){nearSelected=p.id;if(!p.hintOnly)focus(p);renderNearby()}
+function chooseNearby(p){nearSelected=p.id;if(!p.hintOnly)focus(p);renderNearby();if(document.body.dataset.view==="catalog")$("details").scrollIntoView({block:"start",behavior:"instant"})}
 function renderDetails(){let el=$("details");el.replaceChildren();let p=nearResult.find(x=>x.id===nearSelected);el.classList.toggle("hidden",!p);if(!p)return;let h=document.createElement("h3");h.textContent=p.name;el.append(h);if(!p.hintOnly)el.append(mediaGallery(p));msg(el,translatedType(p)+(p.area?" · "+p.area:""));msg(el,"Source : "+(p.source||"GTADB")+" · "+(p.confidence==="personal"?"Repère personnel":"Position communautaire à vérifier"));if(p.sources)msg(el,"Deux catalogues concordent sur ce repère (sources potentiellement liées).");
  if(p.hintOnly){
   msg(el,"Un secret documenté dans la zone sélectionnée. Son nom et sa position sont masqués.");
