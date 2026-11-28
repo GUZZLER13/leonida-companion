@@ -45,7 +45,7 @@ def make_handler(root,tiles):
             p=urlsplit(self.path).path
             if p in ("/landmark-catalog.json","/activity-catalog.json","/geography.json"):
                 f=root/p[1:]
-                if not f.is_file() or f.stat().st_size>5_000_000:self.send_error(404);return
+                if not f.is_file() or f.stat().st_size>(8_000_000 if p=="/geography.json" else 5_000_000):self.send_error(404);return
                 self.reply(f.read_bytes(),"application/json");return
             if p=="/sw.js":
                 self.reply(worker(),"text/javascript; charset=utf-8");return
