@@ -28,3 +28,14 @@ Keep the reports private. For a longer history, aggregate rotated logs or archiv
 ## Français
 
 Le compteur mesure les requêtes de navigation réussies, pas les personnes uniques. La configuration proposée filtre les requêtes avant journalisation et supprime la requête et ses en-têtes du journal. Aucun cookie analytique, identifiant visiteur ou appel externe n'est ajouté. Le rapport reste réservé à l'administrateur. Les ouvertures hors ligne ou servies uniquement depuis le cache ne sont pas comptées. Les totaux reflètent uniquement les journaux fournis. La configuration doit être validée et activée par l'opérateur ; elle n'est pas active par défaut.
+
+## Private HTML dashboard
+
+Generate a standalone French administrator report from the dedicated redacted log, outside the public document root:
+
+```sh
+python ops/traffic_dashboard.py --timezone Europe/Paris --output /private/path/new-report.html < /private/path/traffic.json
+python ops/test_traffic_dashboard.py
+```
+
+The dashboard displays four aggregate metrics and a 30-day table with relative-volume bars. It has no JavaScript, external requests or embedded raw records. It refuses to overwrite existing files and uses restrictive permissions on POSIX. The operator must choose a genuinely private destination. Open the file locally; do not expose the directory through the web server. A zero indicates no eligible navigation observed in the supplied data, not proof of zero visitors. Test reports use synthetic data only.
