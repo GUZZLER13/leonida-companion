@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict");
+const {render}=require("./admin_report.cjs");
+const p={id:"open-gta6:test-001",name:"<script>bad</script>",x:30,y:40,kind:"vehicles",confidence:"community",description_fr:"Description"};
+const v={active_distinct:1,media_count:0,merged_main:"abc",tile_count:1};
+const input={activities:[p],landmarks:[],media:{items:{}},version:v,release:{merged_main:"abc"}};
+const page=render(input);
+assert(page.includes("Descriptions françaises"));
+assert(page.includes("100 %"));
+assert(page.includes("Non mesurée"));
+assert(page.includes("Couverture exhaustive du jeu : indéterminée"));
+assert(!page.includes("<script>"));
+assert.throws(()=>render({...input,version:{...v,active_distinct:2}}),/disagree/);
+assert.throws(()=>render({...input,version:{...v,media_count:1}}),/disagree/);
+console.log("Private admin metrics and metadata consistency OK");
