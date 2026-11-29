@@ -603,8 +603,31 @@ function activateMarker(x,y){
 
 }
 function dot(p,color,r){let a=M.screenAt(view,...size(),p);ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#10171a";ctx.lineWidth=2;ctx.stroke()}
+// Retain one bounded background raster; markers are always rendered from current coordinates.
+let atlasFrame=null,atlasSettle=null,atlasRefine=false;
+function drawAtlas(w,h,ratio){
+ const theme=personal.theme,pad=72;
+ let frame=atlasFrame;
+ const matching=frame&&frame.atlas===geography&&frame.theme===theme&&frame.dpr===ratio&&frame.viewportW===w&&frame.viewportH===h;
+ const exact=matching&&frame.x===view.x&&frame.y===view.y&&frame.scale===view.scale;
+ let transform=matching?G.rasterTransform(frame,view,w,h):null;
+ const preview=transform&&transform.covered&&transform.ratio>=.8&&transform.ratio<=1.65&&!atlasRefine;
+ if(!exact&&!preview){
+  clearTimeout(atlasSettle);atlasSettle=null;atlasRefine=false;
+  const width=w+pad*2,height=h+pad*2,bitmap=frame?.bitmap||document.createElement("canvas");
+  bitmap.width=Math.round(width*ratio);bitmap.height=Math.round(height*ratio);
+  const target=bitmap.getContext("2d");target.setTransform(ratio,0,0,ratio,0,0);
+  G.draw(target,geography,view,width,height,theme);
+  atlasFrame=frame={atlas:geography,theme,dpr:ratio,viewportW:w,viewportH:h,bitmap,width,height,...view};
+  transform=G.rasterTransform(frame,view,w,h);
+ }else if(!exact){
+  clearTimeout(atlasSettle);
+  atlasSettle=setTimeout(()=>{atlasRefine=true;atlasSettle=null;schedule()},120);
+ }else if(atlasRefine){atlasRefine=false}
+ ctx.drawImage(frame.bitmap,transform.x,transform.y,transform.w,transform.h);
+}
 function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio)){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#2d8ba7";ctx.fillRect(0,0,w,h);let count=0;wanted.clear();
- if(geography)G.draw(ctx,geography,view,w,h,personal.theme);
+ if(geography)drawAtlas(w,h,ratio);
  else if(manifest?.style==="demo"){ctx.strokeStyle="#426474";ctx.lineWidth=1;const step=32;for(let n=0;n<=1024;n+=step){let a=M.screenAt(view,w,h,{x:n,y:0}),b=M.screenAt(view,w,h,{x:n,y:1024}),d=M.screenAt(view,w,h,{x:0,y:n}),e=M.screenAt(view,w,h,{x:1024,y:n});ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(d.x,d.y);ctx.lineTo(e.x,e.y);ctx.stroke()}}
  if(manifest&&(!geography||mapStyle==="hd")){let z=Math.min(6,Math.max(manifest.minLevel??0,Math.floor(Math.log2(view.scale*ratio)))),unit=256/2**z,a=M.worldAt(view,w,h,0,0),b=M.worldAt(view,w,h,w,h),minX=Math.max(0,Math.floor(a.x/unit)),maxX=Math.min(4*2**z-1,Math.floor(b.x/unit)),minY=Math.max(0,Math.floor(a.y/unit)),maxY=Math.min(4*2**z-1,Math.floor(b.y/unit));for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){let k=tileKey(z,x,y),p=M.screenAt(view,w,h,{x:x*unit,y:y*unit}),s=unit*view.scale,im=tile(k),priority=Math.hypot(x+.5-view.x/unit,y+.5-view.y/unit);if(im){ctx.drawImage(im,p.x,p.y,s+.3,s+.3);count++;continue}request(k,priority+20);for(let l=z-1;l>=(manifest.minLevel??0);l--){let f=2**(z-l),pk=tileKey(l,Math.floor(x/f),Math.floor(y/f)),pi=tile(pk);if(pi){let n=256/f;ctx.drawImage(pi,(x%f)*n,(y%f)*n,n,n,p.x,p.y,s+.3,s+.3);count++;break}request(pk,priority)}}trim();pump()}
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
