@@ -30,3 +30,13 @@ assert(pixels[6]<100);
 assert.deepEqual(Array.from(pixels.slice(8)),[210,210,210,255]);
 assert.equal(pixels[3],255);
 console.log("Tropical tile palette preserves neutral pixels and alpha");
+
+const {drawRoadHighlights}=globalThis.LeonidaGeography;
+const start=calls.length;
+drawRoadHighlights(ctx,a,{x:5,y:5,scale:2},100,100);
+assert.equal(JSON.stringify(a),before);
+const highlights=calls.slice(start);
+assert.equal(highlights[0][0],"save");assert.equal(highlights.at(-1)[0],"restore");
+assert(highlights.some(c=>c[0]==="lineTo"));
+assert(highlights.some(c=>c[0]==="stroke"));
+console.log("Tropical road illumination: original geometry retained");
