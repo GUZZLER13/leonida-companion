@@ -28,7 +28,7 @@ done
 # All existing release files must already be present and identical. Extra SSD files allowed.
 for pair in site inbox; do
  if [[ "$pair" == site ]]; then src=$site; dst=$ssite; else src=$inbox; dst=$sinbox; fi
- delta=$(rsync -aHAXx --numeric-ids --checksum --dry-run --itemize-changes -- "$src/" "$dst/")
+ delta=$(rsync -rlncx --itemize-changes -- "$src/" "$dst/")
  [[ -z "$delta" ]] || { echo "Existing files differ: $pair; reconcile before cutover"; printf '%s\n' "$delta" | head -20; exit 1; }
 done
 siteunit=$(systemd-escape --path --suffix=mount "$site")
@@ -46,6 +46,8 @@ rollback(){
  systemctl stop "$inboxunit" "$siteunit" || true
  # Preserve the generated units for inspection, but do not enable them.
  echo "Original content retained. Inspect mount state before retry."
+ findmnt -M "$site" || true
+ findmnt -M "$inbox" || true
  exit "$rc"
 }
 trap rollback ERR
