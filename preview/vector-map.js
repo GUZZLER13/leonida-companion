@@ -146,14 +146,14 @@
       const land=clamp((g-r-5)/33,0,1)*clamp((g-b+5)/24,0,1)*(1-water);
       // The dominant ungraded open-water RGB is 47,144,176.
       const distance=Math.hypot(r-47,g-144,b-176);
-      const contour=clamp((distance-12)/65,0,1);
+      const contour=clamp((distance-22)/85,0,1);
       const deep=water*(1-contour),coast=water*contour;
       const foliage=land*clamp((g-45)/80,0,1);
       const urban=(1-water)*(1-land)*clamp((b-r-2)/17,0,1)*clamp((r-90)/60,0,1)*clamp((235-r)/45,0,1);
       const blend=(base,d,c,l,u)=>base*(1-deep-coast-foliage-urban)+d*deep+c*coast+l*foliage+u*urban;
-      pixels[i]=blend(r,3,Math.max(5,r*.22),r*.46,r*.75);
-      pixels[i+1]=blend(g,25,Math.min(187,g*.92+20),Math.max(22,(g-90)*1.08+45),g*.71);
-      pixels[i+2]=blend(b,43,Math.min(185,b*.79+22),b*.33,b*.88);
+      pixels[i]=blend(r,3,Math.max(5,r*.22),r*.46,r*.57);
+      pixels[i+1]=blend(g,23,Math.min(161,g*.82+14),Math.max(22,(g-90)*1.08+45),g*.54);
+      pixels[i+2]=blend(b,40,Math.min(170,b*.76+14),b*.33,b*.72);
     }
     return pixels;
   }
@@ -190,7 +190,7 @@
     const s=view.scale,left=view.x-width/(2*s),top=view.y-height/(2*s);
     const right=left+width/s,bottom=top+height/s,pad=12/s;
     // At close range source disagreement is more apparent; preserve raster detail.
-    const opacity=clamp(1-(s-1.1)/3,.0,1);
+    const opacity=clamp(1-(s-.8)/2.6,0,1);
     if(!opacity)return;
     ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
     ctx.beginPath();
@@ -201,7 +201,7 @@
       for(let i=1;i<ring.length;i++)ctx.lineTo((ring[i][0]-left)*s,(ring[i][1]-top)*s);
       ctx.closePath();
     }
-    for(const [color,weight,alpha] of [["#0ed5d7",8,.08],["#15c6ce",4,.18],["#52e4cb",2,.38],["#d6e49e",.75,.67]]){
+    for(const [color,weight,alpha] of [["#0ed5d7",5,.10],["#15c6ce",2.6,.18],["#52e4cb",1.15,.33],["#d6e49e",.48,.52]]){
       ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.globalAlpha=alpha*opacity;ctx.stroke();
     }
     ctx.restore();
