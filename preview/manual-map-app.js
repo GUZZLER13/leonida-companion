@@ -4,7 +4,7 @@ let personal = P.empty();
 try { personal = P.load(localStorage); } catch { /* Keep the app usable if storage is unavailable. */ }
 let data=personal.map,view={x:416,y:480,scale:1},mode=null,draft=null,formPoint=null,manifest=null,geography=null,ready=false,pending=false,dragged=false,starts=new Map(),pointers=new Map();
 const categories={all:"Tout",money:"Argent",discovery:"Explorer",collection:"Collections",other:"Repères personnels"},colors={money:"#a6e4a4",discovery:"#f4cf88",collection:"#cbb6ff",other:"#fff"};
-let circuitEnabled=false,circuit=null,mapStyle="atlas";let areas=[],positionChoices=new Map(),catalog=[],catalogSelection=null,activities=[],nearResult=[],nearSelected=null,activityLoaded=false;
+let circuitEnabled=false,circuit=null,mapStyle="tropical";let areas=[],positionChoices=new Map(),catalog=[],catalogSelection=null,activities=[],nearResult=[],nearSelected=null,activityLoaded=false;
 let prefs=personal.prefs,journal=personal.journal,lastCompletion=null,detailReturn="catalog",detailScroll=0,detailSource=null,mapInitialized=false;
 if(!prefs.rememberGoal)prefs=N.options({...prefs,goal:"essential",subtype:""});
 const spoilerReveals=new Set();
@@ -84,7 +84,12 @@ function mediaGallery(point){
  function show(i){const row=rows[i],g=++generation;for(const [j,b] of controls.entries())b.setAttribute("aria-pressed",String(j===i));frame.replaceChildren(objectiveVisual({...point,id:""},true));const img=document.createElement("img");img.alt=row.caption;img.decoding="async";img.onload=()=>{if(g===generation)frame.replaceChildren(img)};img.src="./"+row.image;caption.replaceChildren(document.createTextNode((row.kind==="capture"?"Capture — ":"Illustration — ")+row.caption+" · "+row.attribution+" · "+row.license));try{const u=new URL(row.source);if(u.protocol==="https:"&&!u.username&&!u.password){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Source de l’image";caption.append(a)}}catch{}}
  rows.forEach((row,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Image "+(i+1)+" : "+row.caption);const img=document.createElement("img");img.src="./"+row.thumb;img.alt="";img.loading="lazy";img.onerror=()=>b.replaceChildren(visualIcon(point.kind));b.append(img);b.onclick=()=>show(i);controls.push(b);picks.append(b)});show(0);return gallery;
 }
-$("map-style").onclick=()=>{mapStyle=mapStyle==="atlas"?"hd":"atlas";$("map-style").setAttribute("aria-pressed",String(mapStyle==="hd"));schedule()};
+$("map-style").onclick=()=>{mapStyle=mapStyle==="tropical"?"atlas":mapStyle==="atlas"?"hd":"tropical";syncMapStyle();schedule()};
+function syncMapStyle(){
+ const label=mapStyle==="tropical"?"HD tropical":mapStyle==="hd"?"HD original":"Atlas vectoriel";
+ const b=$("map-style");b.title=label+" · changer de fond";b.setAttribute("aria-label",b.title);b.dataset.style=mapStyle;
+}
+syncMapStyle();
 function navigate(view){
  if(view==="settings"){
   document.body.dataset.view="settings";nearSelected=null;detailSource=null;
@@ -550,10 +555,10 @@ c.onpointercancel=c.onlostpointercapture=e=>{pointers.delete(e.pointerId);starts
 c.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-Math.max(-500,Math.min(500,e.deltaY))*.0015),...local(e))},{passive:false});
 c.onkeydown=e=>{let d=50/view.scale;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","-","Enter"].includes(e.key)){e.preventDefault();if(e.key==="+")zoom(1.5);else if(e.key==="-")zoom(1/1.5);else if(e.key==="Enter"&&mode){draft=null;confirmPoint()}else{view.x+=(e.key==="ArrowRight"?d:e.key==="ArrowLeft"?-d:0);view.y+=(e.key==="ArrowDown"?d:e.key==="ArrowUp"?-d:0);view=M.constrain(view,...size());schedule()}}};
 const cache=new Map(),wanted=new Map();let active=0,failed=false;const tileKey=(z,x,y)=>z+"/"+z+","+y+","+x+".jpg";
-function tile(k){let a=cache.get(k);if(a){cache.delete(k);cache.set(k,a)}return a?.img}
+function tile(k){let a=cache.get(k);if(a){cache.delete(k);cache.set(k,a)}if(!a?.img)return null;if(mapStyle==="tropical"){if(!a.graded){try{a.graded=G.gradeTile(a.img)}catch{a.graded=a.img}}return a.graded}return a.img}
 function request(k,priority){if(manifest.tiles[k]&&!cache.has(k))wanted.set(k,Math.min(priority,wanted.get(k)??Infinity))}
 function pump(){while(active<8&&wanted.size){let k=[...wanted].reduce((a,b)=>a[1]<=b[1]?a:b)[0];wanted.delete(k);if(cache.has(k))continue;let [pack,offset,length]=manifest.tiles[k],name=manifest.packs[pack];if(!/^level-[0-6]-[0-9]+\.bin$/.test(name)||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(length)||length<1||length>200000)continue;let entry={loading:true};cache.set(k,entry);active++;fetch("./game-tiles/"+name,{headers:{Range:"bytes="+offset+"-"+(offset+length-1)}}).then(async r=>{if(r.status!==206||!(r.headers.get("content-range")||"").startsWith("bytes "+offset+"-"+(offset+length-1)+"/"))throw Error("range");let blob=await r.blob();if(blob.size!==length)throw Error("tile");return createImageBitmap(blob)}).then(img=>{entry.img=img}).catch(()=>{failed=true;entry.failed=true}).finally(()=>{entry.loading=false;active--;trim();schedule();pump()})}}
-function trim(){for(let [k,t] of cache){if(cache.size<=256)break;if(!t.loading){t.img?.close();cache.delete(k)}}}
+function trim(){for(let [k,t] of cache){if(cache.size<=192)break;if(!t.loading){t.img?.close();if(t.graded&&t.graded!==t.img){t.graded.width=0;t.graded.height=0}cache.delete(k)}}}
 let markerHits=[];
 function drawObjectiveMarker(p,w,h){
  const a=M.screenAt(view,w,h,p),done=checked(p),selected=p.id===nearSelected||p.id===catalogSelection?.id,r=selected?16:12;
@@ -629,10 +634,29 @@ function drawAtlas(w,h,ratio){
 function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio)){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#2d8ba7";ctx.fillRect(0,0,w,h);let count=0;wanted.clear();
  if(geography)drawAtlas(w,h,ratio);
  else if(manifest?.style==="demo"){ctx.strokeStyle="#426474";ctx.lineWidth=1;const step=32;for(let n=0;n<=1024;n+=step){let a=M.screenAt(view,w,h,{x:n,y:0}),b=M.screenAt(view,w,h,{x:n,y:1024}),d=M.screenAt(view,w,h,{x:0,y:n}),e=M.screenAt(view,w,h,{x:1024,y:n});ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(d.x,d.y);ctx.lineTo(e.x,e.y);ctx.stroke()}}
- if(manifest&&(!geography||mapStyle==="hd")){let z=Math.min(6,Math.max(manifest.minLevel??0,Math.floor(Math.log2(view.scale*ratio)))),unit=256/2**z,a=M.worldAt(view,w,h,0,0),b=M.worldAt(view,w,h,w,h),minX=Math.max(0,Math.floor(a.x/unit)),maxX=Math.min(4*2**z-1,Math.floor(b.x/unit)),minY=Math.max(0,Math.floor(a.y/unit)),maxY=Math.min(4*2**z-1,Math.floor(b.y/unit));for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){let k=tileKey(z,x,y),p=M.screenAt(view,w,h,{x:x*unit,y:y*unit}),s=unit*view.scale,im=tile(k),priority=Math.hypot(x+.5-view.x/unit,y+.5-view.y/unit);if(im){ctx.drawImage(im,p.x,p.y,s+.3,s+.3);count++;continue}request(k,priority+20);for(let l=z-1;l>=(manifest.minLevel??0);l--){let f=2**(z-l),pk=tileKey(l,Math.floor(x/f),Math.floor(y/f)),pi=tile(pk);if(pi){let n=256/f;ctx.drawImage(pi,(x%f)*n,(y%f)*n,n,n,p.x,p.y,s+.3,s+.3);count++;break}request(pk,priority)}}trim();pump()}
+ if(manifest&&(!geography||mapStyle!=="atlas")){
+  const z=Math.min(6,Math.max(manifest.minLevel??0,Math.floor(Math.log2(view.scale*ratio)))),unit=256/2**z;
+  const a=M.worldAt(view,w,h,0,0),b=M.worldAt(view,w,h,w,h),minX=Math.max(0,Math.floor(a.x/unit)),maxX=Math.min(4*2**z-1,Math.floor(b.x/unit)),minY=Math.max(0,Math.floor(a.y/unit)),maxY=Math.min(4*2**z-1,Math.floor(b.y/unit));
+  const ops=[];let waiting=0;
+  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+   const k=tileKey(z,x,y),p=M.screenAt(view,w,h,{x:x*unit,y:y*unit}),s=unit*view.scale,im=tile(k),priority=Math.hypot(x+.5-view.x/unit,y+.5-view.y/unit);
+   if(im){ops.push([im,p.x,p.y,s+.3,s+.3]);continue}
+   request(k,priority+20);let found=false,exists=!!manifest.tiles[k];
+   for(let l=z-1;l>=(manifest.minLevel??0);l--){
+    const f=2**(z-l),pk=tileKey(l,Math.floor(x/f),Math.floor(y/f)),pi=tile(pk);
+    exists=exists||!!manifest.tiles[pk];
+    if(pi){const n=256/f;ops.push([pi,(x%f)*n,(y%f)*n,n,n,p.x,p.y,s+.3,s+.3]);found=true;break}
+    request(pk,priority);
+   }
+   if(exists&&!found)waiting++;
+  }
+  // Keep the coherent vector atlas until every visible raster area has a tile or parent.
+  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#0d3856":"#2d8ba7";ctx.fillRect(0,0,w,h);for(const args of ops)ctx.drawImage(...args);count=ops.length}
+  trim();pump()
+ }
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
- $("mapstatus").textContent=count?(failed?"Fond HD · tuiles partiellement indisponibles":"Fond HD · GTADB")
-  :geography?"Atlas couleur · Open GTA 6 Map":manifest?.style==="demo"?"Grille de découverte":failed?"Fond indisponible":"Chargement de la carte…";
+ $("mapstatus").textContent=count?(mapStyle==="tropical"?"Fond HD tropical · GTADB":"Fond HD original · GTADB")
+  :geography?(mapStyle!=="atlas"?(failed?"Atlas hors ligne · Open GTA 6 Map":"Atlas · chargement du fond HD"):"Atlas couleur · Open GTA 6 Map"):manifest?.style==="demo"?"Grille de découverte":failed?"Fond indisponible":"Chargement de la carte…";
  const markerPoints=new Map(nearResult.filter(p=>!p.hintOnly).map(p=>[p.id,p]));
  if($("showcatalog").checked)for(const p of catalogMatches())if(!markerPoints.has(p.id)&&visibleSpoiler(p))markerPoints.set(p.id,p);
  if(catalogSelection&&visibleSpoiler(catalogSelection))markerPoints.set(catalogSelection.id,catalogSelection);
