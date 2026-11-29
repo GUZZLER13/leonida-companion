@@ -41,7 +41,14 @@ class DecorativeAssetTests(unittest.TestCase):
         for row in rows:
             self.assertIn(row["file"],SHELL)
             self.assertEqual(hashlib.sha256((root/row["file"]).read_bytes()).hexdigest(),row["sha256"])
-            self.assertIn(row["license"],{"CC0 1.0","CC BY 4.0","Public domain"})
-            self.assertTrue(row["source"].startswith("https://commons.wikimedia.org/wiki/File:"))
-            self.assertIn(row["source"],(root/"index.html").read_text())
+            html=(root/"index.html").read_text()
+            if row["license"] == "Illustration générée — non officielle, hors jeu":
+                self.assertEqual(row["source"], "Illustration originale générée avec OpenAI pour Leonida")
+                self.assertEqual(row["author"], "Leonida / OpenAI")
+                self.assertIn("Illustrations originales générées avec OpenAI pour Leonida", html)
+                self.assertIn("ne constituent ni des captures du jeu ni une preuve", html)
+            else:
+                self.assertIn(row["license"],{"CC0 1.0","CC BY 4.0","Public domain"})
+                self.assertTrue(row["source"].startswith("https://commons.wikimedia.org/wiki/File:"))
+                self.assertIn(row["source"],html)
 if __name__=="__main__":unittest.main()
