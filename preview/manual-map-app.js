@@ -91,6 +91,8 @@ function syncMapStyle(){
 }
 syncMapStyle();
 function navigate(view){
+ const headings={map:"Carte de Leonida",catalog:"Catalogue",favorites:"Mes favoris",progress:"Ma progression",settings:"Réglages",home:"Leonida"};
+ $("view-heading").textContent=headings[view]||"Leonida";
  if(view==="settings"){
   document.body.dataset.view="settings";nearSelected=null;detailSource=null;
   for(const q of document.querySelectorAll(".bottom-nav button"))q.removeAttribute("aria-current");
@@ -450,7 +452,7 @@ function renderDetails(){
  if(document.body.dataset.view!=="detail")return;
  if(!p){closeDetail();return}
  const top=document.createElement("div");top.className="detail-top";const back=button("‹ Retour",closeDetail);back.className="detail-back";
- const brand=document.createElement("span");brand.className="detail-brand";brand.textContent="LEONIDA";top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
+ const brand=document.createElement("span");brand.className="detail-brand";const logoMark=$("home-settings").closest(".hero-top").querySelector(".brandmark").cloneNode(true);const word=document.createElement("span");word.textContent="LEONIDA";const subtitle=document.createElement("small");subtitle.textContent="Compagnon GTA VI";word.append(subtitle);brand.append(logoMark,word);top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
  const hero=document.createElement("section");hero.className="detail-hero";
  if(!p.hintOnly)hero.append(mediaGallery(p));
  const h=document.createElement("h3");h.textContent=p.name;hero.append(h);
