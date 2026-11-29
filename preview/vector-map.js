@@ -142,9 +142,9 @@
       const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
       const cyan=clamp((b-r-12)/60,0,1)*clamp((g-r-8)/45,0,1)*clamp((b-g+8)/30,0,1);
       const green=clamp((g-r-3)/35,0,1)*clamp((g-b+5)/28,0,1)*(1-cyan);
-      pixels[i]=r*(1-.72*cyan+.06*green);
-      pixels[i+1]=g*(1-.58*cyan-.02*green);
-      pixels[i+2]=b*(1-.48*cyan-.28*green);
+      pixels[i]=r*(1-.79*cyan-.32*green);
+      pixels[i+1]=g*(1-.60*cyan-.12*green);
+      pixels[i+2]=b*(1-.54*cyan-.56*green);
     }
     return pixels;
   }
