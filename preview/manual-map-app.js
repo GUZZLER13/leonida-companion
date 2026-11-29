@@ -578,8 +578,8 @@ function drawObjectiveMarker(p,w,h){
  const color=visualColors[p.kind]||"#618db6";
  ctx.save();ctx.translate(a.x,a.y);ctx.fillStyle=color;ctx.strokeStyle="#f9f6ff";ctx.lineWidth=1.4;
  ctx.beginPath();ctx.moveTo(-5,-2);ctx.lineTo(0,4);ctx.lineTo(5,-2);ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.arc(0,-r*.6,r,0,Math.PI*2);ctx.shadowColor=color;ctx.shadowBlur=selected?17:5;ctx.fill();ctx.shadowBlur=0;ctx.stroke();
- ctx.save();ctx.translate(-r*.7,-r*1.3);ctx.scale(r*1.4/24,r*1.4/24);ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.beginPath();ctx.arc(0,-r*.6,r,0,Math.PI*2);ctx.shadowColor=color;ctx.shadowBlur=selected?18:8;ctx.fillStyle="#111a2c";ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.stroke();
+ ctx.save();ctx.translate(-r*.7,-r*1.3);ctx.scale(r*1.4/24,r*1.4/24);ctx.strokeStyle=color;ctx.lineWidth=2.3;ctx.lineJoin="round";ctx.lineCap="round";
  const icon=visualIcons[iconKey(p)]||visualIcons.explore;
  for(const m of icon.matchAll(/<path d="([^"]+)"/g))ctx.stroke(new Path2D(m[1]));
  for(const m of icon.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)){ctx.beginPath();ctx.arc(+m[1],+m[2],+m[3],0,2*Math.PI);ctx.stroke()}
@@ -666,7 +666,7 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
    if(exists&&!found)waiting++;
   }
   // Keep the coherent vector atlas until every visible raster area has a tile or parent.
-  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#0d3856":"#2d8ba7";ctx.fillRect(0,0,w,h);for(const args of ops)ctx.drawImage(...args);if(geography)G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light");count=ops.length}
+  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";ctx.fillRect(0,0,w,h);for(const args of ops)ctx.drawImage(...args);if(geography)G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light");count=ops.length}
   trim();pump()
  }
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
