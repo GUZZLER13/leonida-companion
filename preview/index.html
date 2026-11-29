@@ -894,6 +894,62 @@ body[data-view=progress] .progress-disclaimer{font-size:10px;line-height:1.3;mar
 html[data-theme=light] #progress-panel .progress-overview{background:var(--surface);border-color:var(--line)}
 html[data-theme=light] body[data-view=progress] #favorite-panel,html[data-theme=light] body[data-view=progress] #backup-panel{background:var(--surface);border-color:var(--line)}
 
+
+/* P0 reference visual system — deep plum, fine violet rims and luminous
+   functional accents. Dark mode only: keep the existing light theme. */
+html:not([data-theme=light]){
+ --bg:#090e17;--panel:#101522;--surface:#141a28;--text:#f4f2fb;--muted:#b3b3c9;--line:#35334a;
+}
+html:not([data-theme=light]) body{background:radial-gradient(ellipse at 100% 0%,#291736 0,transparent 360px),#090e17}
+body .view-heading,body .hero-copy h1,body .progress-hero h2,body .detail-heading h3{font-weight:850;letter-spacing:-.035em}
+body .home-category .home-category-title,body .category-heading strong,body .nearitem strong{font-weight:750;letter-spacing:-.018em}
+html:not([data-theme=light]) body[data-view=home] .home-progress,
+html:not([data-theme=light]) body[data-view=progress] .progress-overview{
+ background:linear-gradient(115deg,#172b3b 0%,#101724 65%,#101321 100%);border:1px solid #405164;box-shadow:inset 0 1px #94d9e912,0 4px 16px #0005
+}
+html:not([data-theme=light]) .home-category.has-art{
+ border-color:color-mix(in srgb,var(--category-color) 32%,#3b3b4a);
+ box-shadow:inset 0 1px #ffffff18,0 3px 10px #0005;
+}
+html:not([data-theme=light]) .home-category.has-art:before{
+ background:linear-gradient(180deg,transparent 0%,transparent 24%,#090e1770 49%,#090e17de 70%,#090e17 100%)
+}
+html:not([data-theme=light]) .home-category-title svg{filter:drop-shadow(0 0 3px var(--category-color))}
+html:not([data-theme=light]) .home-category-meta strong,html:not([data-theme=light]) .category-value{color:#75f0a4;text-shadow:0 0 7px #22d87835}
+html:not([data-theme=light]) .home-category progress,html:not([data-theme=light]) .home-progress-body progress{height:6px;background:#303848}
+html:not([data-theme=light]) .home-category progress::-webkit-progress-value,html:not([data-theme=light]) .home-progress-body progress::-webkit-progress-value{background:linear-gradient(90deg,#16df91,#65fb65)}
+html:not([data-theme=light]) .home-category-complete{background:#53fa7b;color:#082f19;box-shadow:0 0 10px #26f773a0}
+html:not([data-theme=light]) .home-shortcuts{border:1px solid #4a375a;background:#131520}
+html:not([data-theme=light]) .home-shortcuts button{background:linear-gradient(120deg,#241b36,#111925 90%)}
+html:not([data-theme=light]) .home-shortcuts button svg{filter:drop-shadow(0 0 3px #d56ee240)}
+html:not([data-theme=light]) body[data-view=catalog] .nearby-row{
+ background:linear-gradient(110deg,#151c2b,#10151f 70%);border-color:#35364a;border-left-color:var(--row-accent);box-shadow:inset 0 1px #ffffff08
+}
+html:not([data-theme=light]) body[data-view=catalog] .nearby-row[data-done=true]{border-left-color:#53ee8b}
+html:not([data-theme=light]) .catalog-display button[aria-pressed=true],
+html:not([data-theme=light]) .catalog-status button[aria-pressed=true],
+html:not([data-theme=light]) .bottom-nav button[aria-current=true]{
+ background:linear-gradient(135deg,#422046,#291b3a);border-color:#b95caa;box-shadow:inset 0 0 0 1px #f486d22e,0 0 12px #d838a52c;color:#ffd1f0
+}
+html:not([data-theme=light]) .bottom-nav button[aria-current=true] svg{filter:drop-shadow(0 0 4px #ff59c6)}
+html:not([data-theme=light]) .progress-check[aria-pressed=true]{background:#53e987;color:#073b1c;border-color:#68f797;box-shadow:0 0 7px #4cee864d}
+html:not([data-theme=light]) body[data-view=progress] .progress-category{background:linear-gradient(110deg,color-mix(in srgb,var(--category-color) 10%,#131928),#101520 80%);border-color:color-mix(in srgb,var(--category-color) 19%,#34384d)}
+html:not([data-theme=light]) .detail-section{border-color:#493955}
+html:not([data-theme=light]) .map{border-color:#24656c;box-shadow:0 0 14px #18d5d019}
+@media(max-width:600px){
+ body[data-view=home] .hero-copy h1{font-size:25px;line-height:1.08}
+ body[data-view=home] .home-category{min-height:104px}
+ body[data-view=home] .home-category-info{gap:3px;padding:6px 8px}
+ body[data-view=home] .home-progress-body{gap:4px}
+ body[data-view=home] .home-progress-body>strong{font-size:14px}
+ body[data-view=home] .home-shortcuts button{min-height:46px}
+ body[data-view=home] #home-dashboard{gap:6px}
+ body[data-view=catalog] .nearby-row{min-height:72px}
+ body[data-view=catalog] .nearitem strong{font-size:13px;line-height:1.2}
+ body[data-view=catalog] .nearitem small{font-size:11px;line-height:1.3}
+ body[data-view=progress] .progress-category{padding:8px 10px;gap:3px 8px}
+}
+
 </style></head><body data-view="home"><div class="shell"><header class="hero-header"><div class="hero-top"><button id="home-menu" class="hero-utility home-menu" type="button" aria-label="Ouvrir le menu" aria-haspopup="dialog" aria-controls="home-menu-dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="brand" aria-label="LEONIDA — Compagnon GTA VI"><svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fa4ba7" d="M17 46C19 32 23 21 28 14C23 24 23 37 22 46ZM28 14C17 4 8 6 1 15C10 11 18 12 28 14ZM28 14C17 0 9 0 5 5C15 4 22 9 28 14ZM28 14C24 1 30 0 35 2C30 6 29 10 28 14ZM28 14C35 2 44 5 48 10C38 8 34 11 28 14ZM28 14C40 11 46 17 47 23C39 18 34 16 28 14ZM28 14C36 20 37 29 34 35C33 25 30 19 28 14ZM28 14C15 15 10 24 9 31C16 23 22 18 28 14Z"/></svg><span class="brandcopy"><svg class="wordmark" viewBox="0 0 210 40" aria-hidden="true"><g fill="#fff" transform="translate(9 1) skewX(-12)"><path d="M0 0H9V28H25V37H0Z M30 0H54V8H39V14H52V22H39V29H54V37H30Z M60 0H78L84 6V31L78 37H60L54 31V6ZM63 9V28H75V9Z M90 0H99L112 22V0H121V37H112L99 15V37H90Z M127 0H137V37H127Z M143 0H161L170 9V28L161 37H143ZM152 9V28H158L161 25V12L158 9Z M181 0H192L204 37H194L192 29H180L177 37H168ZM183 21H190L186 9Z"/></g></svg><small>Compagnon GTA VI</small></span></div><span id="view-symbol" class="view-symbol" aria-hidden="true"></span><h2 class="view-heading" id="view-heading">Leonida</h2><div class="header-actions"><button id="home-settings" class="hero-utility" type="button" aria-label="Position et réglages">⚙</button><button id="theme-toggle" class="theme-toggle hero-utility" type="button" aria-label="Mode sombre" aria-pressed="true">☀</button></div></div><div class="hero-copy"><h1>Découvrir <em>Leonida</em></h1><p>Explorez, collectionnez, complétez et ne manquez aucune opportunité à Leonida.</p></div></header><section id="home-dashboard" aria-label="Accueil Leonida">
 <button id="home-progress" class="home-progress" type="button"><span class="home-ring" id="home-ring"><svg class="reference-ring-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="home-ring-gradient" x1="0%" y1="100%" x2="85%" y2="0%"><stop offset="0%" stop-color="#f02bc6"/><stop offset="37%" stop-color="#ab52ef"/><stop offset="70%" stop-color="#2cead0"/><stop offset="100%" stop-color="#80fa79"/></linearGradient></defs><circle class="ring-track" cx="50" cy="50" r="43" pathLength="100" fill="none" stroke="url(#home-ring-gradient)" stroke-width="1.5"/><circle class="ring-unfilled" cx="50" cy="50" r="38.5" pathLength="100" fill="none" stroke-width="8"/><circle class="ring-filled" cx="50" cy="50" r="38.5" pathLength="100" fill="none" stroke="url(#home-ring-gradient)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 50 50)"/></svg><strong id="home-percent">—</strong></span><span class="home-progress-body"><strong>Progression globale</strong><span id="home-total">Chargement…</span><progress id="home-bar" value="0" max="1"></progress><small class="home-progress-foot"><span id="home-remaining">Objectifs du catalogue Leonida</span><span class="home-target"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v7a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v5m-4 2h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Objectif : 100 %</span></small></span><span class="home-arrow" aria-hidden="true">›</span></button>
 <div class="home-section-title home-catalog-heading"><h2>Explorer le catalogue</h2><button id="home-catalog" type="button">Tout voir <span aria-hidden="true">›</span></button></div><div id="home-categories" class="home-categories"></div>
