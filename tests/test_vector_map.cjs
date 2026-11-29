@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict");
 require("../preview/vector-map.js");
-const {roadStyle,roads,draw}=globalThis.LeonidaGeography;
+const {roadStyle,roads,draw,rasterTransform}=globalThis.LeonidaGeography;
 for(const scale of [.25,.7,2,6,64]){
  const active=roads.map(r=>roadStyle(r,scale)).filter(Boolean);
  for(let i=0;i<active.length;i++){
@@ -16,3 +16,9 @@ const a={land:[[0,0,10,10,[square,hole]]],roads:{main:[[0,0,10,10,[[[0,0],[10,10
 const before=JSON.stringify(a);draw(ctx,a,{x:5,y:5,scale:2},100,100,"dark");
 assert.equal(JSON.stringify(a),before);assert(calls.some(c=>c[0]==="fill"&&c[1]==="nonzero"));assert(calls.some(c=>c[0]==="strokeText"));assert.equal(calls[0][0],"save");assert.equal(calls.at(-1)[0],"restore");
 console.log("Vector renderer: hierarchy, fades, casing, polygon batching and immutable geometry OK");
+
+const frame={x:400,y:480,scale:1,width:544,height:944};
+assert(rasterTransform(frame,{x:420,y:460,scale:1},400,800).covered);
+assert(!rasterTransform(frame,{x:600,y:480,scale:1},400,800).covered);
+assert(rasterTransform(frame,{x:400,y:480,scale:1.5},400,800).covered);
+assert(!rasterTransform(frame,{x:400,y:480,scale:.5},400,800).covered);
