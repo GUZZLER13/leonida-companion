@@ -203,7 +203,7 @@ function renderHomeDashboard(tracking,done,total,percent){
  $("home-bar").max=total||1;$("home-bar").value=done;
  $("home-remaining").textContent=fmt(total-done)+" restants · Objectif 100 %";
  const grid=$("home-categories");grid.replaceChildren();
- for(const kind of ["secrets","vehicles","weapons","collection","money","activities","missions"]){
+ for(const kind of ["secrets","weapons","collection","activities","vehicles","money","missions"]){
   const points=tracking.filter(p=>p.kind===kind);if(!points.length)continue;
   const n=points.filter(checked).length,pct=Math.floor(n/points.length*100),name=trackedCategories.find(x=>x[0]===kind)[1];
   const card=button("",()=>browseProgress(kind));card.className="home-category"+(ambientKinds.has(kind)?" has-art":"");card.dataset.kind=kind;card.style.setProperty("--category-color",visualColors[kind]);
