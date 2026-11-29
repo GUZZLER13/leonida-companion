@@ -28,7 +28,7 @@ def assemble(stage,batches,out):
             r["reviewed"]=True
     approved=set(items)
     seen={r["image"] for gallery in items.values() for r in gallery}
-    revisions=set();offsets=set();excluded=collections.Counter();pending=[];accepted=0
+    revisions=set();offsets=set();excluded=collections.Counter();prefilter={};pending=[];accepted=0;requested=0
     for batch in batches:
         report=load(batch/"report.json")
         if report.get("complete") is not True:
@@ -43,7 +43,11 @@ def assemble(stage,batches,out):
         ids={r["id"] for r in report["accepted"]}
         if set(entries)-approved!=ids or len(ids)!=len(report["accepted"]):
             raise ValueError("report/manifest mismatch")
-        excluded.update(report["skipped"])
+        requested+=report["requested"]
+        for k,v in report["skipped"].items():
+            if k in {"already_illustrated","catalog_mismatch","missing_blob"}:
+                prefilter[k]=max(prefilter.get(k,0),v)
+            else:excluded[k]+=v
         for id in sorted(ids):
             gallery=entries[id]
             if len(gallery)!=1 or gallery[0]["license"]!="CC-BY-4.0":
@@ -60,7 +64,7 @@ def assemble(stage,batches,out):
         items[id]=gallery;seen.add(r["image"]);accepted+=1
     (out/"manifest.json").write_text(json.dumps(base,ensure_ascii=False))
     report={"accepted":accepted,"total":len(items),"offsets":sorted(offsets),
-            "revision":next(iter(revisions),None),"skipped":dict(excluded),
+            "revision":next(iter(revisions),None),"requested":requested,"skipped":dict(excluded),"prefilter":prefilter,
             "bytes":sum(p.stat().st_size for p in folder.iterdir())}
     (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     print(json.dumps(report,ensure_ascii=False))
