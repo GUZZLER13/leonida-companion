@@ -94,6 +94,10 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tar", type=Path)
     args = parser.parse_args()
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops"))
+    from vps_storage_guard import require_vps_storage
+    require_vps_storage(args.output, *([args.tar] if args.tar else []))
     info = build_bundle(Path(__file__).parent, args.output, locations=args.locations, roads=args.roads,
                         land=args.land, landmarks=args.landmarks, revision=args.revision, surface=args.surface, labels=args.labels, media=args.media)
     if args.tar:

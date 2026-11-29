@@ -24,4 +24,9 @@ def pack(source,output):
     (output/"manifest.json").write_text(json.dumps(dict(version=2,source="User-supplied authorized tiles",revision="local",style="custom",packs=packs,tiles=tiles)),encoding="utf-8")
     return len(tiles)
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("source");p.add_argument("output");a=p.parse_args();print(pack(a.source,a.output),"tiles")
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("source");p.add_argument("output");a=p.parse_args()
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops"))
+    from vps_storage_guard import require_vps_storage
+    require_vps_storage(a.output)
+    print(pack(a.source,a.output),"tiles")
