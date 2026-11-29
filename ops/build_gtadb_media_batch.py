@@ -29,7 +29,7 @@ def convert(data):
             result[label]=stream.getvalue()
         return result
 
-def build(stage,checkout,inventory,aliases_file,out,limit=0):
+def build(stage,checkout,inventory,aliases_file,out,limit=100,offset=0):
     def git(*args):
         return subprocess.check_output(["git","-C",str(checkout),*args],text=True).strip()
     inventory=json.loads(inventory.read_text())
@@ -67,9 +67,10 @@ def build(stage,checkout,inventory,aliases_file,out,limit=0):
         if not re.fullmatch(r"L\d+,ig\.jpg",name) or name not in tree:
             skipped["missing_blob"]+=1;continue
         work.append((r,id,name,tree[name],bool(target.get("spoiler"))))
-    if limit:work=work[:limit]
-    # Duplicate source files are ambiguous across different landmarks.
+    # Check duplicates against the entire input before selecting a bounded batch.
     hashes=collections.Counter(x[3] for x in work)
+    if offset<0 or not 1<=limit<=200:raise ValueError("batch bounds")
+    work=work[offset:offset+limit]
     def process(job):
         r,id,name,sha,spoiler=job
         if hashes[sha]>1:return job,None,"duplicate_source"
@@ -87,16 +88,23 @@ def build(stage,checkout,inventory,aliases_file,out,limit=0):
             return job,convert(data),None
         except (ValueError,OSError,Image.DecompressionBombError) as e:
             return job,None,str(e) if isinstance(e,ValueError) else type(e).__name__
-    report={"revision":rev,"requested":len(work),"accepted":[],"excluded":[]}
+    report={"revision":rev,"offset":offset,"requested":len(work),"accepted":[],"excluded":[]}
+    def checkpoint():
+        report["skipped"]=dict(skipped)
+        for name,value in (("manifest.json",raw),("report.json",report)):
+            tmp=out/(name+".tmp");tmp.write_text(json.dumps(value,ensure_ascii=False));tmp.replace(out/name)
+    checkpoint()
     used={r["image"] for gallery in raw["items"].values() for r in gallery}
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
-        for job,result,reason in executor.map(process,work):
+        futures=[executor.submit(process,job) for job in work]
+        for future in concurrent.futures.as_completed(futures):
+            job,result,reason=future.result()
             r,id,name,sha,spoiler=job
             if reason:
-                skipped[reason]+=1;report["excluded"].append({"id":r["id"],"reason":reason});continue
+                skipped[reason]+=1;report["excluded"].append({"id":r["id"],"reason":reason});checkpoint();continue
             files={k:hashlib.sha256(v).hexdigest()+".webp" for k,v in result.items()}
             if id in raw["items"] or files["image"] in used:
-                skipped["duplicate_target_or_image"]+=1;continue
+                skipped["duplicate_target_or_image"]+=1;checkpoint();continue
             for k,v in result.items():(media/files[k]).write_bytes(v)
             used.add(files["image"])
             raw["items"][id]=[{**files,"reviewed":True,"license":"CC-BY-4.0","kind":"capture","spoiler":spoiler,
@@ -104,14 +112,15 @@ def build(stage,checkout,inventory,aliases_file,out,limit=0):
                 "caption":"Image communautaire GTADB, association par identifiant ; non vérifiée individuellement en jeu",
                 "source":r["source"],"rights_evidence":f"https://github.com/rolux/gtadb.org/blob/{rev}/LICENSE-DATA"}]
             report["accepted"].append({"id":id,"source_id":r["id"],"blob":sha})
+            checkpoint()
             if len(report["accepted"])%100==0:print("Staged",len(report["accepted"]),flush=True)
-    report["skipped"]=dict(skipped)
-    (out/"manifest.json").write_text(json.dumps(raw,ensure_ascii=False))
-    (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    report["complete"]=True
+    checkpoint()
     print(json.dumps({"accepted":len(report["accepted"]),"skipped":dict(skipped),"total_records":len(raw["items"]),"bytes":sum(p.stat().st_size for p in media.iterdir())},ensure_ascii=False),flush=True)
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for k in ("stage","checkout","inventory","aliases","output"):p.add_argument(k,type=Path)
-    p.add_argument("--limit",type=int,default=0)
-    a=p.parse_args();build(a.stage,a.checkout,a.inventory,a.aliases,a.output,a.limit)
+    p.add_argument("--limit",type=int,default=100)
+    p.add_argument("--offset",type=int,default=0)
+    a=p.parse_args();build(a.stage,a.checkout,a.inventory,a.aliases,a.output,a.limit,a.offset)
