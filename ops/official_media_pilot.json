@@ -43,6 +43,110 @@
       "source": "https://www.rockstargames.com/VI/_next/static/media/ULTIMATE_EDITION_ONE_EYED_WILLIE_01.0n7-__or5f.b6.jpg?akim=1&imdensity=1&imwidth=3840",
       "sha256": "5d3ffb2ecf2decb84fa85695a6790175dea08bc3a5f1dcab086e90de4c40c74a",
       "caption": "Présentation officielle d’une personnalisation One-Eyed Willie’s, pas la façade"
+    },
+    {
+      "id": "open-gta6:city-town-001",
+      "name": "Vice City",
+      "file": "official-region-city-town-001-3.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Vice_City_03.0nqz~lrqdmlze.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "d6a56aadc2823cb97a33db087de1700f6a0fd5528b140107ec20823f23aac918",
+      "caption": "Vue officielle de Vice City — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:city-town-001",
+      "name": "Vice City",
+      "file": "official-region-city-town-001-1.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Vice_City_01.135x56yoeu.6t.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "6cf14b23ae2c205799067464904f8c9dc99f87935632ef6924b87f59af7a6225",
+      "caption": "Vue officielle de Vice City — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:city-town-008",
+      "name": "Port Gellhorn",
+      "file": "official-region-city-town-008-6.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Port_Gellhorn_06.13ghhmb440r6e.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "aa0698a6818f31517af0b01219ba8b27a17c90d559564352336989d63605a385",
+      "caption": "Vue officielle de Port Gellhorn — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:city-town-009",
+      "name": "Ambrosia",
+      "file": "official-region-city-town-009-2.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Ambrosia_02.0wtqs05ozl.ym.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "b1804c192c61277e083b57677fe9b7520e59dc30aaf86c3b77305e3bdde872c7",
+      "caption": "Vue officielle de Ambrosia — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:city-town-009",
+      "name": "Ambrosia",
+      "file": "official-region-city-town-009-1.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Ambrosia_01.0rqphs0gazkm..jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "a5b0d185aa5de42d7492220119254b136efb05ea75212cac46730a9fbd862769",
+      "caption": "Vue officielle de Ambrosia — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:landmark-019",
+      "name": "Grassrivers",
+      "file": "official-region-landmark-019-2.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Grassrivers_02.0teqs5xe2pem1.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "89574ed17bfc0c6aaae59c25813644c2bcfad2b777739ecb855b23692b841858",
+      "caption": "Vue officielle de Grassrivers — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:landmark-019",
+      "name": "Grassrivers",
+      "file": "official-region-landmark-019-3.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Grassrivers_03.14cuv-vg9orw4.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "8120c16f300f27500fca1360d561c69c9185bd8a3611d9258bf7b7e90517b79d",
+      "caption": "Vue officielle de Grassrivers — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:landmark-020",
+      "name": "Leonida Keys",
+      "file": "official-region-landmark-020-1.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Leonida_Keys_01.0zgz7tveur6y8.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "90bb51136148ee7c4c44750e54fb77cf1cb9790c584e904e0c5839094769e2e1",
+      "caption": "Vue officielle de Leonida Keys — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:landmark-020",
+      "name": "Leonida Keys",
+      "file": "official-region-landmark-020-2.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Leonida_Keys_02.0~ptk-53gl0lq.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "4f61dab070c93acc86c1d9bb576d676bac67c6e5602ba8ac5495b46737b5993b",
+      "caption": "Vue officielle de Leonida Keys — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:landmark-008",
+      "name": "Mount Kalaga National Park",
+      "file": "official-region-landmark-008-2.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Mount_Kalaga_National_Park_02.0f24dhopdprvx.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "828ad45819b4121f3a341b25cbc93cd6595099eb2d53068d1cef4f1853ab38d4",
+      "caption": "Vue officielle de Mount Kalaga National Park — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:landmark-008",
+      "name": "Mount Kalaga National Park",
+      "file": "official-region-landmark-008-3.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Mount_Kalaga_National_Park_03.037k2s87rwuxc.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "55fbe316ad65dac4ef95a6f4572bfdae756ca343899ab6bfdf84609b6c4bf3da",
+      "caption": "Vue officielle de Mount Kalaga National Park — aperçu de la région, pas un emplacement précis"
+    },
+    {
+      "id": "open-gta6:safehouse-003",
+      "name": "Starlet Motel",
+      "file": "official-region-city-town-008-1.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Port_Gellhorn_01.0fmisvza-5-cq.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "7775f041a852069d43e357d112d1715f471adc4c4346337e79aa33a7940a8425",
+      "caption": "Façade du Starlet Motel — visuel officiel"
+    },
+    {
+      "id": "open-gta6:food-and-drink-002",
+      "name": "The Rusty Anchor",
+      "file": "official-region-landmark-020-3.jpg",
+      "source": "https://www.rockstargames.com/VI/_next/static/media/Leonida_Keys_03.0v_3~-9ceyixc.jpg?akim=1&imdensity=1&imwidth=3840",
+      "sha256": "f5cdaa8ccf1d74ba3011ac82aac2cb63dda342d6c5caabeedd54f18f84ac55d1",
+      "caption": "Façade du Rusty Anchor — visuel officiel"
     }
   ]
 }
