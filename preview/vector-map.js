@@ -1,61 +1,119 @@
-/* Draw the original Leonida atlas from attributed Open GTA 6 Map geometry. */
+/* Original Leonida atlas; attributed Open GTA 6 Map geometry (CC BY 4.0).
+ * Styling only: road coordinates, topology and geographic evidence are unchanged. */
 (function (root) {
   "use strict";
   const palettes = {
-    dark: { sea: "#062a39", land: "#396639", shore: "#4be1d1", minor: "#78946e", street: "#b6b6a8", main: "#d8c5a8", highway: "#e4b650" },
-    light: { sea: "#b3e5e6", land: "#d5e4bf", shore: "#59a99f", minor: "#9aa993", street: "#ffffff", main: "#fffbed", highway: "#c4984e" },
+    dark: {
+      sea:["#092f48","#041e34","#020f23"], coast:["#12485c","#186c76","#31a69d"], shore:"#9ed6bb",
+      land:["#5a793c","#3b6535","#254d37"], shallow:"#175c68", park:"#244c32",
+      urban:"#6c6572", paved:"#8d8992", building:"#b3a6b4", sand:"#d6c79a",
+      casing:"#152d32", minor:"#87936b", street:"#d2c5cd", main:"#f1ddae", highway:"#ddc082", label:"#f4f8f5", halo:"#102831"
+    },
+    light: {
+      sea:["#c7e9ec","#a0d7df","#79b8c9"], coast:["#86cad1","#75c3bd","#8ad5c9"], shore:"#669d87",
+      land:["#dce4af","#b7d29e","#a6c69c"], shallow:"#8edbd2", park:"#a2c38b",
+      urban:"#d8cbd4", paved:"#c0b9bf", building:"#b0a3b3", sand:"#f3e3b7",
+      casing:"#7f8c7e", minor:"#919b82", street:"#fffdf8", main:"#fff7dd", highway:"#e3b254", label:"#233b40", halo:"#f6f4e9"
+    }
   };
-  const weights = { minor: .45, street: .60, main: .90, highway: 1.25 };
-
+  const roads = [
+    {kind:"minor", min:.95, full:2.7, width:.42, cap:1.5, casing:.55},
+    {kind:"street", min:.24, full:1.35, width:.56, cap:2.2, casing:.7},
+    {kind:"main", min:0, full:.55, width:.91, cap:3.1, casing:.85},
+    {kind:"highway", min:0, full:.55, width:1.23, cap:4.3, casing:1.15}
+  ];
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const winding=new WeakMap();
+  function orientation(ring){
+    if(winding.has(ring))return winding.get(ring);
+    let a=0;for(let i=0,j=ring.length-1;i<ring.length;j=i++)a+=ring[j][0]*ring[i][1]-ring[i][0]*ring[j][1];
+    const sign=a>=0?1:-1;winding.set(ring,sign);return sign;
+  }
+  function roadStyle(spec, scale) {
+    if(scale<spec.min)return null;
+    const fade=spec.min?clamp(.2+.8*(scale-spec.min)/(spec.full-spec.min),.2,1):1;
+    const width=Math.min(spec.cap,spec.width*Math.max(.8,Math.pow(scale,.39)));
+    return {width, casing:width+spec.casing*Math.min(2,Math.max(.55,Math.pow(scale,.28))), opacity:fade};
+  }
   function draw(ctx, atlas, view, width, height, theme) {
-    const style = palettes[theme] || palettes.dark;
-    const scale = view.scale;
-    const left = view.x - width / (2 * scale), top = view.y - height / (2 * scale);
-    const right = left + width / scale, bottom = top + height / scale;
-    const visible = ([minX, minY, maxX, maxY]) => minX <= right && minY <= bottom && maxX >= left && maxY >= top;
-    const trace = (lines, close = false) => {
-      for (const line of lines) {
-        const head = line[0];
-        ctx.moveTo((head[0] - left) * scale, (head[1] - top) * scale);
-        for (let i = 1; i < line.length; i++) ctx.lineTo((line[i][0] - left) * scale, (line[i][1] - top) * scale);
-        if (close) ctx.closePath();
+    const style=palettes[theme]||palettes.dark, scale=view.scale, light=theme==="light";
+    const left=view.x-width/(2*scale),top=view.y-height/(2*scale);
+    const right=left+width/scale,bottom=top+height/scale,pad=16/scale;
+    const visible=([x0,y0,x1,y1])=>x0<=right+pad&&y0<=bottom+pad&&x1>=left-pad&&y1>=top-pad;
+    const X=x=>(x-left)*scale,Y=y=>(y-top)*scale;
+    const trace=(lines,close=false)=>{
+      for(const line of lines){
+        if(!line.length)continue;
+        ctx.moveTo(X(line[0][0]),Y(line[0][1]));
+        for(let i=1;i<line.length;i++)ctx.lineTo(X(line[i][0]),Y(line[i][1]));
+        if(close)ctx.closePath();
       }
     };
-    const light=theme==="light";
-    const ocean=ctx.createLinearGradient(0,0,width,height);
-    ocean.addColorStop(0,light?"#c5eeee":"#0b4551");
-    ocean.addColorStop(.5,style.sea);
-    ocean.addColorStop(1,light?"#92cbd2":"#031b2d");
-    ctx.fillStyle = ocean;
-    ctx.fillRect(0, 0, width, height);
-    const detail=atlas.surface||{};
-    const layerColors=light?{shallow:"#8cd9d3",park:"#a7c78c",urban:"#ded1cf",paved:"#b3b9b5",building:"#b1a8b6",sand:"#f6e4b4"}:{shallow:"#13898c",park:"#234a30",urban:"#6e667a",paved:"#8a8791",building:"#b0a2b5",sand:"#e1c386"};
-    const layer=(name)=>{ctx.fillStyle=layerColors[name];ctx.beginPath();for(const area of detail[name]||[])if(visible(area))trace(area[4],true);ctx.fill("evenodd")};
-    layer("shallow");
-    const terrain=ctx.createLinearGradient(0,0,width,height);
-    terrain.addColorStop(0,light?"#e5e8bd":"#4b7339");terrain.addColorStop(.52,style.land);terrain.addColorStop(1,light?"#bad7aa":"#284f32");
-    ctx.fillStyle = terrain;
-    ctx.strokeStyle = style.shore;
-    ctx.lineWidth = .7;
-    ctx.beginPath();
-    for (const area of atlas.land) if (visible(area)) trace(area[4], true);
-    ctx.save();
-    if(!light){ctx.shadowColor="#16dfd2";ctx.shadowBlur=9;ctx.strokeStyle="#178a91";ctx.lineWidth=3;ctx.stroke()}
-    ctx.restore();ctx.fill("evenodd");ctx.stroke();
-    for(const name of ["park","urban","paved","sand","building"])if(name!=="building"||scale>=.45)layer(name);
-    ctx.lineJoin = "round";ctx.lineCap = "round";
-    for (const [kind, weight] of Object.entries(weights)) {
-      if ((kind === "minor" && scale < 1.15) || (kind === "street" && scale < .38)) continue;
+    const gradient=colors=>{
+      // Fixed map-space lighting, not a gradient that slides when panning.
+      const g=ctx.createLinearGradient(X(150),Y(190),X(680),Y(820));
+      colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
+    };
+    const outline=(areas)=>{
+      ctx.beginPath();for(const area of areas)if(visible(area))trace(area[4],true);
+    };
+    const fillAreas=(areas,color)=>{
+      ctx.fillStyle=color;
+      // Normalize exterior/interior winding, then batch with nonzero fill.
+      // This preserves holes and avoids XOR cancellation between overlapping areas.
       ctx.beginPath();
-      for (const road of atlas.roads[kind] || []) if (visible(road)) trace(road[4]);
-      if(kind==="main"||kind==="highway"){ctx.strokeStyle=light?"#a58c6b":"#344032";ctx.lineWidth=weight+1.2;ctx.stroke()}
-      ctx.strokeStyle = style[kind];
-      ctx.lineWidth = weight * Math.min(1.7, Math.max(1, scale / 3));
-      ctx.stroke();
+      for(const area of areas)if(visible(area)){
+        for(const [i,ring] of area[4].entries()){
+          if(!ring.length)continue;
+          const reverse=orientation(ring)!==(i===0?1:-1);
+          const head=ring[reverse?ring.length-1:0];ctx.moveTo(X(head[0]),Y(head[1]));
+          for(let j=1;j<ring.length;j++){const p=ring[reverse?ring.length-1-j:j];ctx.lineTo(X(p[0]),Y(p[1]))}
+          ctx.closePath();
+        }
+      }
+      ctx.fill("nonzero");
+    };
+    ctx.save();
+    ctx.lineJoin="round";ctx.lineCap="round";
+    ctx.fillStyle=gradient(style.sea);ctx.fillRect(0,0,width,height);
+    const detail=atlas.surface||{};
+    fillAreas(detail.shallow||[],style.shallow);
+    // Narrow decorative shoreline bands: not bathymetric measurements.
+    outline(atlas.land);
+    const coastalWidth=clamp(Math.sqrt(scale)*2.2,1.6,4.2);
+    for(const [i,factor] of [[0,2.6],[1,1.5],[2,.65]]){
+      ctx.strokeStyle=style.coast[i];ctx.lineWidth=coastalWidth*factor;ctx.stroke();
     }
-    const placed=[];ctx.font="600 "+(scale>=2?12:10)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle=light?"#f8f4e9d9":"#0b2433d9";ctx.fillStyle=light?"#253b40":"#ffffff";
-    for(const p of atlas.labels||[]){const x=(p.x-left)*scale,y=(p.y-top)*scale,tw=ctx.measureText(p.name).width;if(x-tw/2<8||x+tw/2>width-8||y<10||y>height-10||placed.some(b=>Math.abs(x-b.x)<(tw+b.w)/2+8&&Math.abs(y-b.y)<17))continue;placed.push({x,y,w:tw});ctx.strokeText(p.name,x,y);ctx.fillText(p.name,x,y)}
+    fillAreas(atlas.land,gradient(style.land));
+    for(const name of ["park","urban","paved","sand","building"]){
+      if(name==="building"&&scale<.38)continue;
+      ctx.globalAlpha=name==="building"?clamp(.38+scale*.24,.48,.94):1;
+      fillAreas(detail[name]||[],style[name]);
+    }
+    ctx.globalAlpha=1;
+    outline(atlas.land);ctx.strokeStyle=style.shore;ctx.lineWidth=clamp(.48*Math.sqrt(scale),.42,1.1);ctx.stroke();
+    // Draw every casing before any interior, so connected same-level roads meet cleanly.
+    // No inferred bridges, junctions, road links or elevation.
+    const active=roads.map(spec=>({spec,paint:roadStyle(spec,scale)})).filter(x=>x.paint);
+    for(const pass of ["casing","width"]){
+      for(const {spec,paint} of active){
+        ctx.beginPath();for(const road of atlas.roads[spec.kind]||[])if(visible(road))trace(road[4]);
+        ctx.globalAlpha=paint.opacity*(pass==="casing"&&spec.kind==="minor"?.65:1);
+        ctx.strokeStyle=pass==="casing"?style.casing:style[spec.kind];ctx.lineWidth=paint[pass];ctx.stroke();
+      }
+    }
+    ctx.globalAlpha=1;
+    const placed=[];ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=3;
+    ctx.strokeStyle=style.halo;ctx.fillStyle=style.label;
+    // Only the source's labels; the first entry order is retained.
+    for(const p of atlas.labels||[]){
+      const size=scale>=2?12:10;
+      ctx.font="600 "+size+"px system-ui";
+      const x=X(p.x),y=Y(p.y),tw=ctx.measureText(p.name).width;
+      if(x-tw/2<8||x+tw/2>width-8||y<10||y>height-10||placed.some(b=>Math.abs(x-b.x)<(tw+b.w)/2+8&&Math.abs(y-b.y)<17))continue;
+      placed.push({x,y,w:tw});ctx.strokeText(p.name,x,y);ctx.fillText(p.name,x,y);
+    }
+    ctx.restore();
   }
-
-  root.LeonidaGeography = { draw };
+  root.LeonidaGeography={draw,roadStyle,roads};
 })(globalThis);
