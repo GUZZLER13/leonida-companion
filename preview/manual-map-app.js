@@ -452,7 +452,13 @@ function renderNearby(){
  hero.dataset.art=String(ambientKinds.has(kind));hero.style.setProperty("--catalog-photo",ambientKinds.has(kind)?'url("./art-'+kind+'.webp")':"none");
  const intros={secrets:"Mystères, lieux insolites et découvertes à travers Leonida.",vehicles:"Véhicules et lieux associés répertoriés dans Leonida.",weapons:"Armes et emplacements documentés par les sources communautaires.",collection:"Objets et collections à découvrir.",activities:"Activités et expériences à travers Leonida.",money:"Opportunités et butins documentés."};
  $("catalog-category-count").textContent=intros[kind]||result.total.toLocaleString("fr-FR")+" résultats · sources communautaires";
- for(const b of $("catalog-status").querySelectorAll("[data-progress-filter]"))b.setAttribute("aria-pressed",String(b.dataset.progressFilter===prefs.progress));
+ for(const b of $("catalog-status").querySelectorAll("[data-progress-filter]")){
+  const mode=b.dataset.progressFilter;b.setAttribute("aria-pressed",String(mode===prefs.progress));
+  if(document.body.dataset.view==="catalog"){
+   const count=mode===prefs.progress?result.total:N.select(visibleSource,data.position,{...prefs,progress:mode,limit:0},$("nearquery").value,done).total;
+   b.textContent=({all:"Tous",remaining:"À faire",finished:"Terminés"})[mode]+" ("+count.toLocaleString("fr-FR")+")";
+  }
+ }
  $("catalog-more").hidden=result.total<=nearResult.length||prefs.limit>=Math.max(...N.limits);
  for(const [i,p] of nearResult.entries()){
   const row=document.createElement("div"),b=button("",()=>chooseNearby(p));
@@ -461,6 +467,13 @@ function renderNearby(){
   name.textContent=p.name;
   sub.textContent=translatedType(p)+(p.area?" · "+p.area:"")+(p.done?" · Terminé":checked(p)?" · Passage noté":"")+(prefs.goal==="money"?" · "+gainLabel(p)+(p.hidden_money?" · Caché":"")+(p.blocked?" · Prérequis non rempli":""):"");
   content.append(name,sub);
+  if(document.body.dataset.view==="catalog"&&!p.hintOnly){
+   const allowed=!p.spoiler||prefs.spoilerLevel==="solution"||spoilerReveals.has(p.id);
+   if(allowed&&typeof p.description_fr==="string"&&p.description_fr.trim()){
+    const summary=document.createElement("small");summary.className="catalog-card-description";summary.textContent=p.description_fr.trim();content.append(summary);
+   }
+   const tag=document.createElement("span");tag.className="catalog-card-type";tag.textContent=translatedType(p);content.append(tag);
+  }
   if(p.highlight){const reason=document.createElement("small");reason.className="highlight-reason";reason.textContent=p.highlight.reason+(p.knownGain?" · "+dollars(p.gain_max)+" max annoncé":"");content.append(reason)}
   b.append(objectiveVisual(p),content);row.append(b);if(!p.hintOnly){const actions=document.createElement("div");actions.className="catalog-row-actions";actions.append(completionButton(p),favoriteButton(p,true));row.append(actions)}el.append(row);
  }
