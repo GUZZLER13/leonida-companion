@@ -49,7 +49,13 @@ def refresh(target,fetch=None):
             q=after[id]
             if (p["x"]-q["x"])**2+(p["y"]-q["y"])**2>25:raise ValueError("large coordinate shift; manual review")
             if p["kind"]!=q["kind"] or p["type"]!=q["type"]:raise ValueError("classification changed; manual review")
-            if p.get("description_fr") and all(p.get(k)==q.get(k) for k in ("description","name","label","type","kind")):q["description_fr"]=p["description_fr"]
+            protected = ("name","area","x","y","label","description","spoiler","money","hidden_money","gain_min","gain_max","gain_basis","requirement","confidence","source_urls")
+            different = [k for k in protected if p.get(k)!=q.get(k)]
+            if different:
+                raise ValueError("existing entry changed; manual review: "+id+" ("+", ".join(different)+")")
+        # The baseline is editorially authoritative. Keep every existing field
+        # including French descriptions and future local metadata verbatim.
+        new["points"] = old["points"] + [q for q in new["points"] if q["id"] not in before]
         candidate.write_text(json.dumps(new,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
         if candidate.stat().st_size>MAX_CATALOG_BYTES:raise ValueError("generated catalogue exceeds server limit")
         backup=Path(folder)/"previous.json";backup.write_bytes(target.read_bytes())
