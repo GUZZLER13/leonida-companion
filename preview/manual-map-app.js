@@ -466,8 +466,10 @@ function renderNearby(){
   const content=document.createElement("div"),name=document.createElement("strong"),sub=document.createElement("small");
   name.textContent=p.name;
   sub.textContent=translatedType(p)+(p.area?" · "+p.area:"")+(p.done?" · Terminé":checked(p)?" · Passage noté":"")+(prefs.goal==="money"?" · "+gainLabel(p)+(p.hidden_money?" · Caché":"")+(p.blocked?" · Prérequis non rempli":""):"");
-  content.append(name,sub);
-  if(document.body.dataset.view==="catalog"&&!p.hintOnly){
+  const richCard=document.body.dataset.view==="catalog"&&!p.hintOnly;
+  if(richCard)sub.textContent=[p.area,p.done?"Terminé":checked(p)?"Passage noté":"",prefs.goal==="money"?gainLabel(p)+(p.hidden_money?" · Caché":"")+(p.blocked?" · Prérequis non rempli":""):""].filter(Boolean).join(" · ");
+  content.append(name);if(sub.textContent)content.append(sub);
+  if(richCard){
    const allowed=!p.spoiler||prefs.spoilerLevel==="solution"||spoilerReveals.has(p.id);
    if(allowed&&typeof p.description_fr==="string"&&p.description_fr.trim()){
     const summary=document.createElement("small");summary.className="catalog-card-description";summary.textContent=p.description_fr.trim();content.append(summary);
