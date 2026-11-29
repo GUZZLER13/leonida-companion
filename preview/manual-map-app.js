@@ -471,9 +471,9 @@ function renderDetails(){
  const top=document.createElement("div");top.className="detail-top";const back=button("‹ Retour",closeDetail);back.className="detail-back";
  const brand=document.createElement("span");brand.className="detail-brand";const original=$("home-settings").closest(".hero-top").querySelector(".brand");brand.setAttribute("aria-label","LEONIDA — Compagnon GTA VI");brand.append(...Array.from(original.children,child=>child.cloneNode(true)));top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
  const hero=document.createElement("section");hero.className="detail-hero";
- if(!p.hintOnly)hero.append(mediaGallery(p));
- const h=document.createElement("h3");h.textContent=p.name;hero.append(h);
- const meta=document.createElement("div");meta.className="detail-meta";const cat=document.createElement("span");cat.className="detail-category";cat.style.setProperty("--category-color",visualColors[p.kind]||"#618db6");cat.append(visualIcon(p),document.createTextNode(N.types[p.kind]||"Lieu"));meta.append(cat);
+ if(!p.hintOnly){const visual=document.createElement("div");visual.className="detail-photo-wrap";visual.append(mediaGallery(p));const badge=document.createElement("span");badge.className="detail-photo-category";badge.style.setProperty("--category-color",visualColors[p.kind]||"#618db6");badge.append(visualIcon(p),document.createTextNode(N.types[p.kind]||"Lieu"));visual.append(badge);hero.append(visual)}
+ const heading=document.createElement("div");heading.className="detail-heading";const h=document.createElement("h3");h.textContent=p.name;heading.append(h);if(!p.hintOnly){const fav=favoriteButton(p,true);fav.className="detail-title-favorite";heading.append(fav)}hero.append(heading);
+ const meta=document.createElement("div");meta.className="detail-meta";const cat=document.createElement("span");cat.className="detail-category";cat.style.setProperty("--category-color",visualColors[p.kind]||"#618db6");cat.append(visualIcon(p),document.createTextNode(N.types[p.kind]||"Lieu"));if(p.hintOnly)meta.append(cat);
  if(!p.hintOnly)for(const label of [translatedType(p),p.area].filter(Boolean)){const chip=document.createElement("span");chip.className="detail-chip";chip.textContent=label;meta.append(chip)}
  hero.append(meta);el.append(hero);
  if(p.hintOnly){const section=detailSection("secrets","Secret à découvrir");msg(section,"Le nom et la position sont masqués.");section.append(button("Révéler ce secret",()=>{spoilerReveals.add(p.id);renderNearby()}));el.append(section);return}
@@ -486,15 +486,15 @@ function renderDetails(){
  if(categoryPoints.length){
   const complete=categoryPoints.filter(checked).length,pct=Math.floor(complete/categoryPoints.length*100);
   const progress=detailSection("progress","Progression de la catégorie");progress.classList.add("detail-category-progress");
-  const counts=document.createElement("div");counts.className="detail-progress-count";const number=document.createElement("strong");number.textContent=pct+" %";const label=document.createElement("span");label.textContent=complete.toLocaleString("fr-FR")+" / "+categoryPoints.length.toLocaleString("fr-FR")+" cochés";counts.append(label,number);
-  const bar=document.createElement("progress");bar.max=categoryPoints.length;bar.value=complete;bar.setAttribute("aria-label","Progression personnelle dans "+(N.types[p.kind]||"cette catégorie"));progress.append(counts,bar);el.append(progress);
+  const counts=document.createElement("div");counts.className="detail-progress-count";const number=document.createElement("strong");number.textContent=pct+" %";progress.querySelector("h4").append(number);const label=document.createElement("span");label.textContent=(N.types[p.kind]||"Catégorie")+" : "+complete.toLocaleString("fr-FR")+" / "+categoryPoints.length.toLocaleString("fr-FR")+" cochés";counts.append(label);
+  const bar=document.createElement("progress");bar.max=categoryPoints.length;bar.value=complete;bar.setAttribute("aria-label","Progression personnelle dans "+(N.types[p.kind]||"cette catégorie"));progress.append(bar,counts);el.append(progress);
  }
  if(M.valid(p)&&p.confidence!=="withdrawn"){
- const map=detailSection("map","Aperçu sur la carte");const canvas=document.createElement("canvas");canvas.className="detail-map-preview";canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Aperçu cartographique communautaire du lieu sélectionné");map.append(canvas);
- const open=button("Voir sur la carte",()=>{navigate("map");catalogSelection=p;focus(p);schedule()});open.className="detail-map-action";map.append(open);el.append(map);
+ const map=detailSection("map","Aperçu sur la carte");map.classList.add("detail-map-card");const canvas=document.createElement("canvas");canvas.className="detail-map-preview";canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Aperçu cartographique communautaire du lieu sélectionné");const scene=document.createElement("div");scene.className="detail-map-scene";scene.append(canvas);const logo=document.createElement("div");logo.className="detail-map-brand";logo.setAttribute("aria-hidden","true");logo.textContent="LEONIDA";const logoSub=document.createElement("small");logoSub.textContent="ÉTAT DE LEONIDA";logo.append(logoSub);scene.append(logo);map.append(scene);
+ const open=button("⤢",()=>{navigate("map");catalogSelection=p;focus(p);schedule()});open.setAttribute("aria-label","Voir sur la carte");open.title="Voir sur la carte";open.className="detail-map-action";map.append(open);el.append(map);
  requestAnimationFrame(()=>{if(canvas.isConnected&&!drawDetailMap(canvas,p)){canvas.hidden=true}});
  }
- const description=detailSection("collection","Description");
+ const description=detailSection("collection","Description complète");
  const showDescription=!p.spoiler||prefs.spoilerLevel==="solution"||spoilerReveals.has(p.id);
  if(!showDescription){msg(description,"La solution est masquée.");description.append(button("Révéler la solution",()=>{spoilerReveals.add(p.id);renderDetails()}))}
  else if(p.description_fr){msg(description,p.description_fr);msg(description,"Traduction de la source communautaire.")}
@@ -502,7 +502,7 @@ function renderDetails(){
  else msg(description,"Aucune description supplémentaire documentée.");
  el.append(description);
  const facts=detailSection("services","Caractéristiques documentées"),fields=document.createElement("div");fields.className="detail-fields";
- const add=(label,value)=>{if(!value)return;const field=document.createElement("div"),k=document.createElement("small"),v=document.createElement("strong");field.className="detail-field";k.textContent=label;v.textContent=value;field.append(k,v);fields.append(field)};
+ const add=(label,value)=>{if(!value)return;const field=document.createElement("div"),k=document.createElement("small"),v=document.createElement("strong");field.className="detail-field";const glyph=visualIcon(({Catégorie:p.kind,Type:p.kind,Secteur:"map",Source:"collection",Fiabilité:"services"})[label]||"services");const words=document.createElement("div");k.textContent=label;v.textContent=value;words.append(k,v);field.append(glyph,words);fields.append(field)};
  add("Catégorie",N.types[p.kind]);add("Type",translatedType(p));add("Secteur",p.area);add("Source",p.source||"GTADB");add("Fiabilité",p.confidence==="withdrawn"?"Repère historique retiré par la source":p.sourceDisagreement?"Positions communautaires divergentes":p.confidence==="personal"?"Repère personnel":"Communautaire · à vérifier");facts.append(fields);el.append(facts);
  if(p.money||p.kind==="money"){const money=detailSection("money","Butin et observations");msg(money,gainLabel(p)+(p.hidden_money?" · Coffre ou trésor caché":""));if(p.knownGain)msg(money,"Butin annoncé : "+dollars(p.gain_min)+" – "+dollars(p.gain_max)+". Montant source non garanti.");if(p.requirement)msg(money,p.requirement==="vault_unlock"?"Prérequis signalé : grands coffres débloqués et brouilleur de billets.":"Prérequis signalé : brouilleur de billets.");if(p.blocked)msg(money,"Prérequis non rempli selon ta progression renseignée.");renderJournal(money,p);el.append(money)}
  const noteSection=detailSection("collection","Mes notes"),noteLabel=document.createElement("label"),note=document.createElement("textarea");noteLabel.className="field";noteLabel.textContent="Note personnelle";note.maxLength=1000;note.rows=3;note.value=stateRecord(p,"notes")?.value||"";noteLabel.append(note);noteSection.append(noteLabel);
