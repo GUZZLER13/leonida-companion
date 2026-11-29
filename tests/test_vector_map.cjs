@@ -40,3 +40,13 @@ assert.equal(highlights[0][0],"save");assert.equal(highlights.at(-1)[0],"restore
 assert(highlights.some(c=>c[0]==="lineTo"));
 assert(highlights.some(c=>c[0]==="stroke"));
 console.log("Tropical road illumination: original geometry retained");
+
+const {drawCoastalHighlights}=globalThis.LeonidaGeography;
+const coastalStart=calls.length;
+drawCoastalHighlights(ctx,a,{x:5,y:5,scale:1},100,100);
+assert.equal(JSON.stringify(a),before);
+const coastal=calls.slice(coastalStart);
+assert.equal(coastal.filter(c=>c[0]==="stroke").length,4);
+assert.equal(coastal.filter(c=>c[0]==="closePath").length,1);
+assert.equal(coastal.at(-1)[0],"restore");
+console.log("Coastal illumination uses existing land polygons without mutation");
