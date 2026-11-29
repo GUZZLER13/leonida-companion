@@ -128,7 +128,15 @@ function initNavigation(){
  $("home-map-shortcut").prepend(visualIcon("map"));$("home-favorites-shortcut").prepend(visualIcon("favorite"));
  for(const layout of ["list","grid"]){$("catalog-"+layout).onclick=()=>{$("nearby").dataset.layout=layout;for(const kind of ["list","grid"])$("catalog-"+kind).setAttribute("aria-pressed",String(kind===layout))}}
  $("home-settings").onclick=()=>navigate("settings");
- $("home-menu").onclick=()=>{$("home-map-shortcut").scrollIntoView({block:"center",behavior:"smooth"});$("home-map-shortcut").focus({preventScroll:true});};
+ const menu=$("home-menu-dialog"),trigger=$("home-menu");
+ trigger.onclick=()=>{if(!menu.open){menu.showModal();trigger.setAttribute("aria-expanded","true");$("home-menu-close").focus()}};
+ $("home-menu-close").onclick=()=>menu.close();
+ menu.addEventListener("close",()=>{trigger.setAttribute("aria-expanded","false");if(document.body.dataset.view==="home")trigger.focus({preventScroll:true})});
+ menu.addEventListener("click",e=>{if(e.target===menu){const r=menu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close()}});
+ for(const b of menu.querySelectorAll("[data-menu-view]")){
+  const view=b.dataset.menuView;b.prepend(visualIcon(({catalog:"collection",favorites:"favorite",backup:"collection"})[view]||view));
+  b.onclick=()=>{menu.close();if(view==="backup")$("home-backup-shortcut").click();else navigate(view)};
+ }
  for(const b of $("catalog-status").querySelectorAll("[data-progress-filter]"))b.onclick=()=>{$("hidedone").value=b.dataset.progressFilter;$("hidedone").dispatchEvent(new Event("change"))};
  $("catalog-favorites-shortcut").onclick=()=>navigate("favorites");
  $("catalog-filter-toggle").onclick=()=>{$("catalog-filters").open=!$("catalog-filters").open};
