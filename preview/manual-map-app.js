@@ -470,7 +470,7 @@ function renderDetails(){
   const counts=document.createElement("div");counts.className="detail-progress-count";const number=document.createElement("strong");number.textContent=pct+" %";const label=document.createElement("span");label.textContent=complete.toLocaleString("fr-FR")+" / "+categoryPoints.length.toLocaleString("fr-FR")+" cochés";counts.append(label,number);
   const bar=document.createElement("progress");bar.max=categoryPoints.length;bar.value=complete;bar.setAttribute("aria-label","Progression personnelle dans "+(N.types[p.kind]||"cette catégorie"));progress.append(counts,bar);el.append(progress);
  }
- if(M.valid(p)){
+ if(M.valid(p)&&p.confidence!=="withdrawn"){
  const map=detailSection("map","Aperçu sur la carte");const canvas=document.createElement("canvas");canvas.className="detail-map-preview";canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Aperçu cartographique communautaire du lieu sélectionné");map.append(canvas);
  const open=button("Voir sur la carte",()=>{navigate("map");catalogSelection=p;focus(p);schedule()});open.className="detail-map-action";map.append(open);el.append(map);
  requestAnimationFrame(()=>{if(canvas.isConnected&&!drawDetailMap(canvas,p)){canvas.hidden=true}});
@@ -484,12 +484,12 @@ function renderDetails(){
  el.append(description);
  const facts=detailSection("services","Caractéristiques documentées"),fields=document.createElement("div");fields.className="detail-fields";
  const add=(label,value)=>{if(!value)return;const field=document.createElement("div"),k=document.createElement("small"),v=document.createElement("strong");field.className="detail-field";k.textContent=label;v.textContent=value;field.append(k,v);fields.append(field)};
- add("Catégorie",N.types[p.kind]);add("Type",translatedType(p));add("Secteur",p.area);add("Source",p.source||"GTADB");add("Fiabilité",p.confidence==="personal"?"Repère personnel":"Communautaire · à vérifier");facts.append(fields);el.append(facts);
+ add("Catégorie",N.types[p.kind]);add("Type",translatedType(p));add("Secteur",p.area);add("Source",p.source||"GTADB");add("Fiabilité",p.confidence==="withdrawn"?"Repère historique retiré par la source":p.confidence==="personal"?"Repère personnel":"Communautaire · à vérifier");facts.append(fields);el.append(facts);
  if(p.money||p.kind==="money"){const money=detailSection("money","Butin et observations");msg(money,gainLabel(p)+(p.hidden_money?" · Coffre ou trésor caché":""));if(p.knownGain)msg(money,"Butin annoncé : "+dollars(p.gain_min)+" – "+dollars(p.gain_max)+". Montant source non garanti.");if(p.requirement)msg(money,p.requirement==="vault_unlock"?"Prérequis signalé : grands coffres débloqués et brouilleur de billets.":"Prérequis signalé : brouilleur de billets.");if(p.blocked)msg(money,"Prérequis non rempli selon ta progression renseignée.");renderJournal(money,p);el.append(money)}
  const noteSection=detailSection("collection","Mes notes"),noteLabel=document.createElement("label"),note=document.createElement("textarea");noteLabel.className="field";noteLabel.textContent="Note personnelle";note.maxLength=1000;note.rows=3;note.value=stateRecord(p,"notes")?.value||"";noteLabel.append(note);noteSection.append(noteLabel);
  const save=button("Enregistrer ma note",()=>{personal.notes[p.id]={value:note.value.trim(),at:new Date().toISOString()};result.textContent=store()?"Note enregistrée sur cet appareil.":"Stockage indisponible."});
  const result=document.createElement("p");result.setAttribute("role","status");noteSection.append(save,result);el.append(noteSection);
- const credits=document.createElement("details");credits.className="detail-section detail-credits";const summary=document.createElement("summary");summary.textContent="Sources et fiabilité";credits.append(summary);msg(credits,"Source : "+(p.source||"GTADB")+" · "+(p.confidence==="personal"?"Repère personnel":"Position communautaire à vérifier"));if(p.sources)msg(credits,"Deux catalogues concordent sur ce repère (sources potentiellement liées).");
+ const credits=document.createElement("details");credits.className="detail-section detail-credits";const summary=document.createElement("summary");summary.textContent="Sources et fiabilité";credits.append(summary);msg(credits,"Source : "+(p.source||"GTADB")+" · "+(p.confidence==="withdrawn"?"Repère retiré : ancienne position non fiable":p.confidence==="personal"?"Repère personnel":"Position communautaire à vérifier"));if(p.sources)msg(credits,"Deux catalogues concordent sur ce repère (sources potentiellement liées).");
  if(showDescription)for(const u of [...(p.source_urls||[]),...(p.id.startsWith("open-gta6:")?["https://fbritoferreira.github.io/gta6/"]:[])]){try{let url=new URL(u);if(url.protocol!=="https:")continue;let a=document.createElement("a");a.href=url.href;a.textContent="Source : "+url.hostname;a.target="_blank";a.rel="noopener noreferrer";credits.append(a)}catch{}}
  el.append(credits);
 }
@@ -559,8 +559,10 @@ function tile(k){let a=cache.get(k);if(a){cache.delete(k);cache.set(k,a)}if(!a?.
 function request(k,priority){if(manifest.tiles[k]&&!cache.has(k))wanted.set(k,Math.min(priority,wanted.get(k)??Infinity))}
 function pump(){while(active<8&&wanted.size){let k=[...wanted].reduce((a,b)=>a[1]<=b[1]?a:b)[0];wanted.delete(k);if(cache.has(k))continue;let [pack,offset,length]=manifest.tiles[k],name=manifest.packs[pack];if(!/^level-[0-6]-[0-9]+\.bin$/.test(name)||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(length)||length<1||length>200000)continue;let entry={loading:true};cache.set(k,entry);active++;fetch("./game-tiles/"+name,{headers:{Range:"bytes="+offset+"-"+(offset+length-1)}}).then(async r=>{if(r.status!==206||!(r.headers.get("content-range")||"").startsWith("bytes "+offset+"-"+(offset+length-1)+"/"))throw Error("range");let blob=await r.blob();if(blob.size!==length)throw Error("tile");return createImageBitmap(blob)}).then(img=>{entry.img=img}).catch(()=>{failed=true;entry.failed=true}).finally(()=>{entry.loading=false;active--;trim();schedule();pump()})}}
 function trim(){for(let [k,t] of cache){if(cache.size<=192)break;if(!t.loading){t.img?.close();if(t.graded&&t.graded!==t.img){t.graded.width=0;t.graded.height=0}cache.delete(k)}}}
+window.addEventListener("online",()=>{for(const [k,t] of cache)if(t.failed)cache.delete(k);failed=false;schedule()});
 let markerHits=[];
 function drawObjectiveMarker(p,w,h){
+ if(p.confidence==="withdrawn")return;
  const a=M.screenAt(view,w,h,p),done=checked(p),selected=p.id===nearSelected||p.id===catalogSelection?.id,r=selected?16:12;
  if(a.x<-r||a.x>w+r||a.y<-r||a.y>h+r)return;
  const color=visualColors[p.kind]||"#618db6";
@@ -657,9 +659,9 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
  $("mapstatus").textContent=count?(mapStyle==="tropical"?"Fond HD tropical · GTADB":"Fond HD original · GTADB")
   :geography?(mapStyle!=="atlas"?(failed?"Atlas hors ligne · Open GTA 6 Map":"Atlas · chargement du fond HD"):"Atlas couleur · Open GTA 6 Map"):manifest?.style==="demo"?"Grille de découverte":failed?"Fond indisponible":"Chargement de la carte…";
- const markerPoints=new Map(nearResult.filter(p=>!p.hintOnly).map(p=>[p.id,p]));
- if($("showcatalog").checked)for(const p of catalogMatches())if(!markerPoints.has(p.id)&&visibleSpoiler(p))markerPoints.set(p.id,p);
- if(catalogSelection&&visibleSpoiler(catalogSelection))markerPoints.set(catalogSelection.id,catalogSelection);
+ const markerPoints=new Map(nearResult.filter(p=>!p.hintOnly&&p.confidence!=="withdrawn").map(p=>[p.id,p]));
+ if($("showcatalog").checked)for(const p of catalogMatches())if(!markerPoints.has(p.id)&&visibleSpoiler(p)&&p.confidence!=="withdrawn")markerPoints.set(p.id,p);
+ if(catalogSelection&&visibleSpoiler(catalogSelection)&&catalogSelection.confidence!=="withdrawn")markerPoints.set(catalogSelection.id,catalogSelection);
  drawMarkers([...markerPoints.values()],w,h);
  if(data.position){dot(data.position,"#78c5ff",9);dot(data.position,"#eaf6ff",4)}
  if(mode&&draft)dot(draft,"#d8ef78",8);
