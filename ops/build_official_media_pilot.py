@@ -43,12 +43,15 @@ def build(catalog, review, inputs, output):
                 name = sha(data) + ".webp"
                 (media / name).write_bytes(data)
                 result[label] = name
-        manifest["items"][row["id"]] = [{
+        gallery=manifest["items"].setdefault(row["id"], [])
+        if len(gallery)>=5 or any(p["image"]==result["image"] for p in gallery):
+            raise ValueError("invalid gallery size or duplicate image")
+        gallery.append({
             **result, "reviewed": True, "license": "permission",
             "kind": "capture", "spoiler": False, "caption": row["caption"],
             "attribution": "© Rockstar Games / Take-Two — visuel officiel, redimensionné",
             "source": row["source"], "rights_evidence": plan["rights_evidence"]
-        }]
+        })
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+"\n")
     print(f"{len(manifest['items'])} approved pilot records; {len(list(media.iterdir()))} WebP files")
 
