@@ -5,7 +5,7 @@ try { personal = P.load(localStorage); } catch { /* Keep the app usable if stora
 let data=personal.map,view={x:416,y:480,scale:1},mode=null,draft=null,formPoint=null,manifest=null,geography=null,ready=false,pending=false,dragged=false,starts=new Map(),pointers=new Map();
 const categories={all:"Tout",money:"Argent",discovery:"Explorer",collection:"Collections",other:"Repères personnels"},colors={money:"#a6e4a4",discovery:"#f4cf88",collection:"#cbb6ff",other:"#fff"};
 let circuitEnabled=false,circuit=null,mapStyle="atlas";let areas=[],positionChoices=new Map(),catalog=[],catalogSelection=null,activities=[],nearResult=[],nearSelected=null,activityLoaded=false;
-let prefs=personal.prefs,journal=personal.journal,lastCompletion=null;
+let prefs=personal.prefs,journal=personal.journal,lastCompletion=null,detailReturn="catalog",detailScroll=0,detailSource=null,mapInitialized=false;
 if(!prefs.rememberGoal)prefs=N.options({...prefs,goal:"essential",subtype:""});
 const spoilerReveals=new Set();
 const visibleSpoiler=point=>!point.spoiler||spoilerReveals.has(point.id)||["details","solution"].includes(prefs.spoilerLevel);
@@ -86,14 +86,20 @@ function mediaGallery(point){
 }
 $("map-style").onclick=()=>{mapStyle=mapStyle==="atlas"?"hd":"atlas";$("map-style").setAttribute("aria-pressed",String(mapStyle==="hd"));schedule()};
 function navigate(view){
+ if(view==="settings"){
+  document.body.dataset.view="settings";nearSelected=null;detailSource=null;
+  for(const q of document.querySelectorAll(".bottom-nav button"))q.removeAttribute("aria-current");
+  $("position-panel").open=true;window.scrollTo({top:0,behavior:"instant"});return;
+ }
  const items=[...document.querySelectorAll(".bottom-nav button")],b=items.find(x=>x.dataset.view===view);if(!b)return;
- for(const q of items)q.removeAttribute("aria-current");b.setAttribute("aria-current","true");document.body.dataset.view=view;
+ for(const q of items)q.removeAttribute("aria-current");b.setAttribute("aria-current","true");document.body.dataset.view=view;nearSelected=null;detailSource=null;
  const target=$(b.dataset.section);
  if(view==="home")window.scrollTo({top:0,behavior:"instant"});
  else if(view==="favorites"){target.closest("details").open=true;target.closest("details").scrollIntoView({block:"start",behavior:"instant"})}
  else if(view==="catalog"){if(prefs.goal==="essential"){$("goal").value="all";$("radius").value="1500";$("goal").dispatchEvent(new Event("change"))}window.scrollTo({top:0,behavior:"instant"})}
+ else if(view==="map"){if(!mapInitialized){if(data.position)focus(data.position);else overview();mapInitialized=true}window.scrollTo({top:0,behavior:"instant"})}
  else target.scrollIntoView({block:"start",behavior:"instant"});
- schedule();
+ renderNearby();schedule();
 }
 function initNavigation(){
  const items=[...document.querySelectorAll(".bottom-nav button")];
@@ -106,7 +112,11 @@ function initNavigation(){
  $("home-favorites-shortcut").onclick=()=>navigate("favorites");
  $("home-map-shortcut").prepend(visualIcon("map"));$("home-favorites-shortcut").prepend(visualIcon("favorite"));
  for(const layout of ["list","grid"]){$("catalog-"+layout).onclick=()=>{$("nearby").dataset.layout=layout;for(const kind of ["list","grid"])$("catalog-"+kind).setAttribute("aria-pressed",String(kind===layout))}}
- $("home-settings").onclick=()=>{navigate("home");$("position-panel").open=true;$("position-panel").scrollIntoView({block:"start",behavior:"instant"})};
+ $("home-settings").onclick=()=>navigate("settings");
+ for(const b of $("catalog-status").children)b.onclick=()=>{$("hidedone").value=b.dataset.progressFilter;$("hidedone").dispatchEvent(new Event("change"))};
+ $("catalog-more").onclick=()=>{const next=N.limits.find(x=>x>prefs.limit);if(next){$("pointlimit").value=String(next);$("pointlimit").dispatchEvent(new Event("change"))}};
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.dataset.view==="detail")closeDetail()});
+
 }
 
 function applyTheme(){
@@ -118,7 +128,7 @@ function applyTheme(){
 }
 $("theme-toggle").onclick=()=>{personal.theme=personal.theme==="light"?"dark":"light";applyTheme();store()};
 function size(){return [c.clientWidth,c.clientHeight]}
-function overview(){let [w,h]=size();view={x:400.25,y:488.315,scale:Math.min(Math.max(1,w-28)/378,Math.max(1,h-28)/547)};schedule()}
+function overview(){let [w,h]=size();if(!w||!h)return;view={x:400.25,y:488.315,scale:Math.min(Math.max(1,w-28)/378,Math.max(1,h-28)/547)};schedule()}
 function zoom(f,x=c.clientWidth/2,y=c.clientHeight/2){let [w,h]=size();view=M.constrain(M.zoomAt(view,w,h,x,y,f,Math.min(w,h)/1200,64),w,h);schedule()}
 function focus(p){let [w,h]=size();view={x:p.x,y:p.y,scale:Math.max(view.scale,4)};schedule()}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
@@ -155,7 +165,7 @@ function setChecked(point,value){
  personal.progress[key]={value,at:new Date().toISOString()};
  const saved=store();render();
  if(saved)hint(value?(lastCompletion.repeatable?"Passage noté. L’activité reste disponible.":"Objectif terminé."):"Objectif rouvert.");
- undoNearby.focus({preventScroll:true});
+ if(document.body.dataset.view!=="detail")undoNearby.focus({preventScroll:true});
 }
 function completionButton(point){
  const done=checked(point),repeatable=point.repeat==="repeatable";
@@ -233,7 +243,7 @@ function renderProgress(){
  const favoriteList=$("favorite-results");favoriteList.replaceChildren();
  const points=known.filter(point=>stateRecord(point,"favorites")?.value&&visibleSpoiler(point));
  for(const point of points.slice(0,50)){
-  const item=document.createElement("li");item.append(button(point.name,()=>{navigate("map");focus(point);hint("Favori sélectionné sur la carte.")}));favoriteList.append(item);
+  const item=document.createElement("li");item.append(button(point.name,()=>chooseNearby(point)));favoriteList.append(item);
  }
  if(!points.length){const empty=document.createElement("li");empty.textContent="Aucun favori à afficher.";favoriteList.append(empty)}
  try{$("restore-backup").disabled=!localStorage.getItem(P.recoveryKey)}catch{$("restore-backup").disabled=true}
@@ -275,7 +285,7 @@ function usePersonal(next){
  personal=next;data=next.map;prefs=next.prefs;journal=next.journal;circuitEnabled=false;applyTheme();
  lastCompletion=null;nearSelected=null;
  syncNearbyFields();refreshPositionPlaces();
- if(data.position)focus(data.position);else overview();
+ if(document.body.dataset.view==="detail")navigate("catalog");if(data.position)focus(data.position);else overview();
  render();
 }
 $("export-backup").onclick=()=>{
@@ -346,7 +356,7 @@ function initNearby(){
  syncNearbyFields();
  $("subtype").onchange=()=>{prefs=N.options({...prefs,subtype:$("subtype").value});savePrefs();renderNearby()};
  function change(){
-  if($("spoilers").value!==prefs.spoilerLevel){spoilerReveals.clear();nearSelected=null}
+  if($("spoilers").value!==prefs.spoilerLevel){spoilerReveals.clear();nearSelected=null;detailSource=null;catalogSelection=null}
   prefs=N.options({goal:$("goal").value,rememberGoal:$("remembergoal").checked,limit:+$("pointlimit").value,radius:+$("radius").value,
    progress:$("hidedone").value,spoilerLevel:$("spoilers").value,moneySort:$("moneysort").value,hiddenMoney:$("hiddenmoney").checked,
    knownOnly:$("knownonly").checked,jammer:$("jammer").checked,vault:$("vault").checked,showLocked:$("showlocked").checked,
@@ -384,7 +394,19 @@ function renderNearby(){
  $("coverage").textContent=(activityLoaded?activities.length+" fiches Open GTA 6 Map":"Catalogue d’activités indisponible")+" · "+catalog.length+" lieux GTADB · "+merged().aliases.size+" doublons d’affichage rapprochés. Sources communautaires non vérifiées individuellement.";
  $("nearcount").textContent=!data.position&&prefs.goal!=="essential"&&prefs.radius!==1500?"Indique ta position ou choisis Toute la carte.":nearResult.length+" affichés / "+result.total+" trouvés"+(prefs.goal==="money"?" · "+result.known+" montants documentés":"");
  if((data.position||prefs.goal==="essential"||prefs.radius===1500)&&!nearResult.length)msg(el,prefs.limit===0?"Affichage des points désactivé.":"Aucun résultat. Essaie un rayon plus large ou une autre catégorie.");
- if(nearSelected&&!nearResult.some(p=>p.id===nearSelected))nearSelected=null;
+ if(nearSelected&&!nearResult.some(p=>p.id===nearSelected)&&document.body.dataset.view!=="detail")nearSelected=null;
+ if(document.body.dataset.view==="detail"){
+ const point=source.find(p=>p.id===nearSelected);
+ detailSource=point?N.select([point],null,{...prefs,goal:"all",radius:1500,limit:5,progress:"all",subtype:""},"",done).points[0]||point:null;
+ }
+ const title=$("catalog-category-title"),hero=$("catalog-hero"),kind=prefs.goal;
+ title.textContent=kind==="all"?"Catalogue":N.types[kind]||"Catalogue";
+ $("catalog-category-icon").replaceChildren(visualIcon(kind));
+ hero.style.setProperty("--category-color",visualColors[kind]||"#ff70bd");
+ hero.dataset.art=String(ambientKinds.has(kind));hero.style.setProperty("--catalog-photo",ambientKinds.has(kind)?'url("./art-'+kind+'.webp")':"none");
+ $("catalog-category-count").textContent=result.total.toLocaleString("fr-FR")+" résultats · sources communautaires";
+ for(const b of $("catalog-status").children)b.setAttribute("aria-pressed",String(b.dataset.progressFilter===prefs.progress));
+ $("catalog-more").hidden=result.total<=nearResult.length||prefs.limit>=Math.max(...N.limits);
  for(const [i,p] of nearResult.entries()){
   const row=document.createElement("div"),b=button("",()=>chooseNearby(p));
   row.className="nearby-row";b.className="nearitem";b.setAttribute("aria-pressed",String(nearSelected===p.id));
@@ -393,39 +415,78 @@ function renderNearby(){
   sub.textContent=translatedType(p)+(p.area?" · "+p.area:"")+(p.done?" · Terminé":checked(p)?" · Passage noté":"")+(prefs.goal==="money"?" · "+gainLabel(p)+(p.hidden_money?" · Caché":"")+(p.blocked?" · Prérequis non rempli":""):"");
   content.append(name,sub);
   if(p.highlight){const reason=document.createElement("small");reason.className="highlight-reason";reason.textContent=p.highlight.reason+(p.knownGain?" · "+dollars(p.gain_max)+" max annoncé":"");content.append(reason)}
-  b.append(objectiveVisual(p),content);row.append(b);if(!p.hintOnly)row.append(completionButton(p));el.append(row);
+  b.append(objectiveVisual(p),content);row.append(b);if(!p.hintOnly){const actions=document.createElement("div");actions.className="catalog-row-actions";actions.append(completionButton(p),favoriteButton(p,true));row.append(actions)}el.append(row);
  }
  renderDetails();schedule()}
 
-function chooseNearby(p){nearSelected=p.id;if(!p.hintOnly)focus(p);renderNearby();if(document.body.dataset.view==="catalog")$("details").scrollIntoView({block:"start",behavior:"instant"})}
-function renderDetails(){let el=$("details");el.replaceChildren();let p=nearResult.find(x=>x.id===nearSelected);el.classList.toggle("hidden",!p);if(!p)return;const top=document.createElement("div");top.className="detail-top";const cat=document.createElement("span");cat.className="detail-category";cat.style.setProperty("--category-color",visualColors[p.kind]||"#618db6");cat.append(visualIcon(p),document.createTextNode(N.types[p.kind]||"Lieu"));const close=button("Fermer ×",()=>{nearSelected=null;renderNearby();$("explorertitle").scrollIntoView({block:"start"})});top.append(cat,close);el.append(top);if(!p.hintOnly)el.append(mediaGallery(p));let h=document.createElement("h3");h.textContent=p.name;el.append(h);msg(el,translatedType(p)+(p.area?" · "+p.area:""));if(!p.hintOnly)el.append(button("Voir sur la carte",()=>{navigate("map");focus(p)}));msg(el,"Source : "+(p.source||"GTADB")+" · "+(p.confidence==="personal"?"Repère personnel":"Position communautaire à vérifier"));if(p.sources)msg(el,"Deux catalogues concordent sur ce repère (sources potentiellement liées).");
- if(p.hintOnly){
-  msg(el,"Un secret documenté dans la zone sélectionnée. Son nom et sa position sont masqués.");
-  el.append(button("Révéler ce secret",()=>{spoilerReveals.add(p.id);focus(p);renderNearby()}));return;
- }
- if(p.money||p.kind==="money"){msg(el,gainLabel(p)+(p.hidden_money?" · Coffre ou trésor caché":""));if(p.knownGain)msg(el,"Butin annoncé : "+dollars(p.gain_min)+" – "+dollars(p.gain_max)+". Montant source non garanti.");if(p.requirement)msg(el,p.requirement==="vault_unlock"?"Prérequis signalé : grands coffres débloqués et brouilleur de billets.":"Prérequis signalé : brouilleur de billets.");if(p.blocked)msg(el,"Prérequis non rempli selon ta progression renseignée.");else msg(el,"Disponibilité réelle à vérifier en jeu.");renderJournal(el,p);}
- const showDescription=!p.spoiler||prefs.spoilerLevel==="solution"||spoilerReveals.has(p.id);
- if(!showDescription){msg(el,"La solution est masquée.");el.append(button("Révéler la solution",()=>{spoilerReveals.add(p.id);renderDetails()}))}
- else if(p.description_fr){msg(el,p.description_fr);msg(el,"Traduction française de la description communautaire.")}else if(p.description){msg(el,"Description d’origine (anglais, traduction à venir) : "+p.description)}else msg(el,"Aucun détail supplémentaire documenté.");
- if(showDescription)for(const u of [...(p.source_urls||[]),...(p.id.startsWith("open-gta6:")?["https://fbritoferreira.github.io/gta6/"]:[])]){try{let url=new URL(u);if(url.protocol!=="https:")continue;let a=document.createElement("a");a.href=url.href;a.textContent="Source : "+url.hostname;a.target="_blank";a.rel="noopener noreferrer";el.append(a)}catch{}}
- const actions=document.createElement("div");actions.className="actions";
- const status=stateRecord(p,"progress");
- if(status?.value)msg(el,(p.repeat==="repeatable"?"Passage noté":"✓ Terminé")+(status.at?" · "+new Date(status.at).toLocaleDateString("fr-FR"):""));
- const mark=button(status?.value?"Rouvrir":p.repeat==="repeatable"?"Noter un passage":"Marquer terminé",()=>setChecked(p,!status?.value));
- if(status?.value)mark.classList.add("completed");
+function favoriteButton(p,compact=false){
  const starred=stateRecord(p,"favorites")?.value===true;
- const favorite=button(starred?"Retirer des favoris":"Ajouter aux favoris",()=>{
-  personal.favorites[p.id]={value:!starred,at:new Date().toISOString()};
-  store();renderDetails();renderProgress();
+ const b=button(compact?"":starred?"Favori":"Favoris",()=>{
+  personal.favorites[p.id]={value:!starred,at:new Date().toISOString()};store();renderNearby();renderProgress();
  });
- favorite.setAttribute("aria-pressed",String(starred));actions.append(mark,favorite);el.append(actions);
- const noteLabel=document.createElement("label"),note=document.createElement("textarea");
- noteLabel.className="field";noteLabel.textContent="Note personnelle";note.maxLength=1000;note.rows=2;
- note.value=stateRecord(p,"notes")?.value||"";noteLabel.append(note);el.append(noteLabel);
- el.append(button("Enregistrer ma note",()=>{
-  personal.notes[p.id]={value:note.value.trim(),at:new Date().toISOString()};
-  if(store())hint("Note enregistrée sur cet appareil.");
- }));
+ b.className=compact?"row-favorite":"detail-favorite";b.prepend(visualIcon("favorite"));b.setAttribute("aria-pressed",String(starred));b.setAttribute("aria-label",(starred?"Retirer des favoris : ":"Ajouter aux favoris : ")+p.name);return b;
+}
+function chooseNearby(p){
+ const current=document.body.dataset.view;
+ if(current!=="detail"){detailReturn=["map","catalog","favorites"].includes(current)?current:"catalog";detailScroll=window.scrollY}
+ nearSelected=p.id;detailSource=p;document.body.dataset.view="detail";renderNearby();window.scrollTo({top:0,behavior:"instant"});
+}
+function closeDetail(){const target=detailReturn,scroll=detailScroll;nearSelected=null;detailSource=null;navigate(target);window.scrollTo({top:scroll,behavior:"instant"})}
+function detailSection(kind,title){const section=document.createElement("section"),h=document.createElement("h4");section.className="detail-section";h.append(visualIcon(kind),document.createTextNode(title));section.append(h);return section}
+function drawDetailMap(canvas,p){
+ if(!geography||p.hintOnly||!M.valid(p))return false;
+ const w=canvas.clientWidth||320,h=canvas.clientHeight||155,r=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);const cx=canvas.getContext("2d");
+ cx.setTransform(r,0,0,r,0,0);G.draw(cx,geography,{x:p.x,y:p.y,scale:2.3},w,h,personal.theme);
+ cx.fillStyle=visualColors[p.kind]||"#a854d4";cx.strokeStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.arc(w/2,h/2,10,0,2*Math.PI);cx.fill();cx.stroke();cx.fillStyle="#fff";cx.beginPath();cx.arc(w/2,h/2,3,0,2*Math.PI);cx.fill();return true;
+}
+function renderDetails(){
+ const el=$("details");el.replaceChildren();let p=nearResult.find(x=>x.id===nearSelected)||detailSource;
+ el.classList.toggle("hidden",!p||document.body.dataset.view!=="detail");
+ if(document.body.dataset.view!=="detail")return;
+ if(!p){closeDetail();return}
+ const top=document.createElement("div");top.className="detail-top";const back=button("‹ Retour",closeDetail);back.className="detail-back";
+ const brand=document.createElement("span");brand.className="detail-brand";brand.textContent="LEONIDA";top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
+ const hero=document.createElement("section");hero.className="detail-hero";
+ if(!p.hintOnly)hero.append(mediaGallery(p));
+ const h=document.createElement("h3");h.textContent=p.name;hero.append(h);
+ const meta=document.createElement("div");meta.className="detail-meta";const cat=document.createElement("span");cat.className="detail-category";cat.style.setProperty("--category-color",visualColors[p.kind]||"#618db6");cat.append(visualIcon(p),document.createTextNode(N.types[p.kind]||"Lieu"));meta.append(cat);
+ if(!p.hintOnly)for(const label of [translatedType(p),p.area].filter(Boolean)){const chip=document.createElement("span");chip.className="detail-chip";chip.textContent=label;meta.append(chip)}
+ hero.append(meta);el.append(hero);
+ if(p.hintOnly){const section=detailSection("secrets","Secret à découvrir");msg(section,"Le nom et la position sont masqués.");section.append(button("Révéler ce secret",()=>{spoilerReveals.add(p.id);renderNearby()}));el.append(section);return}
+ const status=stateRecord(p,"progress"),done=status?.value===true,repeatable=p.repeat==="repeatable";
+ const state=document.createElement("section");state.className="detail-section detail-status";state.dataset.done=String(done);const check=document.createElement("span");check.className="detail-status-mark";check.textContent=done?"✓":"○";
+ const statusText=document.createElement("div");statusText.className="detail-status-text";const stateTitle=document.createElement("strong");stateTitle.textContent=done?(repeatable?"Passage noté":"Trouvé"):"À découvrir";const desc=document.createElement("small");desc.textContent=done?"Ajouté à ta progression":"Progression personnelle";statusText.append(stateTitle,desc);
+ const mark=button(done?"Marquer non trouvé":repeatable?"Noter un passage":"Marquer trouvé",()=>setChecked(p,!done));mark.className=done?"completed":"primary";state.append(check,statusText,mark);el.append(state);
+ if(lastCompletion?.key===p.id){const undo=button("Annuler la dernière modification",undoCompletion);undo.className="detail-undo";el.append(undo)}
+ const categoryPoints=pool().filter(q=>q.kind===p.kind);
+ if(categoryPoints.length){
+  const complete=categoryPoints.filter(checked).length,pct=Math.floor(complete/categoryPoints.length*100);
+  const progress=detailSection("progress","Progression de la catégorie");progress.classList.add("detail-category-progress");
+  const counts=document.createElement("div");counts.className="detail-progress-count";const number=document.createElement("strong");number.textContent=pct+" %";const label=document.createElement("span");label.textContent=complete.toLocaleString("fr-FR")+" / "+categoryPoints.length.toLocaleString("fr-FR")+" cochés";counts.append(label,number);
+  const bar=document.createElement("progress");bar.max=categoryPoints.length;bar.value=complete;bar.setAttribute("aria-label","Progression personnelle dans "+(N.types[p.kind]||"cette catégorie"));progress.append(counts,bar);el.append(progress);
+ }
+ if(M.valid(p)){
+ const map=detailSection("map","Aperçu sur la carte");const canvas=document.createElement("canvas");canvas.className="detail-map-preview";canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Aperçu cartographique communautaire du lieu sélectionné");map.append(canvas);
+ const open=button("Voir sur la carte",()=>{navigate("map");catalogSelection=p;focus(p);schedule()});open.className="detail-map-action";map.append(open);el.append(map);
+ requestAnimationFrame(()=>{if(canvas.isConnected&&!drawDetailMap(canvas,p)){canvas.hidden=true}});
+ }
+ const description=detailSection("collection","Description");
+ const showDescription=!p.spoiler||prefs.spoilerLevel==="solution"||spoilerReveals.has(p.id);
+ if(!showDescription){msg(description,"La solution est masquée.");description.append(button("Révéler la solution",()=>{spoilerReveals.add(p.id);renderDetails()}))}
+ else if(p.description_fr){msg(description,p.description_fr);msg(description,"Traduction de la source communautaire.")}
+ else if(p.description){msg(description,p.description);msg(description,"Description originale en anglais.")}
+ else msg(description,"Aucune description supplémentaire documentée.");
+ el.append(description);
+ const facts=detailSection("services","Caractéristiques documentées"),fields=document.createElement("div");fields.className="detail-fields";
+ const add=(label,value)=>{if(!value)return;const field=document.createElement("div"),k=document.createElement("small"),v=document.createElement("strong");field.className="detail-field";k.textContent=label;v.textContent=value;field.append(k,v);fields.append(field)};
+ add("Catégorie",N.types[p.kind]);add("Type",translatedType(p));add("Secteur",p.area);add("Source",p.source||"GTADB");add("Fiabilité",p.confidence==="personal"?"Repère personnel":"Communautaire · à vérifier");facts.append(fields);el.append(facts);
+ if(p.money||p.kind==="money"){const money=detailSection("money","Butin et observations");msg(money,gainLabel(p)+(p.hidden_money?" · Coffre ou trésor caché":""));if(p.knownGain)msg(money,"Butin annoncé : "+dollars(p.gain_min)+" – "+dollars(p.gain_max)+". Montant source non garanti.");if(p.requirement)msg(money,p.requirement==="vault_unlock"?"Prérequis signalé : grands coffres débloqués et brouilleur de billets.":"Prérequis signalé : brouilleur de billets.");if(p.blocked)msg(money,"Prérequis non rempli selon ta progression renseignée.");renderJournal(money,p);el.append(money)}
+ const noteSection=detailSection("collection","Mes notes"),noteLabel=document.createElement("label"),note=document.createElement("textarea");noteLabel.className="field";noteLabel.textContent="Note personnelle";note.maxLength=1000;note.rows=3;note.value=stateRecord(p,"notes")?.value||"";noteLabel.append(note);noteSection.append(noteLabel);
+ const save=button("Enregistrer ma note",()=>{personal.notes[p.id]={value:note.value.trim(),at:new Date().toISOString()};result.textContent=store()?"Note enregistrée sur cet appareil.":"Stockage indisponible."});
+ const result=document.createElement("p");result.setAttribute("role","status");noteSection.append(save,result);el.append(noteSection);
+ const credits=document.createElement("details");credits.className="detail-section detail-credits";const summary=document.createElement("summary");summary.textContent="Sources et fiabilité";credits.append(summary);msg(credits,"Source : "+(p.source||"GTADB")+" · "+(p.confidence==="personal"?"Repère personnel":"Position communautaire à vérifier"));if(p.sources)msg(credits,"Deux catalogues concordent sur ce repère (sources potentiellement liées).");
+ if(showDescription)for(const u of [...(p.source_urls||[]),...(p.id.startsWith("open-gta6:")?["https://fbritoferreira.github.io/gta6/"]:[])]){try{let url=new URL(u);if(url.protocol!=="https:")continue;let a=document.createElement("a");a.href=url.href;a.textContent="Source : "+url.hostname;a.target="_blank";a.rel="noopener noreferrer";credits.append(a)}catch{}}
+ el.append(credits);
 }
 function renderJournal(el,p){
  let box=document.createElement("details"),title=document.createElement("summary");title.textContent="Mon relevé de partie";box.append(title);el.append(box);
@@ -533,10 +594,7 @@ function openCluster(points){
  panel.hidden=false;
 }
 $("cluster-close").onclick=()=>{$("cluster-panel").hidden=true};
-function selectMapPoint(p){
- if(nearResult.some(q=>q.id===p.id))chooseNearby(p);
- else{catalogSelection=p;focus(p);hint(p.name+" · "+(catalogLabels[p.kind]||N.types[p.kind]||"Lieu"))}
-}
+function selectMapPoint(p){chooseNearby(p)}
 function activateMarker(x,y){
  const hit=[...markerHits].reverse().find(a=>Math.hypot(a.x-x,a.y-y)<=a.r);if(!hit)return;
  if(hit.points.length===1){$("cluster-panel").hidden=true;selectMapPoint(hit.points[0]);return}
@@ -565,7 +623,7 @@ initNearby();initNavigation();refreshPositionAreas();overview();applyTheme();ren
 fetch("./game-tiles/manifest.json").then(r=>{if(!r.ok)throw Error("manifest");return r.json()}).then(d=>{if(d.version!==2||!d.tiles||!Array.isArray(d.packs))throw Error("manifest");manifest=d;overview();if(data.position)focus(data.position);schedule()}).catch(()=>{failed=true;schedule()});
 fetch("./geography.json").then(r=>{if(!r.ok)throw Error("geography");return r.json()}).then(d=>{
  if(d.version!==1||d.source!=="Open GTA 6 Map"||!Array.isArray(d.land)||!d.roads)throw Error("geography");
- geography=d;schedule();
+ geography=d;schedule();if(document.body.dataset.view==="detail")renderDetails();
 }).catch(()=>{});
 
 fetch("./landmark-catalog.json").then(r=>{if(!r.ok)throw Error("catalog");return r.json()}).then(d=>{if(d.version!==1||d.coordinate_system!=="gtadb-1024"||!Array.isArray(d.points)||d.points.length>10000)throw Error("catalog");catalog=d.points.filter(p=>M.valid(p)&&typeof p.id==="string"&&typeof p.name==="string"&&typeof p.area==="string"&&Object.hasOwn(catalogLabels,p.kind));$("catalogstatus").textContent=catalog.length+" lieux communautaires · non vérifiés individuellement en jeu.";refreshPositionAreas();renderCatalog();renderNearby();renderProgress()}).catch(()=>{$("catalogstatus").textContent="Catalogue local indisponible.";renderCatalog();renderNearby()});
