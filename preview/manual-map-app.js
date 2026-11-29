@@ -113,6 +113,7 @@ function initNavigation(){
  const items=[...document.querySelectorAll(".bottom-nav button")];
  const favorite='<path d="m12 21-8-8C-2 6 7 1 12 8c5-7 14-2 8 5z"/>';
  visualIcons.favorite=favorite;
+ visualIcons.settings='<circle cx="12" cy="12" r="3"/><path d="M12 2l2 3 3-.5 2.5 2.5-.5 3 3 2-3 2 .5 3-2.5 2.5-3-.5-2 3-2-3-3 .5-2.5-2.5.5-3-3-2 3-2-.5-3L7.5 4.5l3 .5z"/>';
  for(const [i,b] of items.entries()){b.prepend(visualIcon(["home","map","collection","favorite","progress"][i]));b.onclick=()=>navigate(b.dataset.view)}
  $("hero-map").onclick=$("home-map-shortcut").onclick=()=>navigate("map");
  $("home-progress").onclick=()=>navigate("progress");
@@ -190,7 +191,7 @@ const trackedCategories=[["collection","Collections"],["money","Argent"],["weapo
 function browseProgress(kind){
  const tab=document.querySelector('[data-section="discover-panel"]');
  tab.click();$("goal").value=kind;$("radius").value="1500";$("hidedone").value="remaining";$("nearquery").value="";$("goal").dispatchEvent(new Event("change"));
- $("discover-panel").scrollIntoView({block:"start"});
+ window.scrollTo({top:0,behavior:"instant"});
 }
 function renderHomeDashboard(tracking,done,total,percent){
  const fmt=n=>n.toLocaleString("fr-FR");
