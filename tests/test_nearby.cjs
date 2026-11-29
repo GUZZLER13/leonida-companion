@@ -21,3 +21,13 @@ assert.equal(global.points.length,5);
 assert.equal(global.points[0].distance,null);
 assert.equal(N.select(rows,null,{goal:"vehicles",radius:25}).total,0);
 console.log("16 nearby assertions passed");
+
+const primary={id:"open-gta6:food-and-drink-007",name:"The Amalfi",kind:"services",x:575.4,y:480.4};
+const landmark={id:"gtadb:L644",name:"The Amalfi",kind:"services",x:574.429278,y:480.223966};
+const linked=N.mergeCatalogs([primary],[landmark]);
+assert.equal(linked.points.length,1);
+assert.deepEqual(linked.points[0].aliasIds,[landmark.id]);
+assert.equal(linked.points[0].sourceDisagreement,true);
+assert.deepEqual(linked.points[0].alternatePosition,{x:landmark.x,y:landmark.y,source:"GTADB"});
+assert.equal(N.mergeCatalogs([primary],[{...landmark,x:500}]).points.length,2);
+assert.equal(N.mergeCatalogs([primary],[{...landmark,confidence:"withdrawn"}]).points.length,2);

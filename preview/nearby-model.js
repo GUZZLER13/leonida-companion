@@ -63,11 +63,25 @@ function select(points,position,config,query="",done=[]){
 // Merge only a unique exact normalized name, same category, very close location.
 function mergeCatalogs(activities,landmarks){
  const key=p=>normalize(p.name).replace(/[^\p{L}\p{N}]+/gu," ").trim();
- const index=rows=>{let m=new Map();for(const p of rows){if(!valid(p)||typeof p.name!=="string")continue;let k=key(p);if(!k)continue;if(!m.has(k))m.set(k,[]);m.get(k).push(p)}return m};
+ const index=rows=>{let m=new Map();for(const p of rows){if(!valid(p)||typeof p.name!=="string"||p.confidence==="withdrawn")continue;let k=key(p);if(!k)continue;if(!m.has(k))m.set(k,[]);m.get(k).push(p)}return m};
  const a=index(activities),b=index(landmarks),aliases=new Map(),combined=[];
  for(const [k,ps] of a){const qs=b.get(k);if(ps.length!==1||qs?.length!==1)continue;const p=ps[0],q=qs[0];if(p.kind!==q.kind||Math.hypot(p.x-q.x,p.y-q.y)>.25)continue;aliases.set(q.id,p.id)}
+ // Reviewed historical links: stable IDs, same business/name (space-insensitive)
+ // and category, small documented displacement. Do not generalize this rule.
+ const primaryById=new Map(activities.map(p=>[p.id,p])),landmarkById=new Map(landmarks.map(p=>[p.id,p]));
+ const known=[["gtadb:L393","open-gta6:food-and-drink-004"],["gtadb:L644","open-gta6:food-and-drink-007"],["gtadb:L48","open-gta6:food-and-drink-009"]];
+ for(const [lid,aid] of known){
+  const p=primaryById.get(aid),q=landmarkById.get(lid);
+  if(!p||!q||q.confidence==="withdrawn"||!valid(p)||!valid(q)||p.kind!==q.kind||key(p).replace(/ /g,"")!==key(q).replace(/ /g,"")||Math.hypot(p.x-q.x,p.y-q.y)>1.5)continue;
+  if(!aliases.has(lid)&&![...aliases.values()].includes(aid))aliases.set(lid,aid);
+ }
  const reverse=new Map([...aliases].map(([k,v])=>[v,k]));
- for(const p of activities)combined.push(reverse.has(p.id)?{...p,aliasIds:[reverse.get(p.id)],sources:[p.source,"GTADB"]}:p);
+ for(const p of activities){
+  const lid=reverse.get(p.id),q=landmarkById.get(lid);
+  if(!q){combined.push(p);continue}
+  const divergent=Math.hypot(p.x-q.x,p.y-q.y)>.25;
+  combined.push({...p,aliasIds:[lid],sources:[p.source,"GTADB"],...(divergent?{sourceDisagreement:true,alternatePosition:{x:q.x,y:q.y,source:"GTADB"}}:{})});
+ }
  for(const p of landmarks)if(!aliases.has(p.id))combined.push(p);
  return {points:combined,aliases};
 }

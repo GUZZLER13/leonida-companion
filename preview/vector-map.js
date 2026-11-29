@@ -113,9 +113,14 @@
       }
     }
     ctx.globalAlpha=1;
-    const placed=[];ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=3;
+    drawLabels(ctx,atlas,view,width,height,theme);
+    ctx.restore();
+  }
+  function drawLabels(ctx,atlas,view,width,height,theme){
+    const style=palettes[theme]||palettes.dark,scale=view.scale,placed=[];
+    const X=x=>width/2+(x-view.x)*scale,Y=y=>height/2+(y-view.y)*scale;
+    ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=3;
     ctx.strokeStyle=style.halo;ctx.fillStyle=style.label;
-    // Only the source's labels; the first entry order is retained.
     for(const p of atlas.labels||[]){
       const size=scale>=2?12:10;
       ctx.font="600 "+size+"px system-ui";
@@ -130,5 +135,27 @@
     const x=width/2+(frame.x-view.x)*view.scale-w/2,y=height/2+(frame.y-view.y)*view.scale-h/2;
     return {x,y,w,h,covered:x<=.01&&y<=.01&&x+w>=width-.01&&y+h>=height-.01,ratio};
   }
-  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform};
+  // Deterministic colour-only treatment of the existing raster, not inferred geography.
+  // The same RGB input always yields the same RGB output, across tile boundaries.
+  function gradePixels(pixels){
+    for(let i=0;i<pixels.length;i+=4){
+      const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+      const cyan=clamp((b-r-12)/60,0,1)*clamp((g-r-8)/45,0,1)*clamp((b-g+8)/30,0,1);
+      const green=clamp((g-r-3)/35,0,1)*clamp((g-b+5)/28,0,1)*(1-cyan);
+      pixels[i]=r*(1-.72*cyan+.06*green);
+      pixels[i+1]=g*(1-.58*cyan-.02*green);
+      pixels[i+2]=b*(1-.48*cyan-.28*green);
+    }
+    return pixels;
+  }
+  function gradeTile(bitmap){
+    const canvas=document.createElement("canvas");
+    canvas.width=bitmap.width;canvas.height=bitmap.height;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(bitmap,0,0);
+    const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+    gradePixels(data.data);ctx.putImageData(data,0,0);
+    return canvas;
+  }
+  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform,gradePixels,gradeTile,drawLabels};
 })(globalThis);
