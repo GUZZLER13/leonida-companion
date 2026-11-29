@@ -45,3 +45,14 @@ python ops/reconcile_landmarks.py CURRENT.json UPSTREAM.json CANDIDATE.json REPO
 ```
 
 État : première réconciliation préparée sur ba00f69c1e7e417f0e449aea043338ca4fd54ac6 ; 1233 repères actifs, 459 ajouts, 207 modifications, 2 retraits conservés pour l'historique. Le pipeline n8n doit être validé avant activation.
+
+
+## Règle prioritaire — souveraineté éditoriale et couverture photographique
+
+Leonida reste maître du catalogue. Une synchronisation externe ne doit jamais écraser une fiche existante (classement, ordre éditorial, libellés, descriptions françaises, coordonnées, informations validées, médias et identifiants). Les différences et retraits sont des propositions à examiner, non des modifications automatiques. Les ajouts passent par le classement Leonida, les contrôles d'identité et de doublons intersources. Toute anomalie bloque la publication automatique de la version candidate. Les données personnelles restent indépendantes.
+
+Objectif produit : **100 % des fiches actives distinctes avec au moins une photographie ou capture individualisée, pertinente et autorisée**, miniature et grande image. Les images génériques, illustrations générées, photos de lieux réels, doublons de substitution et candidats non approuvés ne comptent pas dans ce taux. Les photos réelles peuvent être présentées séparément, clairement légendées. Si une capture authentique n'est pas encore disponible ou réutilisable, la fiche reste à compléter, sans simuler une couverture à 100 %. Les nouveaux lieux augmentent le dénominateur ; leur enrichissement rejoint automatiquement la file de travail. Les alias intersources ne comptent qu'une fois et les repères retirés ne comptent pas dans les fiches actives.
+
+Inventaire GTADB épinglé à ba00f69c1e7e417f0e449aea043338ca4fd54ac6 : 804 des 1233 repères actifs importés ont un fichier ,ig.jpg, dont la provenance et les droits restent à contrôler. Les fichiers ,rl.jpg ne sont pas des captures du jeu. L'administration devra distinguer couverture authentique publiée, candidats, illustrations, médias manquants et droits à vérifier.
+
+Cette règle remplace toute consigne antérieure permettant l'écrasement automatique d'une fiche existante. Le workflow n8n reste à déployer ; ne pas activer une publication automatique tant que l'ensemble des contrôles (y compris les doublons et la couverture) n'est pas qualifié.
