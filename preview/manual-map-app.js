@@ -669,11 +669,11 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
    if(exists&&!found)waiting++;
   }
   // Keep the coherent vector atlas until every visible raster area has a tile or parent.
-  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";ctx.fillRect(0,0,w,h);for(const args of ops)ctx.drawImage(...args);if(geography)G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light");count=ops.length}
+  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";ctx.fillRect(0,0,w,h);for(const args of ops)ctx.drawImage(...args);if(geography){if(mapStyle==="tropical")G.drawRoadHighlights(ctx,geography,view,w,h);G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light")}count=ops.length}
   trim();pump()
  }
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
- $("mapstatus").textContent=count?(mapStyle==="tropical"?"Fond HD tropical · GTADB":"Fond HD original · GTADB")
+ $("mapstatus").textContent=count?(mapStyle==="tropical"?(geography?"HD tropical · GTADB + Open GTA 6 Map":"Fond HD tropical · GTADB"):"Fond HD original · GTADB")
   :geography?(mapStyle!=="atlas"?(failed?"Atlas hors ligne · Open GTA 6 Map":"Atlas · chargement du fond HD"):"Atlas couleur · Open GTA 6 Map"):manifest?.style==="demo"?"Grille de découverte":failed?"Fond indisponible":"Chargement de la carte…";
  const markerPoints=new Map(nearResult.filter(p=>!p.hintOnly&&p.confidence!=="withdrawn").map(p=>[p.id,p]));
  if($("showcatalog").checked)for(const p of catalogMatches())if(!markerPoints.has(p.id)&&visibleSpoiler(p)&&p.confidence!=="withdrawn")markerPoints.set(p.id,p);
