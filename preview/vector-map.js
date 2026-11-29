@@ -5,9 +5,9 @@
   const palettes = {
     dark: {
       sea:["#082a40","#04192c","#020e20"], coast:["#10475c","#157b85","#30c7b8"], shore:"#b4e0c5",
-      land:["#527d36","#315b30","#20452e"], shallow:"#175c68", park:"#244c32",
-      urban:"#65566d", paved:"#8d8195", building:"#b8aabd", sand:"#d6c79a",
-      casing:"#152d32", minor:"#87936b", street:"#d7c4df", main:"#f4db9e", highway:"#f6cf72", label:"#f4f8f5", halo:"#102831"
+      land:["#315b32","#20482d","#142f23"], shallow:"#126c75", park:"#1b422b",
+      urban:"#42394f", paved:"#61576f", building:"#82758e", sand:"#b6a57d",
+      casing:"#152629", minor:"#657b60", street:"#a99cbd", main:"#e6c08a", highway:"#f5ce78", label:"#f4f8f5", halo:"#102831"
     },
     light: {
       sea:["#c7e9ec","#a0d7df","#79b8c9"], coast:["#86cad1","#75c3bd","#8ad5c9"], shore:"#669d87",
