@@ -1,0 +1,18 @@
+const assert=require("node:assert/strict");
+require("../preview/vector-map.js");
+const {roadStyle,roads,draw}=globalThis.LeonidaGeography;
+for(const scale of [.25,.7,2,6,64]){
+ const active=roads.map(r=>roadStyle(r,scale)).filter(Boolean);
+ for(let i=0;i<active.length;i++){
+  const a=active[i];assert(a.width>0&&a.casing>a.width);assert(a.opacity>0&&a.opacity<=1);
+  if(i)assert(a.width>active[i-1].width);
+ }
+}
+assert.equal(roadStyle(roads[0],.7),null);
+assert(roadStyle(roads[0],2).opacity<roadStyle(roads[0],6).opacity);
+const calls=[];const ctx=new Proxy({}, {get:(o,k)=>k==="createLinearGradient"?()=>({addColorStop(){}}):k==="measureText"?()=>({width:10}):k in o?o[k]:(...args)=>calls.push([k,...args]),set:(o,k,v)=>(o[k]=v,true)});
+const square=[[0,0],[10,0],[10,10],[0,10],[0,0]],hole=[[2,2],[3,2],[3,3],[2,3],[2,2]];
+const a={land:[[0,0,10,10,[square,hole]]],roads:{main:[[0,0,10,10,[[[0,0],[10,10]]]]]},surface:{},labels:[{x:5,y:5,name:"Test"}]};
+const before=JSON.stringify(a);draw(ctx,a,{x:5,y:5,scale:2},100,100,"dark");
+assert.equal(JSON.stringify(a),before);assert(calls.some(c=>c[0]==="fill"&&c[1]==="nonzero"));assert(calls.some(c=>c[0]==="strokeText"));assert.equal(calls[0][0],"save");assert.equal(calls.at(-1)[0],"restore");
+console.log("Vector renderer: hierarchy, fades, casing, polygon batching and immutable geometry OK");
