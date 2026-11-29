@@ -41,11 +41,19 @@
     const right=left+width/scale,bottom=top+height/scale,pad=16/scale;
     const visible=([x0,y0,x1,y1])=>x0<=right+pad&&y0<=bottom+pad&&x1>=left-pad&&y1>=top-pad;
     const X=x=>(x-left)*scale,Y=y=>(y-top)*scale;
+    // Subpixel decimation is render-only; original points are retained in the atlas.
+    // Keep both endpoints and never simplify close-up geometry.
+    const tolerance=scale<1? .55:scale<3? .32:0;
     const trace=(lines,close=false)=>{
       for(const line of lines){
         if(!line.length)continue;
         ctx.moveTo(X(line[0][0]),Y(line[0][1]));
-        for(let i=1;i<line.length;i++)ctx.lineTo(X(line[i][0]),Y(line[i][1]));
+        let last=line[0];
+        for(let i=1;i<line.length;i++){
+          const p=line[i];
+          if(i!==line.length-1&&tolerance&&Math.hypot(p[0]-last[0],p[1]-last[1])*scale<tolerance)continue;
+          ctx.lineTo(X(p[0]),Y(p[1]));last=p;
+        }
         if(close)ctx.closePath();
       }
     };
@@ -81,7 +89,7 @@
     // Narrow decorative shoreline bands: not bathymetric measurements.
     outline(atlas.land);
     const coastalWidth=clamp(Math.sqrt(scale)*2.2,1.6,4.2);
-    for(const [i,factor] of [[0,2.6],[1,1.5],[2,.65]]){
+    for(const [i,factor] of (scale<2?[[0,2.6],[2,.65]]:[[0,2.6],[1,1.5],[2,.65]])){
       ctx.strokeStyle=style.coast[i];ctx.lineWidth=coastalWidth*factor;ctx.stroke();
     }
     fillAreas(atlas.land,gradient(style.land));
@@ -92,11 +100,13 @@
     }
     ctx.globalAlpha=1;
     outline(atlas.land);ctx.strokeStyle=style.shore;ctx.lineWidth=clamp(.48*Math.sqrt(scale),.42,1.1);ctx.stroke();
-    // Draw every casing before any interior, so connected same-level roads meet cleanly.
+    // Draw casings before interiors, so connected same-level roads meet cleanly.
+    // Omit subpixel casings on smaller streets until the zoom makes them useful.
     // No inferred bridges, junctions, road links or elevation.
     const active=roads.map(spec=>({spec,paint:roadStyle(spec,scale)})).filter(x=>x.paint);
     for(const pass of ["casing","width"]){
       for(const {spec,paint} of active){
+        if(pass==="casing"&&(spec.kind==="minor"&&scale<4||spec.kind==="street"&&scale<1.4))continue;
         ctx.beginPath();for(const road of atlas.roads[spec.kind]||[])if(visible(road))trace(road[4]);
         ctx.globalAlpha=paint.opacity*(pass==="casing"&&spec.kind==="minor"?.65:1);
         ctx.strokeStyle=pass==="casing"?style.casing:style[spec.kind];ctx.lineWidth=paint[pass];ctx.stroke();
@@ -115,5 +125,10 @@
     }
     ctx.restore();
   }
-  root.LeonidaGeography={draw,roadStyle,roads};
+  function rasterTransform(frame,view,width,height){
+    const ratio=view.scale/frame.scale,w=frame.width*ratio,h=frame.height*ratio;
+    const x=width/2+(frame.x-view.x)*view.scale-w/2,y=height/2+(frame.y-view.y)*view.scale-h/2;
+    return {x,y,w,h,covered:x<=.01&&y<=.01&&x+w>=width-.01&&y+h>=height-.01,ratio};
+  }
+  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform};
 })(globalThis);
