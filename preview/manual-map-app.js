@@ -208,13 +208,21 @@ function browseProgress(kind){
  tab.click();$("goal").value=kind;$("radius").value="1500";$("hidedone").value="remaining";$("nearquery").value="";$("goal").dispatchEvent(new Event("change"));
  window.scrollTo({top:0,behavior:"instant"});
 }
+function updateReferenceRing(id,done,total){
+ const host=$(id),arc=host.querySelector(".ring-filled");
+ const ratio=total>0?Math.min(100,Math.max(0,100*done/total)):0;
+ arc.style.strokeDasharray=ratio+" 100";
+ arc.style.opacity=ratio>0?"1":"0";
+ // A full ring should close without a visible seam.
+ arc.style.strokeLinecap=ratio===100?"butt":"round";
+}
 function renderHomeDashboard(tracking,done,total,percent){
  const fmt=n=>n.toLocaleString("fr-FR");
  $("home-percent").textContent=total?percent+" %":"—";
- $("home-ring").style.setProperty("--p",percent+"%");
+ updateReferenceRing("home-ring",done,total);
  $("home-total").textContent=fmt(done)+" / "+fmt(total)+" objectifs cochés";
  $("home-bar").max=total||1;$("home-bar").value=done;
- $("home-remaining").textContent=fmt(total-done)+" restants · Objectif 100 %";
+ $("home-remaining").textContent=fmt(total-done)+" restants";
  const grid=$("home-categories");grid.replaceChildren();
  for(const kind of ["secrets","weapons","collection","activities","vehicles","money","missions"]){
   const points=tracking.filter(p=>p.kind===kind);if(!points.length)continue;
@@ -233,7 +241,8 @@ function renderProgressDashboard(known,favorites){
  const percent=total?Math.floor(done/total*100):0,fmt=n=>n.toLocaleString("fr-FR");
  renderHomeDashboard(tracking,done,total,percent);
  $("progress-percent").textContent=total?percent+" %":"—";
- $("progress-ring").style.setProperty("--progress",percent+"%");
+ updateReferenceRing("progress-ring",done,total);
+ $("progress-total-bar").max=total||1;$("progress-total-bar").value=done;
  $("progress-ring").setAttribute("aria-label",total?fmt(done)+" sur "+fmt(total)+" objectifs cochés":"Catalogue indisponible");
  $("progress-total").textContent=fmt(done)+" / "+fmt(total)+" objectifs";
  $("progress-remaining").textContent=fmt(total-done)+" restants";
@@ -433,7 +442,7 @@ function renderNearby(){
  hero.style.setProperty("--category-color",visualColors[kind]||"#ff70bd");
  hero.dataset.all=String(kind==="all");
  const categoryPoints=merged().points.filter(p=>p.kind===kind),categoryDone=categoryPoints.filter(checked).length,categoryPercent=categoryPoints.length?Math.floor(100*categoryDone/categoryPoints.length):0;
- hero.dataset.progress=String(kind!=="all"&&categoryPoints.length>0);$("catalog-category-ring").style.setProperty("--p",categoryPercent+"%");$("catalog-category-percent").textContent=categoryPercent+" %";$("catalog-category-done").textContent=categoryDone.toLocaleString("fr-FR")+" / "+categoryPoints.length.toLocaleString("fr-FR")+" cochés";
+ hero.dataset.progress=String(kind!=="all"&&categoryPoints.length>0);updateReferenceRing("catalog-category-ring",categoryDone,categoryPoints.length);$("catalog-category-percent").textContent=categoryPercent+" %";$("catalog-category-done").textContent=categoryDone.toLocaleString("fr-FR")+" / "+categoryPoints.length.toLocaleString("fr-FR")+" cochés";
  hero.dataset.art=String(ambientKinds.has(kind));hero.style.setProperty("--catalog-photo",ambientKinds.has(kind)?'url("./art-'+kind+'.webp")':"none");
  const intros={secrets:"Mystères, lieux insolites et découvertes à travers Leonida.",vehicles:"Véhicules et lieux associés répertoriés dans Leonida.",weapons:"Armes et emplacements documentés par les sources communautaires.",collection:"Objets et collections à découvrir.",activities:"Activités et expériences à travers Leonida.",money:"Opportunités et butins documentés."};
  $("catalog-category-count").textContent=intros[kind]||result.total.toLocaleString("fr-FR")+" résultats · sources communautaires";
