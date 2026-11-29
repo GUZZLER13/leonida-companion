@@ -76,17 +76,15 @@ def build(stage,checkout,inventory,aliases_file,out,limit=100,offset=0):
         if hashes[sha]>1:return job,None,"duplicate_source"
         url=f"https://raw.githubusercontent.com/rolux/gtadb.org/{rev}/map/photos/6/{name}"
         try:
-            for attempt in range(2):
-                try:
-                    with urllib.request.urlopen(url,timeout=20) as response:
-                        if response.geturl()!=url:raise ValueError("redirect")
-                        data=response.read(MAX_INPUT+1)
-                    break
-                except OSError:
-                    if attempt:raise
+            # Enforce a wall-clock bound even on slow DNS/TLS or trickling responses.
+            response=subprocess.run(["curl","--silent","--show-error","--fail",
+                "--connect-timeout","5","--max-time","15","--max-filesize",str(MAX_INPUT),
+                url],capture_output=True,timeout=18)
+            if response.returncode:return job,None,"download_failed"
+            data=response.stdout
             if len(data)>MAX_INPUT or git_blob(data)!=sha:return job,None,"blob_integrity"
             return job,convert(data),None
-        except (ValueError,OSError,Image.DecompressionBombError) as e:
+        except (ValueError,OSError,subprocess.TimeoutExpired,Image.DecompressionBombError) as e:
             return job,None,str(e) if isinstance(e,ValueError) else type(e).__name__
     report={"revision":rev,"offset":offset,"requested":len(work),"accepted":[],"excluded":[]}
     def checkpoint():
@@ -95,7 +93,7 @@ def build(stage,checkout,inventory,aliases_file,out,limit=100,offset=0):
             tmp=out/(name+".tmp");tmp.write_text(json.dumps(value,ensure_ascii=False));tmp.replace(out/name)
     checkpoint()
     used={r["image"] for gallery in raw["items"].values() for r in gallery}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
         futures=[executor.submit(process,job) for job in work]
         for future in concurrent.futures.as_completed(futures):
             job,result,reason=future.result()
