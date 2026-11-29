@@ -113,11 +113,15 @@ function initNavigation(){
  const items=[...document.querySelectorAll(".bottom-nav button")];
  const favorite='<path d="m12 21-8-8C-2 6 7 1 12 8c5-7 14-2 8 5z"/>';
  visualIcons.favorite=favorite;
+ visualIcons.settings='<circle cx="12" cy="12" r="3"/><path d="M12 2l2 3 3-.5 2.5 2.5-.5 3 3 2-3 2 .5 3-2.5 2.5-3-.5-2 3-2-3-3 .5-2.5-2.5.5-3-3-2 3-2-.5-3L7.5 4.5l3 .5z"/>';
  for(const [i,b] of items.entries()){b.prepend(visualIcon(["home","map","collection","favorite","progress"][i]));b.onclick=()=>navigate(b.dataset.view)}
  $("hero-map").onclick=$("home-map-shortcut").onclick=()=>navigate("map");
  $("home-progress").onclick=()=>navigate("progress");
  $("home-catalog").onclick=()=>{navigate("catalog");$("goal").value="all";$("radius").value="1500";$("goal").dispatchEvent(new Event("change"))};
  $("home-favorites-shortcut").onclick=()=>navigate("favorites");
+ $("home-backup-shortcut").onclick=()=>{navigate("progress");$("backup-panel").open=true;$("backup-panel").scrollIntoView({block:"start",behavior:"instant"})};
+ $("home-settings-shortcut").onclick=()=>navigate("settings");
+ $("home-backup-shortcut").prepend(visualIcon("collection"));$("home-settings-shortcut").prepend(visualIcon("settings"));
  $("home-map-shortcut").prepend(visualIcon("map"));$("home-favorites-shortcut").prepend(visualIcon("favorite"));
  for(const layout of ["list","grid"]){$("catalog-"+layout).onclick=()=>{$("nearby").dataset.layout=layout;for(const kind of ["list","grid"])$("catalog-"+kind).setAttribute("aria-pressed",String(kind===layout))}}
  $("home-settings").onclick=()=>navigate("settings");
@@ -187,7 +191,7 @@ const trackedCategories=[["collection","Collections"],["money","Argent"],["weapo
 function browseProgress(kind){
  const tab=document.querySelector('[data-section="discover-panel"]');
  tab.click();$("goal").value=kind;$("radius").value="1500";$("hidedone").value="remaining";$("nearquery").value="";$("goal").dispatchEvent(new Event("change"));
- $("discover-panel").scrollIntoView({block:"start"});
+ window.scrollTo({top:0,behavior:"instant"});
 }
 function renderHomeDashboard(tracking,done,total,percent){
  const fmt=n=>n.toLocaleString("fr-FR");
@@ -411,6 +415,9 @@ function renderNearby(){
  title.textContent=kind==="all"?"Catalogue":N.types[kind]||"Catalogue";
  $("catalog-category-icon").replaceChildren(visualIcon(kind));
  hero.style.setProperty("--category-color",visualColors[kind]||"#ff70bd");
+ hero.dataset.all=String(kind==="all");
+ const categoryPoints=merged().points.filter(p=>p.kind===kind),categoryDone=categoryPoints.filter(checked).length,categoryPercent=categoryPoints.length?Math.floor(100*categoryDone/categoryPoints.length):0;
+ hero.dataset.progress=String(kind!=="all"&&categoryPoints.length>0);$("catalog-category-ring").style.setProperty("--p",categoryPercent+"%");$("catalog-category-percent").textContent=categoryPercent+" %";$("catalog-category-done").textContent=categoryDone.toLocaleString("fr-FR")+" / "+categoryPoints.length.toLocaleString("fr-FR")+" cochés";
  hero.dataset.art=String(ambientKinds.has(kind));hero.style.setProperty("--catalog-photo",ambientKinds.has(kind)?'url("./art-'+kind+'.webp")':"none");
  $("catalog-category-count").textContent=result.total.toLocaleString("fr-FR")+" résultats · sources communautaires";
  for(const b of $("catalog-status").children)b.setAttribute("aria-pressed",String(b.dataset.progressFilter===prefs.progress));
