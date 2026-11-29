@@ -113,9 +113,14 @@
       }
     }
     ctx.globalAlpha=1;
-    const placed=[];ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=3;
+    drawLabels(ctx,atlas,view,width,height,theme);
+    ctx.restore();
+  }
+  function drawLabels(ctx,atlas,view,width,height,theme){
+    const style=palettes[theme]||palettes.dark,scale=view.scale,placed=[];
+    const X=x=>width/2+(x-view.x)*scale,Y=y=>height/2+(y-view.y)*scale;
+    ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=3;
     ctx.strokeStyle=style.halo;ctx.fillStyle=style.label;
-    // Only the source's labels; the first entry order is retained.
     for(const p of atlas.labels||[]){
       const size=scale>=2?12:10;
       ctx.font="600 "+size+"px system-ui";
@@ -152,5 +157,5 @@
     gradePixels(data.data);ctx.putImageData(data,0,0);
     return canvas;
   }
-  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform,gradePixels,gradeTile};
+  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform,gradePixels,gradeTile,drawLabels};
 })(globalThis);
