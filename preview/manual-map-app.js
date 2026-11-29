@@ -125,6 +125,7 @@ function initNavigation(){
  $("home-map-shortcut").prepend(visualIcon("map"));$("home-favorites-shortcut").prepend(visualIcon("favorite"));
  for(const layout of ["list","grid"]){$("catalog-"+layout).onclick=()=>{$("nearby").dataset.layout=layout;for(const kind of ["list","grid"])$("catalog-"+kind).setAttribute("aria-pressed",String(kind===layout))}}
  $("home-settings").onclick=()=>navigate("settings");
+ $("home-menu").onclick=()=>{$("home-map-shortcut").scrollIntoView({block:"center",behavior:"smooth"});$("home-map-shortcut").focus({preventScroll:true});};
  for(const b of $("catalog-status").children)b.onclick=()=>{$("hidedone").value=b.dataset.progressFilter;$("hidedone").dispatchEvent(new Event("change"))};
  $("catalog-more").onclick=()=>{const next=N.limits.find(x=>x>prefs.limit);if(next){$("pointlimit").value=String(next);$("pointlimit").dispatchEvent(new Event("change"))}};
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.dataset.view==="detail")closeDetail()});
@@ -209,7 +210,7 @@ function renderHomeDashboard(tracking,done,total,percent){
   const title=document.createElement("span");title.className="home-category-title";title.append(visualIcon(kind),document.createTextNode(name));
   const meta=document.createElement("span");meta.className="home-category-meta";const number=document.createElement("strong");number.textContent=pct+" %";meta.append(document.createTextNode(fmt(n)+" / "+fmt(points.length)),number);
   const bar=document.createElement("progress");bar.max=points.length;bar.value=n;bar.setAttribute("aria-label",name);
-  card.setAttribute("aria-label",name+" : "+fmt(n)+" sur "+fmt(points.length)+" objectifs cochés");card.append(art,title,meta,bar);grid.append(card);
+  card.setAttribute("aria-label",name+" : "+fmt(n)+" sur "+fmt(points.length)+" objectifs cochés");const info=document.createElement("span");info.className="home-category-info";info.append(title,meta,bar);card.append(art,info);if(n===points.length){const check=document.createElement("span");check.className="home-category-complete";check.textContent="✓";check.setAttribute("aria-hidden","true");card.append(check)}grid.append(card);
  }
 }
 function renderProgressDashboard(known,favorites){
