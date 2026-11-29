@@ -204,6 +204,7 @@ function completionButton(point){
 }
 const trackedCategories=[["collection","Collections"],["money","Argent"],["weapons","Armes"],["vehicles","Véhicules"],["activities","Activités"],["secrets","Secrets"],["missions","Missions"]];
 function browseProgress(kind){
+ $("catalog-photos-only").checked=false;
  const tab=document.querySelector('[data-section="discover-panel"]');
  tab.click();$("goal").value=kind;$("radius").value="1500";$("hidedone").value="remaining";$("nearquery").value="";$("goal").dispatchEvent(new Event("change"));
  window.scrollTo({top:0,behavior:"instant"});
@@ -401,6 +402,8 @@ function initNearby(){
  }
  for(const id of ["goal","pointlimit","radius","hidedone","spoilers","moneysort","hiddenmoney","knownonly","jammer","vault","showlocked","repeatfilter","remembergoal"])$(id).onchange=change;
  $("nearquery").oninput=renderNearby;
+ $("catalog-photos-only").onchange=()=>{renderNearby()};
+ $("catalog-photo-reset").onclick=()=>{$("catalog-photos-only").checked=false;renderNearby()};
 }
 let mergedCache=null,mergedA=null,mergedB=null;
 function merged(){if(mergedA!==activities||mergedB!==catalog){mergedCache=N.mergeCatalogs(activities,catalog);mergedA=activities;mergedB=catalog}return mergedCache}
@@ -424,12 +427,15 @@ function renderNearby(){
  $("subtype").value=prefs.subtype;
  $("moneysettings").classList.toggle("hidden",prefs.goal!=="money");
  const done=source.filter(p=>checked(p)&&p.repeat!=="repeatable").map(p=>p.id);
- const result=N.select(source,data.position,prefs,$("nearquery").value,done);
+ const photoOnly=document.body.dataset.view==="catalog"&&$("catalog-photos-only").checked;
+ const visibleSource=photoOnly?source.filter(p=>mediaFor(p).some(r=>r.kind==="capture")):source;
+ $("catalog-photo-reset").hidden=!photoOnly;
+ const result=N.select(visibleSource,data.position,prefs,$("nearquery").value,done);
  nearResult=result.points;
  const el=$("nearby");el.replaceChildren();
  $("coverage").textContent=(activityLoaded?activities.length+" fiches Open GTA 6 Map":"Catalogue d’activités indisponible")+" · "+catalog.length+" lieux GTADB · "+merged().aliases.size+" doublons d’affichage rapprochés. Sources communautaires non vérifiées individuellement.";
- $("nearcount").textContent=!data.position&&prefs.goal!=="essential"&&prefs.radius!==1500?"Indique ta position ou choisis Toute la carte.":nearResult.length+" affichés / "+result.total+" trouvés"+(prefs.goal==="money"?" · "+result.known+" montants documentés":"");
- if((data.position||prefs.goal==="essential"||prefs.radius===1500)&&!nearResult.length)msg(el,prefs.limit===0?"Affichage des points désactivé.":"Aucun résultat. Essaie un rayon plus large ou une autre catégorie.");
+ $("nearcount").textContent=!data.position&&prefs.goal!=="essential"&&prefs.radius!==1500?"Indique ta position ou choisis Toute la carte.":nearResult.length+" affichés / "+result.total+" trouvés"+(photoOnly?" · avec photo":"")+(prefs.goal==="money"?" · "+result.known+" montants documentés":"");
+ if((data.position||prefs.goal==="essential"||prefs.radius===1500)&&!nearResult.length)msg(el,prefs.limit===0?"Affichage des points désactivé.":photoOnly?"Aucune photo disponible pour ces filtres. Affiche aussi les fiches sans photo.":"Aucun résultat. Essaie un rayon plus large ou une autre catégorie.");
  if(nearSelected&&!nearResult.some(p=>p.id===nearSelected)&&document.body.dataset.view!=="detail")nearSelected=null;
  if(document.body.dataset.view==="detail"){
  const point=source.find(p=>p.id===nearSelected);
