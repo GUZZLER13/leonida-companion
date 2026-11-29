@@ -60,4 +60,6 @@ if __name__ == "__main__":
     for field in ["catalog","review","inputs","output"]:
         p.add_argument(field,type=Path)
     a=p.parse_args()
+    from vps_storage_guard import require_vps_storage
+    require_vps_storage(a.output)
     build(a.catalog,a.review,a.inputs,a.output)

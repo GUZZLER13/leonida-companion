@@ -121,4 +121,7 @@ if __name__=="__main__":
     for k in ("stage","checkout","inventory","aliases","output"):p.add_argument(k,type=Path)
     p.add_argument("--limit",type=int,default=100)
     p.add_argument("--offset",type=int,default=0)
-    a=p.parse_args();build(a.stage,a.checkout,a.inventory,a.aliases,a.output,a.limit,a.offset)
+    a=p.parse_args()
+    from vps_storage_guard import require_vps_storage
+    require_vps_storage(a.output)
+    build(a.stage,a.checkout,a.inventory,a.aliases,a.output,a.limit,a.offset)

@@ -76,4 +76,7 @@ if __name__=="__main__":
     p.add_argument("stage",type=Path);p.add_argument("output",type=Path)
     p.add_argument("batches",type=Path,nargs="+")
     p.add_argument("--allow-partial",action="store_true",help="Recover only consistent saved associations; never treat unfinished offsets as complete.")
-    a=p.parse_args();assemble(a.stage,a.batches,a.output,a.allow_partial)
+    a=p.parse_args()
+    from vps_storage_guard import require_vps_storage
+    require_vps_storage(a.output)
+    assemble(a.stage,a.batches,a.output,a.allow_partial)
