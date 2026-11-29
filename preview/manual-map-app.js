@@ -94,7 +94,9 @@ function navigate(view){
  const headings={map:"Carte de Leonida",catalog:"Catalogue",favorites:"Mes favoris",progress:"Ma progression",settings:"Réglages",home:"Leonida"};
  $("view-heading").textContent=headings[view]||"Leonida";
  $("view-symbol").replaceChildren(visualIcon(({map:"map",catalog:"collection",favorites:"favorite",progress:"progress",settings:"settings"})[view]||"home"));
- const quick=$("quickgoals");if(view==="map")$("map").after(quick);else document.querySelector(".discovery-toolbar").append(quick);
+ const quick=$("quickgoals"),toolbar=$("discovery-toolbar"),filters=$("catalog-filters");
+ if(view==="catalog"){$("catalog-grid").parentElement.after(toolbar);filters.querySelector("summary").after(quick);filters.open=false}
+ else{document.querySelector("main.layout").before(toolbar);if(view==="map")$("map").after(quick);else toolbar.append(quick)}
  if(view==="settings"){
   document.body.dataset.view="settings";nearSelected=null;detailSource=null;
   for(const q of document.querySelectorAll(".bottom-nav button"))q.removeAttribute("aria-current");
@@ -127,7 +129,10 @@ function initNavigation(){
  for(const layout of ["list","grid"]){$("catalog-"+layout).onclick=()=>{$("nearby").dataset.layout=layout;for(const kind of ["list","grid"])$("catalog-"+kind).setAttribute("aria-pressed",String(kind===layout))}}
  $("home-settings").onclick=()=>navigate("settings");
  $("home-menu").onclick=()=>{$("home-map-shortcut").scrollIntoView({block:"center",behavior:"smooth"});$("home-map-shortcut").focus({preventScroll:true});};
- for(const b of $("catalog-status").children)b.onclick=()=>{$("hidedone").value=b.dataset.progressFilter;$("hidedone").dispatchEvent(new Event("change"))};
+ for(const b of $("catalog-status").querySelectorAll("[data-progress-filter]"))b.onclick=()=>{$("hidedone").value=b.dataset.progressFilter;$("hidedone").dispatchEvent(new Event("change"))};
+ $("catalog-favorites-shortcut").onclick=()=>navigate("favorites");
+ $("catalog-filter-toggle").onclick=()=>{$("catalog-filters").open=!$("catalog-filters").open};
+ $("catalog-filters").addEventListener("toggle",()=>{$("catalog-filter-toggle").setAttribute("aria-expanded",String($("catalog-filters").open))});
  $("catalog-more").onclick=()=>{const next=N.limits.find(x=>x>prefs.limit);if(next){$("pointlimit").value=String(next);$("pointlimit").dispatchEvent(new Event("change"))}};
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.dataset.view==="detail")closeDetail()});
 
@@ -422,8 +427,9 @@ function renderNearby(){
  const categoryPoints=merged().points.filter(p=>p.kind===kind),categoryDone=categoryPoints.filter(checked).length,categoryPercent=categoryPoints.length?Math.floor(100*categoryDone/categoryPoints.length):0;
  hero.dataset.progress=String(kind!=="all"&&categoryPoints.length>0);$("catalog-category-ring").style.setProperty("--p",categoryPercent+"%");$("catalog-category-percent").textContent=categoryPercent+" %";$("catalog-category-done").textContent=categoryDone.toLocaleString("fr-FR")+" / "+categoryPoints.length.toLocaleString("fr-FR")+" cochés";
  hero.dataset.art=String(ambientKinds.has(kind));hero.style.setProperty("--catalog-photo",ambientKinds.has(kind)?'url("./art-'+kind+'.webp")':"none");
- $("catalog-category-count").textContent=result.total.toLocaleString("fr-FR")+" résultats · sources communautaires";
- for(const b of $("catalog-status").children)b.setAttribute("aria-pressed",String(b.dataset.progressFilter===prefs.progress));
+ const intros={secrets:"Mystères, lieux insolites et découvertes à travers Leonida.",vehicles:"Véhicules et lieux associés répertoriés dans Leonida.",weapons:"Armes et emplacements documentés par les sources communautaires.",collection:"Objets et collections à découvrir.",activities:"Activités et expériences à travers Leonida.",money:"Opportunités et butins documentés."};
+ $("catalog-category-count").textContent=intros[kind]||result.total.toLocaleString("fr-FR")+" résultats · sources communautaires";
+ for(const b of $("catalog-status").querySelectorAll("[data-progress-filter]"))b.setAttribute("aria-pressed",String(b.dataset.progressFilter===prefs.progress));
  $("catalog-more").hidden=result.total<=nearResult.length||prefs.limit>=Math.max(...N.limits);
  for(const [i,p] of nearResult.entries()){
   const row=document.createElement("div"),b=button("",()=>chooseNearby(p));
