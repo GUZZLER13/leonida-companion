@@ -79,9 +79,9 @@ function objectiveVisual(point,detail=false){
 }
 function mediaGallery(point){
  const rows=mediaFor(point);if(!rows.length)return objectiveVisual(point,true);
- const gallery=document.createElement("section");gallery.className="photo-gallery";const frame=document.createElement("div");frame.className="gallery-frame";const caption=document.createElement("p");caption.className="gallery-credit";const picks=document.createElement("div");picks.className="gallery-picks";gallery.append(frame,picks,caption);
+ const gallery=document.createElement("section");gallery.className="photo-gallery";const frame=document.createElement("div");frame.className="gallery-frame";const caption=document.createElement("details");caption.className="gallery-credit";if(rows.length===1)gallery.classList.add("single-photo");const picks=document.createElement("div");picks.className="gallery-picks";gallery.append(frame,picks,caption);
  const controls=[];let generation=0;
- function show(i){const row=rows[i],g=++generation;for(const [j,b] of controls.entries())b.setAttribute("aria-pressed",String(j===i));frame.replaceChildren(objectiveVisual({...point,id:""},true));const img=document.createElement("img");img.alt=row.caption;img.decoding="async";img.onload=()=>{if(g===generation)frame.replaceChildren(img)};img.src="./"+row.image;caption.replaceChildren(document.createTextNode((row.source?.includes("github.com/rolux/gtadb.org/")?"Image communautaire — ":row.kind==="capture"?"Capture — ":"Illustration — ")+row.caption+" · "+row.attribution+" · "+row.license));try{const u=new URL(row.source);if(u.protocol==="https:"&&!u.username&&!u.password){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Source de l’image";caption.append(a)}if(row.license==="CC-BY-4.0"){const l=document.createElement("a");l.href="https://creativecommons.org/licenses/by/4.0/";l.target="_blank";l.rel="noopener noreferrer";l.textContent="Licence CC BY 4.0";caption.append(document.createTextNode(" · "),l)}}catch{}}
+ function show(i){const row=rows[i],g=++generation;for(const [j,b] of controls.entries())b.setAttribute("aria-pressed",String(j===i));frame.replaceChildren(objectiveVisual({...point,id:""},true));const img=document.createElement("img");img.alt=row.caption;img.decoding="async";img.onload=()=>{if(g===generation)frame.replaceChildren(img)};img.src="./"+row.image;const creditTitle=document.createElement("summary");creditTitle.textContent=row.source?.includes("github.com/rolux/gtadb.org/")?"GTADB · Image communautaire · CC BY 4.0":row.kind==="capture"?"Capture · Crédits et source":"Illustration · Crédits et source";caption.replaceChildren(creditTitle,document.createTextNode(row.caption+" · "+row.attribution+" · "+row.license));try{const u=new URL(row.source);if(u.protocol==="https:"&&!u.username&&!u.password){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Source de l’image";caption.append(a)}if(row.license==="CC-BY-4.0"){const l=document.createElement("a");l.href="https://creativecommons.org/licenses/by/4.0/";l.target="_blank";l.rel="noopener noreferrer";l.textContent="Licence CC BY 4.0";caption.append(document.createTextNode(" · "),l)}}catch{}}
  rows.forEach((row,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Image "+(i+1)+" : "+row.caption);const img=document.createElement("img");img.src="./"+row.thumb;img.alt="";img.loading="lazy";img.onerror=()=>b.replaceChildren(visualIcon(point.kind));b.append(img);b.onclick=()=>show(i);controls.push(b);picks.append(b)});show(0);return gallery;
 }
 $("map-style").onclick=()=>{mapStyle=mapStyle==="tropical"?"atlas":mapStyle==="atlas"?"hd":"tropical";syncMapStyle();schedule()};
@@ -91,6 +91,9 @@ function syncMapStyle(){
 }
 syncMapStyle();
 function navigate(view){
+ const headings={map:"Carte de Leonida",catalog:"Catalogue",favorites:"Mes favoris",progress:"Ma progression",settings:"Réglages",home:"Leonida"};
+ $("view-heading").textContent=headings[view]||"Leonida";
+ const quick=$("quickgoals");if(view==="map")$("map").after(quick);else document.querySelector(".discovery-toolbar").append(quick);
  if(view==="settings"){
   document.body.dataset.view="settings";nearSelected=null;detailSource=null;
   for(const q of document.querySelectorAll(".bottom-nav button"))q.removeAttribute("aria-current");
@@ -450,7 +453,7 @@ function renderDetails(){
  if(document.body.dataset.view!=="detail")return;
  if(!p){closeDetail();return}
  const top=document.createElement("div");top.className="detail-top";const back=button("‹ Retour",closeDetail);back.className="detail-back";
- const brand=document.createElement("span");brand.className="detail-brand";brand.textContent="LEONIDA";top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
+ const brand=document.createElement("span");brand.className="detail-brand";const logoMark=$("home-settings").closest(".hero-top").querySelector(".brandmark").cloneNode(true);const word=document.createElement("span");word.textContent="LEONIDA";const subtitle=document.createElement("small");subtitle.textContent="Compagnon GTA VI";word.append(subtitle);brand.append(logoMark,word);top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
  const hero=document.createElement("section");hero.className="detail-hero";
  if(!p.hintOnly)hero.append(mediaGallery(p));
  const h=document.createElement("h3");h.textContent=p.name;hero.append(h);
