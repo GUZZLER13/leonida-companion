@@ -637,7 +637,10 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
  if(geography)drawAtlas(w,h,ratio);
  else if(manifest?.style==="demo"){ctx.strokeStyle="#426474";ctx.lineWidth=1;const step=32;for(let n=0;n<=1024;n+=step){let a=M.screenAt(view,w,h,{x:n,y:0}),b=M.screenAt(view,w,h,{x:n,y:1024}),d=M.screenAt(view,w,h,{x:0,y:n}),e=M.screenAt(view,w,h,{x:1024,y:n});ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(d.x,d.y);ctx.lineTo(e.x,e.y);ctx.stroke()}}
  if(manifest&&(!geography||mapStyle!=="atlas")){
-  const z=Math.min(6,Math.max(manifest.minLevel??0,Math.floor(Math.log2(view.scale*ratio)))),unit=256/2**z;
+  // Round up to avoid magnifying raster tiles; bound visible tile count on large screens.
+  let z=Math.min(6,Math.max(manifest.minLevel??0,Math.ceil(Math.log2(view.scale*ratio))));
+  while(z>(manifest.minLevel??0)&&(Math.ceil(w/(256/2**z*view.scale))+2)*(Math.ceil(h/(256/2**z*view.scale))+2)>144)z--;
+  const unit=256/2**z;
   const a=M.worldAt(view,w,h,0,0),b=M.worldAt(view,w,h,w,h),minX=Math.max(0,Math.floor(a.x/unit)),maxX=Math.min(4*2**z-1,Math.floor(b.x/unit)),minY=Math.max(0,Math.floor(a.y/unit)),maxY=Math.min(4*2**z-1,Math.floor(b.y/unit));
   const ops=[];let waiting=0;
   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
