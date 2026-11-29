@@ -138,19 +138,22 @@
   // Deterministic colour-only treatment of the existing raster, not inferred geography.
   // The same RGB input always yields the same RGB output, across tile boundaries.
   function gradePixels(pixels){
+    // Reference palette: midnight ocean, teal coastal contours, lush relief,
+    // violet-grey city blocks. No added geometry and no inferred depth.
     for(let i=0;i<pixels.length;i+=4){
       const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-      const cyan=clamp((b-r-12)/60,0,1)*clamp((g-r-8)/45,0,1)*clamp((b-g+8)/30,0,1);
-      const green=clamp((g-r-3)/35,0,1)*clamp((g-b+5)/28,0,1)*(1-cyan);
-      // Keep light coastal water turquoise, while deeper water becomes midnight blue.
-      // Smooth weights preserve the original coastline and avoid seams between tiles.
-      const shallowness=clamp((g-145)/85,0,1)*clamp((g-b+45)/55,0,1);
-      const deep=cyan*(1-shallowness);
-      const coast=cyan*shallowness;
-      const foliage=green*clamp((g-40)/85,0,1);
-      pixels[i]=r*(1-.88*deep-.72*coast-.38*foliage);
-      pixels[i+1]=g*(1-.73*deep-.25*coast-.10*foliage);
-      pixels[i+2]=b*(1-.61*deep-.20*coast-.63*foliage);
+      const water=clamp((b-r-19)/55,0,1)*clamp((g-r-15)/45,0,1)*clamp((b-g+4)/24,0,1);
+      const land=clamp((g-r-5)/33,0,1)*clamp((g-b+5)/24,0,1)*(1-water);
+      // The dominant ungraded open-water RGB is 47,144,176.
+      const distance=Math.hypot(r-47,g-144,b-176);
+      const contour=clamp((distance-5)/48,0,1);
+      const deep=water*(1-contour),coast=water*contour;
+      const foliage=land*clamp((g-45)/80,0,1);
+      const urban=(1-water)*(1-land)*clamp((b-r-2)/17,0,1)*clamp((r-90)/60,0,1)*clamp((235-r)/45,0,1);
+      const blend=(base,d,c,l,u)=>base*(1-deep-coast-foliage-urban)+d*deep+c*coast+l*foliage+u*urban;
+      pixels[i]=blend(r,5,Math.max(8,r*.29),r*.56,r*.69);
+      pixels[i+1]=blend(g,29,Math.min(184,g*.88+22),Math.max(34,(g-90)*1.48+78),g*.66);
+      pixels[i+2]=blend(b,49,Math.min(180,b*.73+22),b*.36,b*.82);
     }
     return pixels;
   }
