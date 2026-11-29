@@ -93,6 +93,7 @@ syncMapStyle();
 function navigate(view){
  const headings={map:"Carte de Leonida",catalog:"Catalogue",favorites:"Mes favoris",progress:"Ma progression",settings:"Réglages",home:"Leonida"};
  $("view-heading").textContent=headings[view]||"Leonida";
+ $("view-symbol").replaceChildren(visualIcon(({map:"map",catalog:"collection",favorites:"favorite",progress:"progress",settings:"settings"})[view]||"home"));
  const quick=$("quickgoals");if(view==="map")$("map").after(quick);else document.querySelector(".discovery-toolbar").append(quick);
  if(view==="settings"){
   document.body.dataset.view="settings";nearSelected=null;detailSource=null;
@@ -413,6 +414,7 @@ function renderNearby(){
  detailSource=point?N.select([point],null,{...prefs,goal:"all",radius:1500,limit:5,progress:"all",subtype:""},"",done).points[0]||point:null;
  }
  const title=$("catalog-category-title"),hero=$("catalog-hero"),kind=prefs.goal;
+ if(document.body.dataset.view==="catalog"){$("view-heading").textContent=kind==="all"?"Catalogue":N.types[kind]||"Catalogue";$("view-symbol").replaceChildren(visualIcon(kind==="all"?"collection":kind))}
  title.textContent=kind==="all"?"Catalogue":N.types[kind]||"Catalogue";
  $("catalog-category-icon").replaceChildren(visualIcon(kind));
  hero.style.setProperty("--category-color",visualColors[kind]||"#ff70bd");
@@ -425,7 +427,7 @@ function renderNearby(){
  $("catalog-more").hidden=result.total<=nearResult.length||prefs.limit>=Math.max(...N.limits);
  for(const [i,p] of nearResult.entries()){
   const row=document.createElement("div"),b=button("",()=>chooseNearby(p));
-  row.className="nearby-row";b.className="nearitem";b.setAttribute("aria-pressed",String(nearSelected===p.id));
+  row.className="nearby-row";row.style.setProperty("--row-accent",visualColors[p.kind]||"#83a8ce");row.dataset.done=String(checked(p));b.className="nearitem";b.setAttribute("aria-pressed",String(nearSelected===p.id));
   const content=document.createElement("div"),name=document.createElement("strong"),sub=document.createElement("small");
   name.textContent=p.name;
   sub.textContent=translatedType(p)+(p.area?" · "+p.area:"")+(p.done?" · Terminé":checked(p)?" · Passage noté":"")+(prefs.goal==="money"?" · "+gainLabel(p)+(p.hidden_money?" · Caché":"")+(p.blocked?" · Prérequis non rempli":""):"");
@@ -453,7 +455,7 @@ function drawDetailMap(canvas,p){
  if(!geography||p.hintOnly||!M.valid(p))return false;
  const w=canvas.clientWidth||320,h=canvas.clientHeight||155,r=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);const cx=canvas.getContext("2d");
  cx.setTransform(r,0,0,r,0,0);G.draw(cx,geography,{x:p.x,y:p.y,scale:2.3},w,h,personal.theme);
- cx.fillStyle=visualColors[p.kind]||"#a854d4";cx.strokeStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.arc(w/2,h/2,10,0,2*Math.PI);cx.fill();cx.stroke();cx.fillStyle="#fff";cx.beginPath();cx.arc(w/2,h/2,3,0,2*Math.PI);cx.fill();return true;
+ const color=visualColors[p.kind]||"#a854d4";cx.save();cx.translate(w/2,h/2);cx.fillStyle=color;cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.shadowColor=color;cx.shadowBlur=12;cx.beginPath();cx.moveTo(-7,-2);cx.lineTo(0,10);cx.lineTo(7,-2);cx.closePath();cx.fill();cx.stroke();cx.beginPath();cx.arc(0,-8,11,0,Math.PI*2);cx.fillStyle="#111a2c";cx.fill();cx.shadowBlur=0;cx.strokeStyle=color;cx.lineWidth=2;cx.stroke();cx.translate(-7,-15);cx.scale(14/24,14/24);cx.lineWidth=2.3;cx.lineCap="round";cx.lineJoin="round";const icon=visualIcons[iconKey(p)]||visualIcons.explore;for(const m of icon.matchAll(/<path d="([^"]+)"/g))cx.stroke(new Path2D(m[1]));for(const m of icon.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)){cx.beginPath();cx.arc(+m[1],+m[2],+m[3],0,Math.PI*2);cx.stroke()}cx.restore();return true;
 }
 function renderDetails(){
  const el=$("details");el.replaceChildren();let p=nearResult.find(x=>x.id===nearSelected)||detailSource;
@@ -461,7 +463,7 @@ function renderDetails(){
  if(document.body.dataset.view!=="detail")return;
  if(!p){closeDetail();return}
  const top=document.createElement("div");top.className="detail-top";const back=button("‹ Retour",closeDetail);back.className="detail-back";
- const brand=document.createElement("span");brand.className="detail-brand";const logoMark=$("home-settings").closest(".hero-top").querySelector(".brandmark").cloneNode(true);const word=document.createElement("span");word.textContent="LEONIDA";const subtitle=document.createElement("small");subtitle.textContent="Compagnon GTA VI";word.append(subtitle);brand.append(logoMark,word);top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
+ const brand=document.createElement("span");brand.className="detail-brand";const original=$("home-settings").closest(".hero-top").querySelector(".brand");brand.setAttribute("aria-label","LEONIDA — Compagnon GTA VI");brand.append(...Array.from(original.children,child=>child.cloneNode(true)));top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
  const hero=document.createElement("section");hero.className="detail-hero";
  if(!p.hintOnly)hero.append(mediaGallery(p));
  const h=document.createElement("h3");h.textContent=p.name;hero.append(h);
