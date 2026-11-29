@@ -1,5 +1,5 @@
 """Reconcile the current GTADB catalogue against a pinned upstream snapshot.
-Retain withdrawn records for personal history, visibly mark them uncertain.
+Preserve every existing record; withdrawals and edits require explicit review.
 No source is treated as independently verified game data.
 """
 import argparse
@@ -22,25 +22,32 @@ def reconcile(previous, upstream, revision, raw_hash):
     fresh = {r["id"]: r for r in converted}
     if not fresh or len(fresh) < len(old) * .8:
         raise ValueError("Suspicious loss of source records")
+    # Existing Leonida records are authoritative for editorial classification,
+    # descriptions, positions and identity. Source deltas are proposals only.
     changes = []
     for key in sorted(old.keys() & fresh.keys()):
-        fields = {f: {"before": old[key].get(f), "after": fresh[key].get(f)}
-                  for f in ("name", "area", "x", "y", "kind")
+        fields = {f: {"before": old[key].get(f), "proposed": fresh[key].get(f)}
+                  for f in ("name", "area", "x", "y", "kind", "confidence")
                   if old[key].get(f) != fresh[key].get(f)}
         if fields:
-            changes.append({"id": key, "fields": fields})
-    retired = []
-    for key in sorted(old.keys() - fresh.keys()):
-        p = dict(old[key])
-        p.update(confidence="withdrawn", description_fr="Ce repère historique n’est plus suffisamment documenté dans la version actuelle de GTADB. Son ancien emplacement est conservé uniquement pour retrouver les notes et la progression.")
-        retired.append(p)
+            changes.append({"id": key, "fields": fields, "status": "review_required"})
+    withdrawals = sorted(old.keys() - fresh.keys())
+    additions = [p for p in converted if p["id"] not in old]
+    # Keep original records, including unknown future editorial fields, exactly.
+    # New records use Leonida's existing converter/category mapping, never
+    # arbitrary upstream category names.
+    points = list(previous["points"]) + additions
+    requires_review = bool(changes or any(old[k].get("confidence") != "withdrawn"
+                                         for k in withdrawals))
     doc = dict(previous, sha256=raw_hash, source_revision=revision,
-               adaptation="Filtré et converti depuis GTADB ; positions communautaires non vérifiées en jeu. Repères historiques signalés séparément.",
-               points=converted + retired)
+               adaptation="Nouveaux repères classés selon Leonida ; fiches existantes conservées. Écarts de source à examiner ; positions non vérifiées en jeu.",
+               points=points)
     report = {"revision": revision, "source_rows": len(upstream), "included": len(fresh),
-              "added": sorted(fresh.keys()-old.keys()), "withdrawn": [r["id"] for r in retired],
+              "added": sorted(fresh.keys()-old.keys()), "withdrawn": withdrawals,
               "changes": changes, "filter_counts": stats,
-              "by_category": dict(collections.Counter(p["kind"] for p in converted))}
+              "review_required": requires_review, "published": False,
+              "status": "review_required" if requires_review else "candidate_ready",
+              "by_category": dict(collections.Counter(p["kind"] for p in points))}
     return doc, report
 
 

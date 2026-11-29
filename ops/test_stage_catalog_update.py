@@ -30,13 +30,25 @@ class StageTests(unittest.TestCase):
     def test_update(self):
         out = self.root / "candidate"
         updated = rows("a","b","c")
-        updated[0]["description"] = "New description"
         result = stage_update(self.live, out, lambda: raw(updated))
-        self.assertEqual((result["before"],result["after"],result["added"],result["removed"],result["changed"]),(2,3,1,0,1))
-        self.assertEqual(result["changed_fields"],{"description":1})
+        self.assertEqual((result["before"],result["after"],result["added"],result["removed"],result["changed"]),(2,3,1,0,0))
+        self.assertEqual(result["changed_fields"],{})
         self.assertFalse(result["published"])
         self.assertEqual(self.live.read_bytes(),self.original)
         self.assertEqual((out/"activity-catalog.previous.json").read_bytes(),self.original)
+    def test_local_metadata_preserved_and_edits_blocked(self):
+        doc=json.loads(self.original)
+        doc["points"][0]["description_fr"]="Description validée"
+        doc["points"][0]["editorial"]={"rank":1}
+        self.live.write_text(json.dumps(doc),encoding="utf-8")
+        result=stage_update(self.live,self.root/"preserved",lambda:raw(rows("a","b","c")))
+        after=json.loads((self.root/"preserved"/"activity-catalog.json").read_text())
+        self.assertEqual(after["points"][:2],doc["points"])
+        modified=rows("a","b","c")
+        modified[0]["description"]="New description"
+        with self.assertRaisesRegex(ValueError,"manual review"):
+            stage_update(self.live,self.root/"conflict",lambda:raw(modified))
+        self.assertFalse((self.root/"conflict").exists())
     def test_rejected_updates(self):
         for i, data in enumerate([[], rows("a"), rows("a","a","b"), [dict(rows("a")[0],x=800),rows("b")[0]], [dict(rows("a")[0],kind="vehicle"),rows("b")[0]]]):
             out=self.root/("bad"+str(i))
