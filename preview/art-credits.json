@@ -2,57 +2,57 @@
   {
     "key": "hero",
     "file": "art-hero.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Miami_Sunset_%2845863661094%29.jpg",
-    "author": "Joe deSousa",
-    "license": "CC0 1.0",
-    "sha256": "1df274154e55f9adc748f5ef3f8e76d272a3f2ee60d0b218d0108281845fb54a"
-  },
-  {
-    "key": "vehicles",
-    "file": "art-vehicles.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Retro_Car_At_Sunset_%28Unsplash%29.jpg",
-    "author": "Nicolas Cool",
-    "license": "CC0 1.0",
-    "sha256": "07bdf277cdb2463c97f522bb7a65ad2de5d264e76baf271dbed6dec9216546cc"
+    "source": "Illustration originale générée avec OpenAI pour Leonida",
+    "author": "Leonida / OpenAI",
+    "license": "Illustration générée — non officielle, hors jeu",
+    "sha256": "4b21d33ffab2236dc92a950499b8efe9e0ea658618c05db1fe95c4b7c444b869"
   },
   {
     "key": "secrets",
     "file": "art-secrets.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Red_Dish_at_Night.jpg",
-    "author": "KPNO/NOIRLab/NSF/AURA/B. Tafreshi",
-    "license": "CC BY 4.0",
-    "sha256": "54a92a297c3823eb8bd963e28644ab9e01235679e94e0374fe191abda9874b41"
+    "source": "Illustration originale générée avec OpenAI pour Leonida",
+    "author": "Leonida / OpenAI",
+    "license": "Illustration générée — non officielle, hors jeu",
+    "sha256": "bd3c4a5f4244808e5e9ac02e9b7493b6d741550ebd41357decfe67ce69dbc8bb"
+  },
+  {
+    "key": "vehicles",
+    "file": "art-vehicles.webp",
+    "source": "Illustration originale générée avec OpenAI pour Leonida",
+    "author": "Leonida / OpenAI",
+    "license": "Illustration générée — non officielle, hors jeu",
+    "sha256": "65c49cdf10e063041d5740a558366145e7f2938a7abae89530bb7ab88f4801c4"
   },
   {
     "key": "weapons",
     "file": "art-weapons.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Old_Pistol_%289885361185%29.jpg",
-    "author": "Gary Todd",
-    "license": "CC0 1.0",
-    "sha256": "fc524e9c6b5bfe1017db341d2e1e63e518208331e4baec59d9e0b3c0326c234d"
+    "source": "Illustration originale générée avec OpenAI pour Leonida",
+    "author": "Leonida / OpenAI",
+    "license": "Illustration générée — non officielle, hors jeu",
+    "sha256": "38e3bf6885ee8142f74ad506df2eeb04f8b74846972c5c1a00d931884d706fc1"
   },
   {
     "key": "collection",
     "file": "art-collection.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Pink_Flamingo.jpg",
-    "author": "George Hodan",
-    "license": "CC0 1.0",
-    "sha256": "212a276d41f7383d4f9168df546b3ed2c7535c0d91787075527a30f5ba6eeebd"
+    "source": "Illustration originale générée avec OpenAI pour Leonida",
+    "author": "Leonida / OpenAI",
+    "license": "Illustration générée — non officielle, hors jeu",
+    "sha256": "9bbb3f6a52909ed6b5278e827c02e53a31e38bd00aec484d93b4fdcc6f630459"
   },
   {
     "key": "money",
     "file": "art-money.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Gold_bullion_bars.jpg",
-    "author": "Stevebidmead",
-    "license": "CC0 1.0",
-    "sha256": "2a622a3d34326f3a3312a69487aa483b05dea0b770de299a4ee8098694f10ea7"
+    "source": "Illustration originale générée avec OpenAI pour Leonida",
+    "author": "Leonida / OpenAI",
+    "license": "Illustration générée — non officielle, hors jeu",
+    "sha256": "645cb5fcd0813f594175e053ff232ee136802c964e58cfa1f10a37e131d404d3"
   },
   {
     "key": "activities",
     "file": "art-activities.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Speedboats.jpg",
-    "author": "Walton LaVonda, U.S. Fish and Wildlife Service",
-    "license": "Public domain",
-    "sha256": "b4869554c7030d98394782d44d56134b5baaddfc35d58afd00e10207a558e63f"
+    "source": "Illustration originale générée avec OpenAI pour Leonida",
+    "author": "Leonida / OpenAI",
+    "license": "Illustration générée — non officielle, hors jeu",
+    "sha256": "09aab8a14f794903dd203185802231d6f89febdce09a1aecaece668ade2b27f3"
   }
 ]
