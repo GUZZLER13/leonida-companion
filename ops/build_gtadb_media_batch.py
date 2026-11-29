@@ -102,7 +102,7 @@ def build(stage,checkout,inventory,aliases_file,out,limit=0):
             raw["items"][id]=[{**files,"reviewed":True,"license":"CC-BY-4.0","kind":"capture","spoiler":spoiler,
                 "attribution":"GTADB.ORG et contributeurs (CC BY 4.0) — https://map.gtadb.org — redimensionné ; droits du jeu réservés",
                 "caption":"Image communautaire GTADB, association par identifiant ; non vérifiée individuellement en jeu",
-                "source":r["source"],"rights_evidence":"https://creativecommons.org/licenses/by/4.0/"}]
+                "source":r["source"],"rights_evidence":f"https://github.com/rolux/gtadb.org/blob/{rev}/LICENSE-DATA"}]
             report["accepted"].append({"id":id,"source_id":r["id"],"blob":sha})
             if len(report["accepted"])%100==0:print("Staged",len(report["accepted"]),flush=True)
     report["skipped"]=dict(skipped)
