@@ -146,14 +146,14 @@
       const land=clamp((g-r-5)/33,0,1)*clamp((g-b+5)/24,0,1)*(1-water);
       // The dominant ungraded open-water RGB is 47,144,176.
       const distance=Math.hypot(r-47,g-144,b-176);
-      const contour=clamp((distance-5)/48,0,1);
+      const contour=clamp((distance-12)/65,0,1);
       const deep=water*(1-contour),coast=water*contour;
       const foliage=land*clamp((g-45)/80,0,1);
       const urban=(1-water)*(1-land)*clamp((b-r-2)/17,0,1)*clamp((r-90)/60,0,1)*clamp((235-r)/45,0,1);
       const blend=(base,d,c,l,u)=>base*(1-deep-coast-foliage-urban)+d*deep+c*coast+l*foliage+u*urban;
-      pixels[i]=blend(r,5,Math.max(8,r*.29),r*.56,r*.69);
-      pixels[i+1]=blend(g,29,Math.min(184,g*.88+22),Math.max(34,(g-90)*1.48+78),g*.66);
-      pixels[i+2]=blend(b,49,Math.min(180,b*.73+22),b*.36,b*.82);
+      pixels[i]=blend(r,5,Math.max(8,r*.29),r*.59,r*.69);
+      pixels[i+1]=blend(g,29,Math.min(170,g*.77+20),Math.max(32,(g-90)*1.20+66),g*.66);
+      pixels[i+2]=blend(b,49,Math.min(180,b*.73+22),b*.43,b*.82);
     }
     return pixels;
   }
