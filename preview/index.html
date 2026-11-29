@@ -598,6 +598,30 @@ body[data-view=home] .home-shortcuts{margin-top:0}
 @media(min-width:901px){body[data-view=home] .hero-header{min-height:340px;border-radius:18px;margin:0 0 12px;padding:20px 26px 18px;background-position:50% 56%}body[data-view=home] .hero-copy h1{font-size:42px}.wordmark{width:220px}body[data-view=home] .hero-top .brandmark{width:55px;height:59px}body[data-view=home] .home-category{min-height:185px}}
 html[data-theme=light] body[data-view=home] .hero-header:after{background:linear-gradient(180deg,#100e20b0,transparent 30%,#100e2020 55%,#100e20d0)}
 
+/* P0 visual review: preserve subjects, compact mobile card grid. */
+@media(max-width:600px){
+ body[data-view=home] .hero-header{min-height:228px;background-position:center top}
+ body[data-view=home] .hero-top .brand{position:absolute;top:43px;right:12px;gap:3px;padding:0;filter:drop-shadow(0 2px 5px #080c1c)}
+ body[data-view=home] .hero-top .brandmark{width:26px;height:31px}
+ body[data-view=home] .wordmark{width:111px}
+ body[data-view=home] .hero-top .brand small{font-size:8px}
+ body[data-view=home] .hero-top .header-actions{grid-column:3}
+ body[data-view=home] .hero-top .hero-utility{background:#10152690;border:1px solid #ffffff15;backdrop-filter:blur(6px)}
+ body[data-view=home] .hero-copy h1{font-size:25px}
+ body[data-view=home] .home-progress{min-height:88px;gap:11px;padding:9px 11px}
+ body[data-view=home] .home-ring{width:63px;height:63px;flex-basis:63px}
+ body[data-view=home] .home-ring:after{inset:6px}
+ body[data-view=home] .home-category{min-height:118px}
+ body[data-view=home] .home-category.has-art{background-size:100% auto;background-position:center top;background-repeat:no-repeat;background-color:#0b111e}
+ body[data-view=home] .home-category.has-art:before{background:linear-gradient(180deg,transparent 0%,transparent 34%,#0b111e65 51%,#0b111ef5 71%,#0b111e 100%)}
+ body[data-view=home] .home-category-info{gap:4px;padding:7px 9px 8px}
+}
+@media(max-width:370px){
+ body[data-view=home] .hero-header{min-height:216px}
+ body[data-view=home] .hero-top .brand{right:8px;top:45px}
+ body[data-view=home] .wordmark{width:99px}
+ body[data-view=home] .home-category{min-height:112px}
+}
 </style></head><body data-view="home"><div class="shell"><header class="hero-header"><div class="hero-top"><button id="home-menu" class="hero-utility home-menu" type="button" aria-label="Accès rapides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="brand" aria-label="LEONIDA — Compagnon GTA VI"><svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fa4ba7" d="M17 46C19 32 23 21 28 14C23 24 23 37 22 46ZM28 14C17 4 8 6 1 15C10 11 18 12 28 14ZM28 14C17 0 9 0 5 5C15 4 22 9 28 14ZM28 14C24 1 30 0 35 2C30 6 29 10 28 14ZM28 14C35 2 44 5 48 10C38 8 34 11 28 14ZM28 14C40 11 46 17 47 23C39 18 34 16 28 14ZM28 14C36 20 37 29 34 35C33 25 30 19 28 14ZM28 14C15 15 10 24 9 31C16 23 22 18 28 14Z"/></svg><span class="brandcopy"><svg class="wordmark" viewBox="0 0 210 40" aria-hidden="true"><g fill="#fff" transform="translate(9 1) skewX(-12)"><path d="M0 0H9V28H25V37H0Z M30 0H54V8H39V14H52V22H39V29H54V37H30Z M60 0H78L84 6V31L78 37H60L54 31V6ZM63 9V28H75V9Z M90 0H99L112 22V0H121V37H112L99 15V37H90Z M127 0H137V37H127Z M143 0H161L170 9V28L161 37H143ZM152 9V28H158L161 25V12L158 9Z M181 0H192L204 37H194L192 29H180L177 37H168ZM183 21H190L186 9Z"/></g></svg><small>Compagnon GTA VI</small></span></div><h2 class="view-heading" id="view-heading">Leonida</h2><div class="header-actions"><button id="home-settings" class="hero-utility" type="button" aria-label="Position et réglages">⚙</button><button id="theme-toggle" class="theme-toggle hero-utility" type="button" aria-label="Mode sombre" aria-pressed="true">☀</button></div></div><div class="hero-copy"><h1>Découvrir <em>Leonida</em></h1><p>Explorez, collectionnez, complétez et ne manquez aucune opportunité à Leonida.</p></div></header><section id="home-dashboard" aria-label="Accueil Leonida">
 <button id="home-progress" class="home-progress" type="button"><span class="home-ring" id="home-ring"><strong id="home-percent">—</strong></span><span class="home-progress-body"><strong>Progression personnelle</strong><span id="home-total">Chargement…</span><progress id="home-bar" value="0" max="1"></progress><small id="home-remaining">Objectifs du catalogue Leonida</small></span><span class="home-arrow" aria-hidden="true">›</span></button>
 <div class="home-section-title home-catalog-heading"><h2>Explorer le catalogue</h2><button id="home-catalog" type="button">Tout voir <span aria-hidden="true">›</span></button></div><div id="home-categories" class="home-categories"></div>
