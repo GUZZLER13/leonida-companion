@@ -4,10 +4,10 @@
   "use strict";
   const palettes = {
     dark: {
-      sea:["#092f48","#041e34","#020f23"], coast:["#12485c","#186c76","#31a69d"], shore:"#9ed6bb",
-      land:["#5a793c","#3b6535","#254d37"], shallow:"#175c68", park:"#244c32",
-      urban:"#6c6572", paved:"#8d8992", building:"#b3a6b4", sand:"#d6c79a",
-      casing:"#152d32", minor:"#87936b", street:"#d2c5cd", main:"#f1ddae", highway:"#ddc082", label:"#f4f8f5", halo:"#102831"
+      sea:["#082a40","#04192c","#020e20"], coast:["#10475c","#157b85","#30c7b8"], shore:"#b4e0c5",
+      land:["#527d36","#315b30","#20452e"], shallow:"#175c68", park:"#244c32",
+      urban:"#65566d", paved:"#8d8195", building:"#b8aabd", sand:"#d6c79a",
+      casing:"#152d32", minor:"#87936b", street:"#d7c4df", main:"#f4db9e", highway:"#f6cf72", label:"#f4f8f5", halo:"#102831"
     },
     light: {
       sea:["#c7e9ec","#a0d7df","#79b8c9"], coast:["#86cad1","#75c3bd","#8ad5c9"], shore:"#669d87",
@@ -142,9 +142,15 @@
       const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
       const cyan=clamp((b-r-12)/60,0,1)*clamp((g-r-8)/45,0,1)*clamp((b-g+8)/30,0,1);
       const green=clamp((g-r-3)/35,0,1)*clamp((g-b+5)/28,0,1)*(1-cyan);
-      pixels[i]=r*(1-.79*cyan-.32*green);
-      pixels[i+1]=g*(1-.60*cyan-.12*green);
-      pixels[i+2]=b*(1-.54*cyan-.56*green);
+      // Keep light coastal water turquoise, while deeper water becomes midnight blue.
+      // Smooth weights preserve the original coastline and avoid seams between tiles.
+      const shallowness=clamp((g-145)/85,0,1)*clamp((g-b+45)/55,0,1);
+      const deep=cyan*(1-shallowness);
+      const coast=cyan*shallowness;
+      const foliage=green*clamp((g-40)/85,0,1);
+      pixels[i]=r*(1-.88*deep-.72*coast-.38*foliage);
+      pixels[i+1]=g*(1-.73*deep-.25*coast-.10*foliage);
+      pixels[i+2]=b*(1-.61*deep-.20*coast-.63*foliage);
     }
     return pixels;
   }
