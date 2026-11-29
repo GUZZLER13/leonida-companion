@@ -675,7 +675,7 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
    if(exists&&!found)waiting++;
   }
   // Keep the coherent vector atlas until every visible raster area has a tile or parent.
-  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";ctx.fillRect(0,0,w,h);for(const args of ops)ctx.drawImage(...args);if(geography){if(mapStyle==="tropical")G.drawRoadHighlights(ctx,geography,view,w,h);G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light")}count=ops.length}
+  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";ctx.fillRect(0,0,w,h);for(const args of ops)ctx.drawImage(...args);if(geography){if(mapStyle==="tropical"){G.drawCoastalHighlights(ctx,geography,view,w,h);G.drawRoadHighlights(ctx,geography,view,w,h)}G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light")}count=ops.length}
   trim();pump()
  }
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
