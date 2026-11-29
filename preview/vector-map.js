@@ -157,6 +157,33 @@
     }
     return pixels;
   }
+  // Optional tropical rendering layer using existing attributed vector roads.
+  // No new lines, guessed junctions or routing. The two community sources
+  // may disagree; leave the unmodified HD mode available.
+  function drawRoadHighlights(ctx,atlas,view,width,height){
+    if(!atlas?.roads||!Number.isFinite(view.scale)||view.scale<=0)return;
+    const s=view.scale,left=view.x-width/(2*s),top=view.y-height/(2*s);
+    const right=left+width/s,bottom=top+height/s,pad=4/s;
+    const visible=r=>r[0]<=right+pad&&r[1]<=bottom+pad&&r[2]>=left-pad&&r[3]>=top-pad;
+    ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
+    for(const kind of ["street","main","highway"]){
+      if(kind==="street"&&s<1.8)continue;
+      const spec=roads.find(r=>r.kind===kind),paint=roadStyle(spec,s);
+      if(!paint)continue;
+      ctx.beginPath();
+      for(const road of atlas.roads[kind]||[])if(visible(road))for(const line of road[4]){
+        if(line.length<2)continue;
+        ctx.moveTo((line[0][0]-left)*s,(line[0][1]-top)*s);
+        for(let i=1;i<line.length;i++)ctx.lineTo((line[i][0]-left)*s,(line[i][1]-top)*s);
+      }
+      ctx.strokeStyle=kind==="highway"?"#f4bb70":kind==="main"?"#eecba3":"#d9c9ed";
+      ctx.globalAlpha=kind==="street"?.12:kind==="main"?.18:.23;
+      ctx.lineWidth=paint.width+1.7;ctx.stroke();
+      ctx.globalAlpha=kind==="street"?.30:kind==="main"?.55:.72;
+      ctx.lineWidth=Math.max(.45,paint.width*.65);ctx.stroke();
+    }
+    ctx.restore();
+  }
   function gradeTile(bitmap){
     const canvas=document.createElement("canvas");
     canvas.width=bitmap.width;canvas.height=bitmap.height;
@@ -166,5 +193,5 @@
     gradePixels(data.data);ctx.putImageData(data,0,0);
     return canvas;
   }
-  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform,gradePixels,gradeTile,drawLabels};
+  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform,gradePixels,gradeTile,drawLabels,drawRoadHighlights};
 })(globalThis);
