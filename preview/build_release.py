@@ -15,7 +15,7 @@ from build_media import package as package_media
 
 
 SHELL = (
-    "index.html", "manifest.webmanifest", "manual-map-model.js", "nearby-model.js",
+    "index.html", "companion-app.js", "manifest.webmanifest", "manual-map-model.js", "nearby-model.js",
     "money-journal.js", "circuit-model.js", "personal-store.js", "vector-map.js", "manual-map-app.js", "pwa.js",
     "art-hero.webp", "art-vehicles.webp", "art-secrets.webp", "art-weapons.webp", "art-collection.webp", "art-money.webp", "art-activities.webp", "art-credits.json",
 )

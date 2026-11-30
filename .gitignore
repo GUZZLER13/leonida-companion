@@ -21,6 +21,9 @@ preview/geography.json
 tiles/
 local-data/
 
+# Authorized external reference mirror is stored on the SSD, not in the public repository.
+/vendor/mygta6map/
+
 # Reviewed decorative assets (licenses in preview/art-credits.json)
 !preview/art-hero.webp
 !preview/art-vehicles.webp

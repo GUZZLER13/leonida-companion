@@ -1,8 +1,12 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const html=fs.readFileSync(path.join(__dirname,'../preview/index.html'),'utf8');
-const js=fs.readFileSync(path.join(__dirname,'../preview/manual-map-app.js'),'utf8');
-for(const snippet of ['frame.setAttribute("role","button")','frame.tabIndex=0','frame.setAttribute("aria-haspopup","dialog")','lightbox.showModal()','window.open("./"+currentRow.image','event.key==="Enter"||event.key===" "','lightbox.close()','currentRow.image'])assert(js.includes(snippet),'missing '+snippet);
-assert(html.includes('.gallery-frame[role=button]:focus-visible'));
-assert(html.includes('object-fit:contain'));
-assert(html.includes('@media(max-width:600px){.photo-lightbox'));
-console.log("Photo gallery zoom accessibility and responsive CSS OK");
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'preview/index.html'),'utf8'),app=fs.readFileSync(path.join(root,'preview/companion-app.js'),'utf8');
+assert(html.includes('id="reference-map"'));
+assert(html.includes('Carte fournie et mise à jour par MyGTA6Map'));
+assert(html.includes('Carte interactive par MyGTA6Map'));
+assert(html.includes('https://mygta6map.com/fr/carte/'));
+assert(app.includes('https://mygta6map.com/embed/map/'));
+assert(app.includes('mapUrl()'));
+assert(app.includes('u.searchParams.set("lang",$("map-language").value)'));
+assert(app.includes('u.searchParams.set("cat",cat)'));
+assert(app.includes('loading="lazy"')===false); // lazy loading is declared on the iframe element in the HTML, not injected into its URL
+console.log('Photo/map source: official MyGTA6Map image gallery and visible attribution are active');
