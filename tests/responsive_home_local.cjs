@@ -1,0 +1,15 @@
+// Responsive visual checks with real deployed assets and the candidate shell.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_CORE||'playwright-core');
+const root=path.resolve(__dirname,'../preview'),assets=fs.realpathSync(process.env.LEONIDA_ASSET_ROOT),out=process.env.VISUAL_OUTPUT;
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{try{let rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/+/, '')||'index.html';if(!/^[a-zA-Z0-9_.\/-]+$/.test(rel)||rel.split('/').includes('..')||!mime[path.extname(rel)])return res.writeHead(404).end();let p=path.join(root,rel);if(!fs.existsSync(p))p=path.join(assets,rel);res.writeHead(200,{'Content-Type':mime[path.extname(rel)],'Cache-Control':'no-store'});fs.createReadStream(p).pipe(res)}catch{res.writeHead(404).end()}});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));let b;try{b=await chromium.launch({executablePath:process.env.CHROMIUM_BIN,headless:true});fs.mkdirSync(out,{recursive:true});
+for(const [w,h,dpr] of [[320,720,2],[360,800,2],[390,844,2],[430,932,2],[768,1024,2],[1024,768,1],[1280,800,1],[1440,900,1],[1920,1080,1]]){
+ const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:dpr,isMobile:w<=600,hasTouch:w<=1024,serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+ await p.goto('http://127.0.0.1:'+server.address().port);await p.locator('#home-categories .home-category').first().waitFor();
+ const m=await p.evaluate(()=>{const q=s=>document.querySelector(s),r=s=>{const b=q(s).getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom,right:b.right}};return {scroll:document.documentElement.scrollWidth,hero:r('.hero-header'),brand:r('.hero-top .brand'),copy:r('.hero-copy'),menu:r('#home-menu'),settings:r('#home-settings'),card:r('.home-category'),columns:getComputedStyle(q('.home-categories')).gridTemplateColumns.split(' ').length,background:getComputedStyle(q('.hero-header'),'::before').backgroundSize,footer:r('.pwa-controls')}});
+ assert(m.scroll<=w,'horizontal overflow '+w);assert.equal(m.columns,w>=1100?3:2);assert(m.hero.w>=Math.min(w*.90,1490),'hero too narrow');assert(m.brand.x>=m.menu.right-1&&m.brand.right<=m.settings.x+1,'brand overlap');assert(m.copy.bottom<=m.hero.bottom&&m.copy.y>m.brand.bottom,'hero copy overlap');assert.equal(m.background,'cover');assert(m.hero.h>=240);
+ await p.screenshot({path:path.join(out,'home-'+w+'.jpg'),type:'jpeg',quality:88});await p.locator('#home-menu').click();assert(await p.locator('#home-menu-dialog').isVisible());await p.locator('#home-menu-close').click();assert.deepEqual(errors,[]);console.log(JSON.stringify({w,h,columns:m.columns,hero:m.hero,brand:m.brand,card:m.card}));await c.close();
+}
+}finally{if(b)await b.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
