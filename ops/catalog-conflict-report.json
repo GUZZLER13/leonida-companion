@@ -1,0 +1,390 @@
+{
+  "generated": "2026-11-30T19:32:57.179Z",
+  "coordinate_system": "gtadb-1024",
+  "sources": {
+    "activity": {
+      "source": "Open GTA 6 Map (fbritoferreira), CC BY 4.0",
+      "source_url": "https://github.com/fbritoferreira/gta6",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "points": 5838,
+      "sha256": "289628eedbf72f6139df570fc96071fbf2102149bd23920d6a2783789e3a1631"
+    },
+    "landmarks": {
+      "source": "GTA VI Landmarks Data (CC BY 4.0) — GTADB.ORG and contributors",
+      "source_url": "https://map.gtadb.org",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "points": 1235,
+      "withdrawn": 2,
+      "sha256": "7eedefb1caada17d397107f9ea64fff0eb55582b099f85eb4b458a425db9f3ba"
+    },
+    "media": {
+      "items": 743
+    }
+  },
+  "totals": {
+    "activity": 5838,
+    "landmarks": 1235,
+    "withdrawn_landmarks": 2,
+    "aliases_deduped": 21,
+    "merged_unique": 7052,
+    "invalid_coordinates": 0,
+    "kind_conflicts": 0,
+    "coordinate_conflicts": 2,
+    "with_photo": 743,
+    "without_photo": 6309
+  },
+  "by_kind": {
+    "services": 1134,
+    "explore": 151,
+    "money": 1010,
+    "transport": 516,
+    "activities": 1232,
+    "collection": 1370,
+    "vehicles": 472,
+    "weapons": 212,
+    "secrets": 71,
+    "geography": 642,
+    "lodging": 45,
+    "buildings": 100,
+    "infrastructure": 64,
+    "public": 33
+  },
+  "aliases": [
+    {
+      "landmarkId": "gtadb:L1488",
+      "activityId": "open-gta6:clothing-001"
+    },
+    {
+      "landmarkId": "gtadb:L1482",
+      "activityId": "open-gta6:tattoo-001"
+    },
+    {
+      "landmarkId": "gtadb:L310",
+      "activityId": "open-gta6:food-and-drink-001"
+    },
+    {
+      "landmarkId": "gtadb:L1000",
+      "activityId": "open-gta6:landmark-005"
+    },
+    {
+      "landmarkId": "gtadb:L441",
+      "activityId": "open-gta6:public-transport-001"
+    },
+    {
+      "landmarkId": "gtadb:L437",
+      "activityId": "open-gta6:landmark-028"
+    },
+    {
+      "landmarkId": "gtadb:L186",
+      "activityId": "open-gta6:landmark-032"
+    },
+    {
+      "landmarkId": "gtadb:L1429",
+      "activityId": "open-gta6:landmark-039"
+    },
+    {
+      "landmarkId": "gtadb:L370",
+      "activityId": "open-gta6:haircut-002"
+    },
+    {
+      "landmarkId": "gtadb:L1566",
+      "activityId": "open-gta6:public-transport-018"
+    },
+    {
+      "landmarkId": "gtadb:L3146",
+      "activityId": "open-gta6:public-transport-029"
+    },
+    {
+      "landmarkId": "gtadb:L3147",
+      "activityId": "open-gta6:public-transport-030"
+    },
+    {
+      "landmarkId": "gtadb:L3228",
+      "activityId": "open-gta6:food-and-drink-012"
+    },
+    {
+      "landmarkId": "gtadb:L2397",
+      "activityId": "open-gta6:ammu-nation-019"
+    },
+    {
+      "landmarkId": "gtadb:L2403",
+      "activityId": "open-gta6:haircut-016"
+    },
+    {
+      "landmarkId": "gtadb:L2396",
+      "activityId": "open-gta6:vehicle-mod-shop-010"
+    },
+    {
+      "landmarkId": "gtadb:L2402",
+      "activityId": "open-gta6:vehicle-mod-shop-012"
+    },
+    {
+      "landmarkId": "gtadb:L4897",
+      "activityId": "open-gta6:cafe-takeout-086"
+    },
+    {
+      "landmarkId": "gtadb:L393",
+      "activityId": "open-gta6:food-and-drink-004"
+    },
+    {
+      "landmarkId": "gtadb:L644",
+      "activityId": "open-gta6:food-and-drink-007"
+    },
+    {
+      "landmarkId": "gtadb:L48",
+      "activityId": "open-gta6:food-and-drink-009"
+    }
+  ],
+  "coordinate_conflicts": [
+    {
+      "id": "open-gta6:food-and-drink-007",
+      "name": "The Amalfi",
+      "kind": "services",
+      "position": {
+        "x": 575.4,
+        "y": 480.4
+      },
+      "alternate": {
+        "x": 574.429278,
+        "y": 480.223966,
+        "source": "GTADB"
+      },
+      "displacement": 0.9865541903210543
+    },
+    {
+      "id": "open-gta6:food-and-drink-009",
+      "name": "Bobby Hurricane's",
+      "kind": "services",
+      "position": {
+        "x": 572.1,
+        "y": 499.6
+      },
+      "alternate": {
+        "x": 572.217079,
+        "y": 498.843001,
+        "source": "GTADB"
+      },
+      "displacement": 0.7659993330558512
+    }
+  ],
+  "kind_conflicts": [],
+  "withdrawn": [
+    {
+      "id": "gtadb:L1559",
+      "name": "\"Dudz Island\"",
+      "kind": "geography"
+    },
+    {
+      "id": "gtadb:L1947",
+      "name": "Railyard",
+      "kind": "transport"
+    }
+  ],
+  "missing_photo_sample": [
+    {
+      "id": "open-gta6:safehouse-001",
+      "name": "Jason's House",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:safehouse-002",
+      "name": "Bayside Apartments, 201",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:landmark-001",
+      "name": "Ambrosia Raceway Park",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-002",
+      "name": "Brian's Boat Works & Marina",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-003",
+      "name": "Fleeca Field",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-004",
+      "name": "Gellhorn International Raceway",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-006",
+      "name": "Leonida Penitentiary",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-007",
+      "name": "Ocean View Hotel",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-009",
+      "name": "Port Vice City",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-010",
+      "name": "Sahara Arena",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-011",
+      "name": "Vice City International Airport",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-012",
+      "name": "Megamundo Building",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:nightclub-001",
+      "name": "NINE1NINE",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:nightclub-002",
+      "name": "Delights",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:landmark-013",
+      "name": "Evergreen Shopping Mall",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-014",
+      "name": "Pegassi Residences North Tower",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-015",
+      "name": "Pegassi Residences South Tower",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:nightclub-003",
+      "name": "Jack of Hearts",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:landmark-016",
+      "name": "Vice City Ferris Wheel",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-017",
+      "name": "Stockyard Walls",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-018",
+      "name": "Naval Air Station",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-021",
+      "name": "Vice City Oceanarium",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-022",
+      "name": "Thrillbilly Mud Club",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:ammu-nation-001",
+      "name": "Phil's Ammu-Nation",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:garage-001",
+      "name": "Paradise Garage",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:gang-compound-001",
+      "name": "PTT Youngin$ Compound",
+      "kind": "money"
+    },
+    {
+      "id": "open-gta6:landmark-023",
+      "name": "Vice City Sign",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:landmark-024",
+      "name": "Catalan Key Lighthouse",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:nightclub-004",
+      "name": "Effluvia",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:marina-001",
+      "name": "Key Lento Marina Club",
+      "kind": "transport"
+    },
+    {
+      "id": "open-gta6:golf-001",
+      "name": "Leaf Links Golf Club",
+      "kind": "activities"
+    },
+    {
+      "id": "open-gta6:landmark-025",
+      "name": "Allied Crystal",
+      "kind": "explore"
+    },
+    {
+      "id": "open-gta6:bar-001",
+      "name": "Hoodwinks Bar",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:police-station-001",
+      "name": "Vice Beach Police Department",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:police-station-002",
+      "name": "Ambrosia Police Department",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:fire-station-001",
+      "name": "City of Vice Fire Rescue Station",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:bank-001",
+      "name": "Fleeca - Washington Beach",
+      "kind": "money"
+    },
+    {
+      "id": "open-gta6:bank-002",
+      "name": "Fleeca - Ocean Beach",
+      "kind": "money"
+    },
+    {
+      "id": "open-gta6:food-and-drink-003",
+      "name": "Conch King",
+      "kind": "services"
+    },
+    {
+      "id": "open-gta6:food-and-drink-005",
+      "name": "Mason's Shrimp Shack",
+      "kind": "services"
+    }
+  ],
+  "notes": [
+    "Les catalogues d’activité (Open GTA 6 Map, CC BY 4.0) et de repères (GTADB, CC BY 4.0) sont recoupés par identifiant de nom normalisé, catégorie et proximité.",
+    "Les alias retirent les doublons visibles ; les désaccords de position sont conservés sur la fiche (sourceDisagreement) sans écraser une coordonnée par l’autre.",
+    "Les photos viennent du catalogue média existant, joint aussi via les identifiants alias. Aucune image n’est inventée."
+  ]
+}

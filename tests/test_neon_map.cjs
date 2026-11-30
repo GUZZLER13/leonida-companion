@@ -38,4 +38,5 @@ assert.match(src,/fa4ba7/);
 assert.match(src,/Open GTA 6 Map/);
 assert.doesNotMatch(src,/rockstargames/i);
 assert.doesNotMatch(src,/mygta6map\.com\/_next/i);
+assert.equal(typeof Neon.drawMarker,"function");
 console.log("LEONIDA neon map: identity calibration, clustering and original styling verified");
