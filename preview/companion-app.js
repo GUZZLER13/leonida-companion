@@ -15,6 +15,7 @@
  function loadMap(){const f=$("reference-map"),next=mapUrl();if(f.dataset.src!==next){f.dataset.src=next;f.src=next}}
  function view(name){document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="view-"+name);document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.view===name)));if(name==="map")loadMap();if(name!=="map")render()}
  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>view(b.dataset.view)));
+ document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{$("map-category").value=b.dataset.category;view("map")}));
  $("map-category").addEventListener("change",loadMap);$("map-language").addEventListener("change",loadMap);$("map-reset").addEventListener("click",()=>{$("map-category").value="";loadMap()});
  // LEONIDA keeps one consistent premium dark theme; the official map uses the same theme.
  function bindProfile(){for(const id of ["platform","gamertag","chapter","save-name","cutter","jammer","vault"]){$(id).addEventListener("change",()=>{state.profile.platform=$("platform").value;state.profile.gamertag=$("gamertag").value.trim();state.profile.chapter=Number($("chapter").value)||0;state.profile.saveName=$("save-name").value.trim();state.profile.cutter=$("cutter").checked;state.profile.jammer=$("jammer").checked;state.profile.vault=$("vault").checked;save();$("part-status").textContent="Partie enregistrée sur cet appareil."})}}
@@ -30,5 +31,5 @@
  $("export-data").addEventListener("click",()=>download("leonida-companion-backup.json",JSON.stringify({format:"leonida-companion-backup",state},null,2)));
  $("export-legacy").addEventListener("click",()=>{const out={format:"leonida-legacy-export",keys:{}};for(const k of legacy().keys)out.keys[k]=localStorage.getItem(k);download("leonida-ancien-suivi.json",JSON.stringify(out,null,2))});
  $("import-data").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>2_000_000)throw Error("Fichier trop volumineux.");const raw=JSON.parse(await file.text());if(raw.format!=="leonida-companion-backup"||!raw.state)throw Error("Format de sauvegarde non reconnu.");state=normalize(raw.state);save();$("data-status").textContent="Sauvegarde restaurée."}catch(err){$("data-status").textContent=err.message||"Import impossible."}finally{e.target.value=""}});
- render();bindProfile();document.documentElement.dataset.theme="dark";view("map");
+ render();bindProfile();document.documentElement.dataset.theme="dark";view("home");
 })();
