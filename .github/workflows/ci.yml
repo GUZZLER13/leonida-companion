@@ -18,6 +18,7 @@ jobs:
       - run: |
           for test in tests/test_*.cjs; do node "$test" || exit 1; done
           node --check preview/manual-map-app.js
+          node --check preview/companion-app.js
           node --check preview/sw.js
           python preview/test_landmark_catalog.py
           python preview/test_catalog_refresh.py

@@ -1,6 +1,6 @@
 /* Version replaced by server with hash of the full app shell. */
 const VERSION="__LEONIDA_BUILD__",CACHE="leonida-shell-"+VERSION,DATA="leonida-data-v1";
-const SHELL=["/","/index.html","/manifest.webmanifest","/icon-192.png","/icon-512.png","/manual-map-model.js","/manual-map-app.js","/nearby-model.js","/money-journal.js","/circuit-model.js","/personal-store.js","/vector-map.js","/pwa.js","/art-hero.webp","/art-vehicles.webp","/art-secrets.webp","/art-weapons.webp","/art-collection.webp","/art-money.webp","/art-activities.webp","/art-credits.json"];
+const SHELL=["/","/index.html","/companion-app.js","/manifest.webmanifest","/icon-192.png","/icon-512.png","/manual-map-model.js","/manual-map-app.js","/nearby-model.js","/money-journal.js","/circuit-model.js","/personal-store.js","/vector-map.js","/pwa.js","/art-hero.webp","/art-vehicles.webp","/art-secrets.webp","/art-weapons.webp","/art-collection.webp","/art-money.webp","/art-activities.webp","/art-credits.json"];
 const MEDIA="leonida-media-v1",MEDIA_LIMIT=120;
 const CATALOGS=["/landmark-catalog.json","/activity-catalog.json","/geography.json","/game-tiles/manifest.json","/media-catalog.json"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(x=>new Request(x,{cache:"reload"}))))));

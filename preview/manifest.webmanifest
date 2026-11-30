@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "Leonida — Compagnon GTA VI",
-  "short_name": "Leonida",
+  "name": "LEONIDA — Compagnon personnel GTA VI",
+  "short_name": "LEONIDA",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#13191c",
-  "theme_color": "#13191c",
+  "background_color": "#0a0d17",
+  "theme_color": "#0a0d17",
   "icons": [
     {
       "src": "/icon-192.png",
