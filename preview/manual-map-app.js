@@ -120,6 +120,7 @@ function initNavigation(){
  for(const [i,b] of items.entries()){b.prepend(visualIcon(["home","map","collection","favorite","progress"][i]));b.onclick=()=>navigate(b.dataset.view)}
  $("hero-map").onclick=$("home-map-shortcut").onclick=()=>navigate("map");
  $("home-progress").onclick=()=>navigate("progress");
+ $("story-context-shortcut").onclick=()=>{navigate("catalog");$("catalog-filters").open=true;$("story-context").open=true;$("storychapter").focus();$("story-context").scrollIntoView({block:"center",behavior:"instant"})};
  $("home-catalog").onclick=()=>{navigate("catalog");$("goal").value="all";$("radius").value="1500";$("goal").dispatchEvent(new Event("change"))};
  $("home-favorites-shortcut").onclick=()=>navigate("favorites");
  $("home-backup-shortcut").onclick=()=>{navigate("progress");$("backup-panel").open=true;$("backup-panel").scrollIntoView({block:"start",behavior:"instant"})};
@@ -372,7 +373,7 @@ window.addEventListener("storage",event=>{
 const typeFR={safe:"Coffre",store:"Magasin",towatm:"Distributeur",bank:"Banque",payday:"Paiement",gang:"Gang",fence:"Receleur",vehicle:"Véhicule",weapon:"Arme",knife:"Couteau",card:"Carte à collectionner",package:"Colis",waink:"Objet à collectionner",magazine:"Magazine",meteorite:"Météorite",streetart:"Art de rue",bookswap:"Échange de livres",playlist:"Playlist",bottle:"Bouteille",treasure:"Trésor",mural:"Fresque",event:"Événement",stunt:"Cascade",race:"Course",hoop:"Panier",arcade:"Arcade",drone:"Drone",fishing:"Pêche",smash:"Objet à détruire",basejump:"Saut en parachute",range:"Stand de tir",leisure:"Loisir",meditation:"Méditation",hunting:"Chasse",bridge:"Pont",shop:"Commerce",food:"Restauration",civic:"Service public",safehouse:"Planque",transport:"Transport",secret:"Secret",easteregg:"Clin d’œil",mystery:"Mystère",mission:"Mission",other:"Repère géographique",building:"Bâtiment"};
 function syncNearbyFields(){
  const values={goal:prefs.goal,pointlimit:prefs.limit,radius:prefs.radius,moneysort:prefs.moneySort,repeatfilter:prefs.repeatFilter,
-  hidedone:prefs.progress,spoilers:prefs.spoilerLevel};
+  hidedone:prefs.progress,spoilers:prefs.spoilerLevel,storychapter:prefs.chapter??"",storycutter:prefs.cutter};
  for(const [id,value] of Object.entries(values))$(id).value=value;
  const toggles={remembergoal:prefs.rememberGoal,hiddenmoney:prefs.hiddenMoney,knownonly:prefs.knownOnly,
   jammer:prefs.jammer,vault:prefs.vault,showlocked:prefs.showLocked};
@@ -396,11 +397,11 @@ function initNearby(){
   if($("spoilers").value!==prefs.spoilerLevel){spoilerReveals.clear();nearSelected=null;detailSource=null;catalogSelection=null}
   prefs=N.options({goal:$("goal").value,rememberGoal:$("remembergoal").checked,limit:+$("pointlimit").value,radius:+$("radius").value,
    progress:$("hidedone").value,spoilerLevel:$("spoilers").value,moneySort:$("moneysort").value,hiddenMoney:$("hiddenmoney").checked,
-   knownOnly:$("knownonly").checked,jammer:$("jammer").checked,vault:$("vault").checked,showLocked:$("showlocked").checked,
+   chapter:$("storychapter").value?+$("storychapter").value:null,cutter:$("storycutter").value,knownOnly:$("knownonly").checked,jammer:$("jammer").checked,vault:$("vault").checked,showLocked:$("showlocked").checked,
    repeatFilter:$("repeatfilter").value,subtype:$("goal").value===prefs.goal?prefs.subtype:""});
   savePrefs();refreshPositionPlaces();renderNearby();renderProgress();
  }
- for(const id of ["goal","pointlimit","radius","hidedone","spoilers","moneysort","hiddenmoney","knownonly","jammer","vault","showlocked","repeatfilter","remembergoal"])$(id).onchange=change;
+ for(const id of ["goal","pointlimit","radius","hidedone","spoilers","moneysort","hiddenmoney","knownonly","jammer","vault","showlocked","storychapter","storycutter","repeatfilter","remembergoal"])$(id).onchange=change;
  $("nearquery").oninput=renderNearby;
  $("catalog-photos-only").onchange=()=>{renderNearby()};
  $("catalog-photo-reset").onclick=()=>{$("catalog-photos-only").checked=false;renderNearby()};
@@ -469,6 +470,7 @@ function renderNearby(){
   const richCard=document.body.dataset.view==="catalog"&&!p.hintOnly;
   if(richCard)sub.textContent=[p.area,p.done?"Terminé":checked(p)?"Passage noté":"",prefs.goal==="money"?gainLabel(p)+(p.hidden_money?" · Caché":"")+(p.blocked?" · Prérequis non rempli":""):""].filter(Boolean).join(" · ");
   content.append(name);if(sub.textContent)content.append(sub);
+  if(!p.hintOnly&&p.access&&p.access.state!=="unknown"&&!checked(p)){const access=document.createElement("small");access.className="highlight-reason";access.textContent=p.access.reason;content.append(access)}
   if(richCard){
    const allowed=!p.spoiler||prefs.spoilerLevel==="solution"||spoilerReveals.has(p.id);
    if(allowed&&typeof p.description_fr==="string"&&p.description_fr.trim()){
@@ -571,7 +573,7 @@ function renderDetails(){
  el.append(description);
  const facts=detailSection("services","Caractéristiques documentées"),fields=document.createElement("div");fields.className="detail-fields";
  const add=(label,value)=>{if(!value)return;const field=document.createElement("div"),k=document.createElement("small"),v=document.createElement("strong");field.className="detail-field";const glyph=visualIcon(({Catégorie:p.kind,Type:p.kind,Secteur:"map",Source:"collection",Fiabilité:"services"})[label]||"services");const words=document.createElement("div");k.textContent=label;v.textContent=value;words.append(k,v);field.append(glyph,words);fields.append(field)};
- add("Catégorie",N.types[p.kind]);add("Type",translatedType(p));add("Secteur",p.area);add("Source",p.source||"GTADB");add("Fiabilité",p.confidence==="withdrawn"?"Repère historique retiré par la source":p.sourceDisagreement?"Positions communautaires divergentes":p.confidence==="personal"?"Repère personnel":"Communautaire · à vérifier");facts.append(fields);el.append(facts);
+ const access=N.availability(p,prefs);add("Disponibilité",access.reason);add("Catégorie",N.types[p.kind]);add("Type",translatedType(p));add("Secteur",p.area);add("Source",p.source||"GTADB");add("Fiabilité",p.confidence==="withdrawn"?"Repère historique retiré par la source":p.sourceDisagreement?"Positions communautaires divergentes":p.confidence==="personal"?"Repère personnel":"Communautaire · à vérifier");facts.append(fields);el.append(facts);
  if(p.money||p.kind==="money"){const money=detailSection("money","Butin et observations");msg(money,gainLabel(p)+(p.hidden_money?" · Coffre ou trésor caché":""));if(p.knownGain)msg(money,"Butin annoncé : "+dollars(p.gain_min)+" – "+dollars(p.gain_max)+". Montant source non garanti.");if(p.requirement)msg(money,p.requirement==="vault_unlock"?"Prérequis signalé : grands coffres débloqués et brouilleur de billets.":"Prérequis signalé : brouilleur de billets.");if(p.blocked)msg(money,"Prérequis non rempli selon ta progression renseignée.");renderJournal(money,p);el.append(money)}
  const noteSection=detailSection("collection","Mes notes"),noteLabel=document.createElement("label"),note=document.createElement("textarea");noteLabel.className="field";noteLabel.textContent="Note personnelle";note.maxLength=1000;note.rows=3;note.value=stateRecord(p,"notes")?.value||"";noteLabel.append(note);noteSection.append(noteLabel);
  const save=button("Enregistrer ma note",()=>{personal.notes[p.id]={value:note.value.trim(),at:new Date().toISOString()};result.textContent=store()?"Note enregistrée sur cet appareil.":"Stockage indisponible."});

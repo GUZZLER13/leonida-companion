@@ -4,7 +4,31 @@ const types={essential:"L’essentiel",all:"Tout",money:"Gagner de l’argent",v
 const limits=[0,5,10,20,50,100,200],radii=[8,25,75,200,1500];
 const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const valid=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1024&&p.y>=0&&p.y<=1024;
-function options(o){
+// Reviewed exact-ID prerequisites from the deployed Open GTA 6 Map descriptions.
+ // A chapter is not proof of completing a particular mission or owning a tool.
+ const storyRules=Object.freeze({
+  "open-gta6:fence-007":{min:2},
+  "open-gta6:fence-008":{min:2},
+  "open-gta6:fence-009":{min:3},
+  "open-gta6:magazine-040":{min:1,max:1},
+  "open-gta6:magazine-041":{min:1,max:1},
+  "open-gta6:meditation-002":{min:1,max:1},
+  "open-gta6:hidden-package-090":{min:3,tool:"cutter"},
+  "open-gta6:standout-vehicle-296":{min:3,tool:"cutter"},
+  "open-gta6:garage-016":{min:3}
+ });
+ function availability(p,o){
+  const rule=Object.hasOwn(storyRules,p.id)?storyRules[p.id]:null;
+  if(p.requirement==="jammer"&&!o.jammer||p.requirement==="vault_unlock"&&(!o.vault||!o.jammer))
+   return {state:"locked",reason:"Équipement bancaire non renseigné comme obtenu."};
+  if(!rule)return {state:"unknown",reason:"Prérequis non documentés."};
+  if(o.chapter!==null&&o.chapter<rule.min)return {state:"locked",reason:"Chapitre requis non atteint."};
+  if(rule.max&&o.chapter!==null&&o.chapter>rule.max)return {state:"missable",reason:"Fenêtre de disponibilité dépassée selon la source ; récupération ultérieure non vérifiée."};
+  if(rule.tool==="cutter"&&o.cutter==="no")return {state:"locked",reason:"Outil de découpe non obtenu."};
+  if(o.chapter===null||rule.tool==="cutter"&&o.cutter!=="yes")return {state:"unknown",reason:"Progression ou équipement à confirmer."};
+  return {state:"eligible",reason:"Prérequis documentés satisfaits ; autres conditions possibles."};
+ }
+ function options(o){
  o=o||{};
  const spoilerLevel=["none","hints","details","solution"].includes(o.spoilerLevel)?o.spoilerLevel:o.spoilers===true?"solution":"details";
  const progress=["remaining","all","finished"].includes(o.progress)?o.progress:o.hideDone!==false?"remaining":"all";
@@ -13,7 +37,7 @@ function options(o){
   progress,hideDone:progress==="remaining",spoilerLevel,spoilers:spoilerLevel==="solution",
   moneySort:["maximum","minimum","near","rate"].includes(o.moneySort)?o.moneySort:"maximum",
   hiddenMoney:o.hiddenMoney!==false,knownOnly:o.knownOnly===true,jammer:o.jammer===true,vault:o.vault===true,
-  showLocked:o.showLocked===true,subtype:typeof o.subtype==="string"?o.subtype.slice(0,150):"",
+  showLocked:o.showLocked===true,chapter:Number.isInteger(o.chapter)&&o.chapter>=1&&o.chapter<=5?o.chapter:null,cutter:["yes","no"].includes(o.cutter)?o.cutter:"unknown",subtype:typeof o.subtype==="string"?o.subtype.slice(0,150):"",
   repeatFilter:["all","repeatable","unique","unknown"].includes(o.repeatFilter)?o.repeatFilter:"all"};
 }
 function select(points,position,config,query="",done=[]){
@@ -27,8 +51,9 @@ function select(points,position,config,query="",done=[]){
   const done=completed.has(p.id),past=done||p.repeat==="repeatable"&&p.recorded===true;
   if((o.hideDone&&done)||(o.progress==="finished"&&!past)||!["all","essential"].includes(o.goal)&&(o.goal==="money"?!(p.kind==="money"||p.money===true):p.kind!==o.goal)||q&&!normalize(p.name+" "+(p.area||"")+" "+(p.label||"")).includes(q))continue;
   const known=Number.isFinite(p.gain_min)&&Number.isFinite(p.gain_max)&&p.gain_min>0&&p.gain_max>=p.gain_min&&["source_take_range","source_hidden_amount"].includes(p.gain_basis);
-  const blocked=(p.requirement==="jammer"&&!o.jammer)||(p.requirement==="vault_unlock"&&(!o.vault||!o.jammer));
-  if(o.goal==="money"&&(o.repeatFilter!=="all"&&p.repeat!==o.repeatFilter||!o.hiddenMoney&&p.hidden_money||o.knownOnly&&!known||!o.showLocked&&blocked))continue;
+  const access=availability(p,o),blocked=access.state==="locked"||access.state==="missable";
+  if(!done&&access.state==="locked"&&!o.showLocked)continue;
+  if(o.goal==="money"&&(o.repeatFilter!=="all"&&p.repeat!==o.repeatFilter||!o.hiddenMoney&&p.hidden_money||o.knownOnly&&!known))continue;
   if(o.goal!=="essential"&&o.subtype&&p.frLabel!==o.subtype)continue;
   const distance=overview?null:Math.hypot(p.x-position.x,p.y-position.y);
   if(!overview&&distance>o.radius)continue;
@@ -42,7 +67,7 @@ function select(points,position,config,query="",done=[]){
    else if(p.kind==="collection"&&p.type==="treasure"&&p.description)highlight={group:"collection",weight:3,reason:"Trésor décrit par la source"};
    if(!highlight)continue;
   }
-  rows.push({...p,distance,knownGain:known,blocked,highlight,done:completed.has(p.id)});
+  rows.push({...p,distance,knownGain:known,blocked,access,highlight,done:completed.has(p.id)});
  }
  if(o.goal==="essential"){
   // Editorial priority, not a verified ranking of rarity or value.
@@ -85,5 +110,5 @@ function mergeCatalogs(activities,landmarks){
  for(const p of landmarks)if(!aliases.has(p.id))combined.push(p);
  return {points:combined,aliases};
 }
-const api={types,limits,radii,options,select,mergeCatalogs};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaNearby=api;
+const api={types,limits,radii,options,select,mergeCatalogs,availability};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaNearby=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
