@@ -495,16 +495,46 @@ function chooseNearby(p){
 }
 function closeDetail(){const target=detailReturn,scroll=detailScroll;nearSelected=null;detailSource=null;navigate(target);window.scrollTo({top:scroll,behavior:"instant"})}
 function detailSection(kind,title){const section=document.createElement("section"),h=document.createElement("h4");section.className="detail-section";h.append(visualIcon(kind),document.createTextNode(title));section.append(h);return section}
+let detailMapActive=null,detailMapPending=false;
+function queueDetailMap(){
+ if(detailMapPending||!detailMapActive?.canvas.isConnected||document.body.dataset.view!=="detail")return;
+ detailMapPending=true;
+ requestAnimationFrame(()=>{detailMapPending=false;const current=detailMapActive;if(current?.canvas.isConnected&&document.body.dataset.view==="detail")drawDetailMap(current.canvas,current.point)});
+}
 function drawDetailMap(canvas,p){
  if(!geography||p.hintOnly||!M.valid(p))return false;
- const w=canvas.clientWidth||320,h=canvas.clientHeight||155,r=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);const cx=canvas.getContext("2d");
- cx.setTransform(r,0,0,r,0,0);G.draw(cx,geography,{x:p.x,y:p.y,scale:2.3},w,h,personal.theme);
+ detailMapActive={canvas,point:p};
+ const w=canvas.clientWidth||320,h=canvas.clientHeight||155,r=Math.min(devicePixelRatio||1,2);
+ const v={x:p.x,y:p.y,scale:2.3},ops=[];
+ let missing=false;
+ if(manifest&&mapStyle!=="atlas"){
+  const z=G.rasterLevel(v.scale,r,w,h,manifest.minLevel??0,6,mapStyle==="tropical"),unit=256/2**z;
+  const a=M.worldAt(v,w,h,0,0),b=M.worldAt(v,w,h,w,h);
+  for(let y=Math.max(0,Math.floor(a.y/unit));y<=Math.min(4*2**z-1,Math.floor(b.y/unit));y++)
+   for(let x=Math.max(0,Math.floor(a.x/unit));x<=Math.min(4*2**z-1,Math.floor(b.x/unit));x++){
+    const key=tileKey(z,x,y),im=tile(key),screen=M.screenAt(v,w,h,{x:x*unit,y:y*unit});
+    if(im)ops.push([im,screen.x,screen.y,unit*v.scale+.3,unit*v.scale+.3]);
+    else{missing=true;request(key,Math.hypot(x+.5-v.x/unit,y+.5-v.y/unit))}
+   }
+  pump();
+ }
+ const hd=!missing&&ops.length>0;
+ if(canvas.dataset.background===(hd?"hd":"atlas")&&canvas.width===Math.round(w*r)&&canvas.height===Math.round(h*r))return true;
+ canvas.dataset.background=hd?"hd":"atlas";
+ canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);const cx=canvas.getContext("2d");
+ cx.setTransform(r,0,0,r,0,0);
+ if(hd){
+  cx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";cx.fillRect(0,0,w,h);
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";
+  for(const args of ops)cx.drawImage(...args);
+  if(mapStyle==="tropical"){G.drawCoastalHighlights(cx,geography,v,w,h);G.drawRoadHighlights(cx,geography,v,w,h)}
+ }else G.draw(cx,geography,v,w,h,personal.theme);
  const color=visualColors[p.kind]||"#a854d4";cx.save();cx.translate(w/2,h/2);cx.fillStyle=color;cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.shadowColor=color;cx.shadowBlur=12;cx.beginPath();cx.moveTo(-7,-2);cx.lineTo(0,10);cx.lineTo(7,-2);cx.closePath();cx.fill();cx.stroke();cx.beginPath();cx.arc(0,-8,11,0,Math.PI*2);cx.fillStyle="#111a2c";cx.fill();cx.shadowBlur=0;cx.strokeStyle=color;cx.lineWidth=2;cx.stroke();cx.translate(-7,-15);cx.scale(14/24,14/24);cx.lineWidth=2.3;cx.lineCap="round";cx.lineJoin="round";const icon=visualIcons[iconKey(p)]||visualIcons.explore;for(const m of icon.matchAll(/<path d="([^"]+)"/g))cx.stroke(new Path2D(m[1]));for(const m of icon.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)){cx.beginPath();cx.arc(+m[1],+m[2],+m[3],0,Math.PI*2);cx.stroke()}cx.restore();return true;
 }
 function renderDetails(){
  const el=$("details");el.replaceChildren();let p=nearResult.find(x=>x.id===nearSelected)||detailSource;
  el.classList.toggle("hidden",!p||document.body.dataset.view!=="detail");
- if(document.body.dataset.view!=="detail")return;
+ if(document.body.dataset.view!=="detail"){detailMapActive=null;return;}
  if(!p){closeDetail();return}
  const top=document.createElement("div");top.className="detail-top";const back=button("‹ Retour",closeDetail);back.className="detail-back";
  const brand=document.createElement("span");brand.className="detail-brand";const original=$("home-settings").closest(".hero-top").querySelector(".brand");brand.setAttribute("aria-label","LEONIDA — Compagnon GTA VI");brand.append(...Array.from(original.children,child=>child.cloneNode(true)));top.append(back,brand);if(!p.hintOnly)top.append(favoriteButton(p));el.append(top);
@@ -614,7 +644,7 @@ c.onkeydown=e=>{let d=50/view.scale;if(["ArrowLeft","ArrowRight","ArrowUp","Arro
 const cache=new Map(),wanted=new Map();let active=0,failed=false;const tileKey=(z,x,y)=>z+"/"+z+","+y+","+x+".jpg";
 function tile(k){let a=cache.get(k);if(a){cache.delete(k);cache.set(k,a)}if(!a?.img)return null;if(mapStyle==="tropical"){if(!a.graded){try{a.graded=G.gradeTile(a.img)}catch{a.graded=a.img}}return a.graded}return a.img}
 function request(k,priority){if(manifest.tiles[k]&&!cache.has(k))wanted.set(k,Math.min(priority,wanted.get(k)??Infinity))}
-function pump(){while(active<8&&wanted.size){let k=[...wanted].reduce((a,b)=>a[1]<=b[1]?a:b)[0];wanted.delete(k);if(cache.has(k))continue;let [pack,offset,length]=manifest.tiles[k],name=manifest.packs[pack];if(!/^level-[0-6]-[0-9]+\.bin$/.test(name)||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(length)||length<1||length>200000)continue;let entry={loading:true};cache.set(k,entry);active++;fetch("./game-tiles/"+name,{headers:{Range:"bytes="+offset+"-"+(offset+length-1)}}).then(async r=>{if(r.status!==206||!(r.headers.get("content-range")||"").startsWith("bytes "+offset+"-"+(offset+length-1)+"/"))throw Error("range");let blob=await r.blob();if(blob.size!==length)throw Error("tile");return createImageBitmap(blob)}).then(img=>{entry.img=img}).catch(()=>{failed=true;entry.failed=true}).finally(()=>{entry.loading=false;active--;trim();schedule();pump()})}}
+function pump(){while(active<8&&wanted.size){let k=[...wanted].reduce((a,b)=>a[1]<=b[1]?a:b)[0];wanted.delete(k);if(cache.has(k))continue;let [pack,offset,length]=manifest.tiles[k],name=manifest.packs[pack];if(!/^level-[0-6]-[0-9]+\.bin$/.test(name)||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(length)||length<1||length>200000)continue;let entry={loading:true};cache.set(k,entry);active++;fetch("./game-tiles/"+name,{headers:{Range:"bytes="+offset+"-"+(offset+length-1)}}).then(async r=>{if(r.status!==206||!(r.headers.get("content-range")||"").startsWith("bytes "+offset+"-"+(offset+length-1)+"/"))throw Error("range");let blob=await r.blob();if(blob.size!==length)throw Error("tile");return createImageBitmap(blob)}).then(img=>{entry.img=img}).catch(()=>{failed=true;entry.failed=true}).finally(()=>{entry.loading=false;active--;trim();schedule();queueDetailMap();pump()})}}
 function trim(){for(let [k,t] of cache){if(cache.size<=192)break;if(!t.loading){t.img?.close();if(t.graded&&t.graded!==t.img){t.graded.width=0;t.graded.height=0}cache.delete(k)}}}
 window.addEventListener("online",()=>{for(const [k,t] of cache)if(t.failed)cache.delete(k);failed=false;schedule()});
 let markerHits=[];
@@ -728,7 +758,7 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
 }
 new ResizeObserver(schedule).observe(c);
 initNearby();initNavigation();refreshPositionAreas();overview();applyTheme();render();
-fetch("./game-tiles/manifest.json").then(r=>{if(!r.ok)throw Error("manifest");return r.json()}).then(d=>{if(d.version!==2||!d.tiles||!Array.isArray(d.packs))throw Error("manifest");manifest=d;overview();if(data.position)focus(data.position);schedule()}).catch(()=>{failed=true;schedule()});
+fetch("./game-tiles/manifest.json").then(r=>{if(!r.ok)throw Error("manifest");return r.json()}).then(d=>{if(d.version!==2||!d.tiles||!Array.isArray(d.packs))throw Error("manifest");manifest=d;overview();if(data.position)focus(data.position);schedule();queueDetailMap()}).catch(()=>{failed=true;schedule()});
 fetch("./geography.json").then(r=>{if(!r.ok)throw Error("geography");return r.json()}).then(d=>{
  if(d.version!==1||d.source!=="Open GTA 6 Map"||!Array.isArray(d.land)||!d.roads)throw Error("geography");
  geography=d;schedule();if(document.body.dataset.view==="detail")renderDetails();
