@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const plan=JSON.parse(fs.readFileSync(path.join(__dirname,'../ops/official-media-candidate-map.json'),'utf8'));
+assert.equal(plan.count,undefined);
+assert.equal(plan.items.length,51);
+assert.equal(plan.distribution_status,'NOT_APPROVED_FOR_PUBLIC_PWA');
+assert(plan.items.every(x=>x.public_pwa_ready===false&&x.distribution_status==='PENDING_CASE_BY_CASE_PERMISSION'));
+assert(plan.items.every(x=>/^[a-f0-9]{64}$/.test(x.sha256)&&x.width===3840&&x.height===2160));
+assert(plan.items.some(x=>x.mapping_confidence==='strong'&&x.candidate_targets.includes('open-gta6:standout-vehicle-276')));
+assert(plan.items.some(x=>x.mapping_confidence==='probable'&&x.candidate_targets.includes('open-gta6:gang-operation-039')));
+console.log('Official 4K candidate inventory: 51 assets, rights gate preserved');
