@@ -19,9 +19,9 @@
  const PILL_ORDER=["","secrets","weapons","collectibles","activities","vehicles","atm"];
  const COLORS={money:"#e5b63f",vehicles:"#d52b8f",weapons:"#ef8936",collection:"#28b9d4",secrets:"#a660e7",activities:"#22bfa1",missions:"#e6c957",explore:"#4d96e9",services:"#618db6",transport:"#37b5c7",geography:"#679ac7"};
  const M=()=>window.LeonidaMap, N=()=>window.LeonidaNearby, G=()=>window.LeonidaGeography, P=()=>window.LeonidaPersonal;
- const empty=()=>({version:1,profile:{platform:"Xbox Series X|S",gamertag:"",chapter:0,saveName:"Ma partie principale",cutter:false,jammer:false,vault:false},goals:[],theme:"dark"});
+ const empty=()=>({version:1,profile:{platform:"Xbox Series X|S",gamertag:"",chapter:0,saveName:"Ma partie principale",cutter:false,jammer:false,vault:false},goals:[],theme:"dark",mapStyle:"neon"});
  const safeUrl=v=>{if(!v)return "";try{const u=new URL(v);return u.protocol==="https:"&&u.hostname==="mygta6map.com"&&["/en/map/","/fr/map/","/fr/carte/","/embed/map/","/en/embed/map/"].includes(u.pathname)?u.href:""}catch{return ""}};
- function normalize(x){const s=empty();s.profile={...s.profile,...(x.profile||{})};s.profile.chapter=Math.min(5,Math.max(0,Number(s.profile.chapter)||0));for(const k of ["cutter","jammer","vault"])s.profile[k]=s.profile[k]===true;s.profile.gamertag=String(s.profile.gamertag||"").slice(0,40);s.profile.saveName=String(s.profile.saveName||"Ma partie principale").slice(0,40);s.profile.platform=["Xbox Series X|S","PlayStation 5","Autre"].includes(s.profile.platform)?s.profile.platform:"Autre";s.goals=Array.isArray(x.goals)?x.goals.filter(g=>g&&typeof g.title==="string").slice(0,1000).map(g=>({id:String(g.id||crypto.randomUUID()),title:g.title.slice(0,100),category:CATS[g.category]?g.category:"other",requiredChapter:Math.min(5,Math.max(0,Number(g.requiredChapter)||0)),note:String(g.note||"").slice(0,500),url:safeUrl(g.url),done:g.done===true,created:Number(g.created)||Date.now()})):[];s.theme=x.theme==="light"?"light":"dark";return s}
+ function normalize(x){const s=empty();s.profile={...s.profile,...(x.profile||{})};s.profile.chapter=Math.min(5,Math.max(0,Number(s.profile.chapter)||0));for(const k of ["cutter","jammer","vault"])s.profile[k]=s.profile[k]===true;s.profile.gamertag=String(s.profile.gamertag||"").slice(0,40);s.profile.saveName=String(s.profile.saveName||"Ma partie principale").slice(0,40);s.profile.platform=["Xbox Series X|S","PlayStation 5","Autre"].includes(s.profile.platform)?s.profile.platform:"Autre";s.goals=Array.isArray(x.goals)?x.goals.filter(g=>g&&typeof g.title==="string").slice(0,1000).map(g=>({id:String(g.id||crypto.randomUUID()),title:g.title.slice(0,100),category:CATS[g.category]?g.category:"other",requiredChapter:Math.min(5,Math.max(0,Number(g.requiredChapter)||0)),note:String(g.note||"").slice(0,500),url:safeUrl(g.url),done:g.done===true,created:Number(g.created)||Date.now()})):[];s.theme=x.theme==="light"?"light":"dark";s.mapStyle=x.mapStyle==="atlas"?"atlas":"neon";return s}
  function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===1)return normalize(x)}catch{}return empty()}
  let state=load();
  let coverage={total:0,groups:{},found:0,byKind:{},ready:false,source:null};
@@ -116,11 +116,11 @@
 
  function viewName(name){
   const sheet=$("around-sheet");
+  const nearbyOpen=name==="nearby";
   if(name==="nearby"){name="home";if(sheet)sheet.dataset.snap="full"}
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="view-"+name);
-  document.querySelectorAll("[data-view]").forEach(b=>{
-   const on=b.dataset.view===name||(name==="home"&&b.dataset.view==="nearby"&&sheet&&sheet.dataset.snap==="full");
-   b.setAttribute("aria-current",String(b.dataset.view===name||(name==="home"&&b.dataset.view==="home")));
+  document.querySelectorAll("nav [data-view]").forEach(b=>{
+   b.setAttribute("aria-current",String(nearbyOpen?b.dataset.view==="nearby":b.dataset.view===name));
   });
   if(name==="map")loadMap();
   if(name==="catalog")renderCatalog();
@@ -132,14 +132,22 @@
 
  function recountFound(){
   const done=foundIds();
+  const pts=mergedPoints();
+  if(pts.length){
+   const byKind=Object.create(null);
+   let found=0;
+   for(const pt of pts){
+    if(!pt||typeof pt.kind!=="string")continue;
+    if(!byKind[pt.kind])byKind[pt.kind]={total:0,found:0};
+    byKind[pt.kind].total++;
+    if(done.has(pt.id)){byKind[pt.kind].found++;found++}
+   }
+   coverage={...coverage,total:pts.length,found,byKind,classified:true};
+   return;
+  }
   const byKind=Object.create(null);
   for(const k of Object.keys(coverage.groups||{}))byKind[k]={total:Number(coverage.groups[k])||0,found:0};
-  let classified=false;
-  if(catalogPoints.length){
-   classified=true;
-   for(const pt of catalogPoints){if(!pt||!byKind[pt.kind])continue;if(done.has(pt.id))byKind[pt.kind].found++}
-  }
-  coverage={...coverage,found:done.size,byKind,classified};
+  coverage={...coverage,found:done.size,byKind,classified:false};
  }
  function refreshProgress(){recountFound();renderCoverage();renderCatalog();renderAround();schedule();syncPlayerCard()}
 
@@ -170,17 +178,35 @@
    }catch{}
    coverage={total:Number.isFinite(total)?total:0,groups,found:0,byKind:Object.create(null),ready:true,classified:Boolean(catalogPoints.length),source:rel?"release":null};
    for(const k of Object.keys(groups))coverage.byKind[k]={total:Number(groups[k])||0,found:0};
-   recountFound();
+   recountFound();verifyCalibration();
   }catch{
    coverage={total:0,groups:{},found:foundIds().size,byKind:{},ready:true,classified:false,source:null};
   }
   renderCoverage();renderCatalog();renderAround();renderFilterPills();schedule();
  }
+ let calibrationOk=false;
+ function verifyCalibration(){
+  const Neon=window.LeonidaNeon;
+  if(!Neon||!geography||!Array.isArray(geography.labels)||!mergedPoints().length)return;
+  const report=Neon.calibrate(geography.labels,mergedPoints().filter(validPoint));
+  calibrationOk=report.ok===true;
+  if(!calibrationOk){state.mapStyle="atlas";atlasFrame=null}
+  syncStyleToggle();
+ }
  function loadGeography(){
   fetch("/geography.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("geography");return r.json()}).then(d=>{
    if(d.version!==1||!Array.isArray(d.land)||!d.roads)throw Error("geography");
-   geography=d;if(mapPosition)focus(mapPosition);else overview();schedule();
-  }).catch(()=>schedule());
+   geography=d;verifyCalibration();if(mapPosition)focus(mapPosition);else overview();schedule();
+  }).catch(()=>{state.mapStyle="atlas";syncStyleToggle();schedule()});
+ }
+ function syncStyleToggle(){
+  const b=$("map-style-toggle");if(!b)return;
+  const neon=state.mapStyle==="neon"&&calibrationOk;
+  b.setAttribute("aria-pressed",String(neon));
+  b.title=neon?"Carte néon LEONIDA — toucher pour l’atlas de repli":"Atlas de repli — toucher pour la carte néon LEONIDA (si le recaleage est validé)";
+  b.textContent=neon?"N":"A";
+  const attr=$("map-attrib");
+  if(attr)attr.textContent=neon?"Néon LEONIDA · géométrie Open GTA 6 Map (CC BY 4.0)":"Atlas de repli · géométrie Open GTA 6 Map (CC BY 4.0)";
  }
 
  function renderCoverage(){
@@ -466,28 +492,46 @@
   card.append(back,photo,heading,chips,actions,section,grid.children.length?gridWrap:document.createTextNode(""),cred);
  }
 
- /* —— Carte vectorielle interactive (atlas Open GTA 6 Map déjà attribué, en attendant notre carte néon) —— */
+ /* —— Carte vectorielle : rendu néon LEONIDA, atlas historique en repli. —— */
  function size(){return canvas?[canvas.clientWidth,canvas.clientHeight]:[0,0]}
  function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
  function overview(){const [w,h]=size();if(!w||!h)return;view={x:400.25,y:488.315,scale:Math.min(Math.max(1,w-28)/378,Math.max(1,h-28)/547)};schedule()}
- function focus(p){if(!p||!M()||!M().valid(p))return;view={x:p.x,y:p.y,scale:Math.max(view.scale,4)};schedule()}
+ let viewAnim=null;
+ function animateTo(target){
+  if(!M())return;
+  const [w,h]=size(),to=M().constrain(target,w,h),from={...view},t0=performance.now(),dur=280;
+  if(viewAnim)cancelAnimationFrame(viewAnim);
+  const step=now=>{
+   const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);
+   view={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,scale:from.scale+(to.scale-from.scale)*e};
+   schedule();
+   if(t<1)viewAnim=requestAnimationFrame(step);else viewAnim=null;
+  };
+  viewAnim=requestAnimationFrame(step);
+ }
+ function focus(p){if(!p||!M()||!M().valid(p))return;animateTo({x:p.x,y:p.y,scale:Math.max(view.scale,4)})}
  function zoom(f,x,y){if(!M())return;const [w,h]=size();view=M().constrain(M().zoomAt(view,w,h,x??w/2,y??h/2,f,Math.min(w,h)/1200,64),w,h);schedule()}
  function local(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ function activeRenderer(){
+  if(state.mapStyle==="neon"&&calibrationOk&&window.LeonidaNeon)return window.LeonidaNeon;
+  return G();
+ }
  function drawAtlas(w,h,ratio){
   if(!geography||!G())return false;
-  const theme=state.theme==="light"?"light":"dark",pad=72;
+  const renderer=activeRenderer();if(!renderer||!renderer.draw)return false;
+  const theme=state.theme==="light"?"light":"dark",pad=72,styleId=renderer===window.LeonidaNeon?"neon":"atlas";
   let frame=atlasFrame;
-  const matching=frame&&frame.atlas===geography&&frame.theme===theme&&frame.dpr===ratio&&frame.viewportW===w&&frame.viewportH===h;
+  const matching=frame&&frame.atlas===geography&&frame.theme===theme&&frame.styleId===styleId&&frame.dpr===ratio&&frame.viewportW===w&&frame.viewportH===h;
   const exact=matching&&frame.x===view.x&&frame.y===view.y&&frame.scale===view.scale;
-  let transform=matching?G().rasterTransform(frame,view,w,h):null;
+  let transform=matching&&G().rasterTransform?G().rasterTransform(frame,view,w,h):null;
   const preview=transform&&transform.covered&&transform.ratio>=.8&&transform.ratio<=1.65&&!atlasRefine;
   if(!exact&&!preview){
    clearTimeout(atlasSettle);atlasSettle=null;atlasRefine=false;
    const width=w+pad*2,height=h+pad*2,bitmap=frame?.bitmap||document.createElement("canvas");
    bitmap.width=Math.round(width*ratio);bitmap.height=Math.round(height*ratio);
    const target=bitmap.getContext("2d");target.setTransform(ratio,0,0,ratio,0,0);
-   G().draw(target,geography,view,width,height,theme);
-   atlasFrame=frame={atlas:geography,theme,dpr:ratio,viewportW:w,viewportH:h,bitmap,width,height,...view};
+   renderer.draw(target,geography,view,width,height,theme);
+   atlasFrame=frame={atlas:geography,theme,styleId,dpr:ratio,viewportW:w,viewportH:h,bitmap,width,height,...view};
    transform=G().rasterTransform(frame,view,w,h);
   }else if(!exact){
    clearTimeout(atlasSettle);
@@ -499,20 +543,31 @@
  function drawMarkers(w,h){
   markerHits=[];
   if(!M())return;
-  const pts=mergedPoints();
-  const done=foundIds();
-  let count=0;
-  for(const p of pts){
+  const done=foundIds(),visible=[];
+  for(const p of mergedPoints()){
    if(!validPoint(p)||p.confidence==="withdrawn")continue;
    if(mapFilter!=="all"&&p.kind!==mapFilter)continue;
    const a=M().screenAt(view,w,h,p);
-   if(a.x<-12||a.x>w+12||a.y<-12||a.y>h+12)continue;
-   if(++count>800)break;
-   const color=COLORS[p.kind]||"#618db6",r=mapPosition&&Math.hypot(p.x-mapPosition.x,p.y-mapPosition.y)<=aroundRadius?7:5;
-   ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);
-   ctx.fillStyle=done.has(p.id)?"#00e58a":color;ctx.globalAlpha=done.has(p.id)?.55:.9;ctx.fill();ctx.globalAlpha=1;
-   ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke();
-   markerHits.push({x:a.x,y:a.y,r:r+8,point:p});
+   if(a.x<-16||a.x>w+16||a.y<-16||a.y>h+16)continue;
+   visible.push(p);
+  }
+  const cell=window.LeonidaNeon?window.LeonidaNeon.clusterCell(view.scale):(view.scale<1.2?42:view.scale<2.4?28:0);
+  const groups=window.LeonidaNeon?window.LeonidaNeon.cluster(visible,p=>M().screenAt(view,w,h,p),cell):visible.map(p=>{const a=M().screenAt(view,w,h,p);return {type:"point",point:p,x:a.x,y:a.y}});
+  for(const g of groups){
+   if(g.type==="cluster"){
+    const r=14+Math.min(10,Math.log2(g.count));
+    ctx.beginPath();ctx.arc(g.x,g.y,r+4,0,Math.PI*2);ctx.fillStyle="#fa4ba733";ctx.fill();
+    ctx.beginPath();ctx.arc(g.x,g.y,r,0,Math.PI*2);ctx.fillStyle="#1a0a28";ctx.fill();ctx.strokeStyle="#fa4ba7";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#f7f2fb";ctx.font="700 11px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(String(g.count),g.x,g.y);
+    markerHits.push({x:g.x,y:g.y,r:r+8,type:"cluster",cx:g.cx,cy:g.cy,count:g.count,points:g.points});
+   }else{
+    const p=g.point,a={x:g.x,y:g.y},color=COLORS[p.kind]||"#618db6",r=mapPosition&&Math.hypot(p.x-mapPosition.x,p.y-mapPosition.y)<=aroundRadius?7:5,on=done.has(p.id);
+    ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);
+    ctx.fillStyle=on?"#00e58a":color;ctx.globalAlpha=on?.55:.9;ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke();
+    markerHits.push({x:a.x,y:a.y,r:r+8,type:"point",point:p});
+   }
   }
   if(mapPosition&&M().valid(mapPosition)){
    const a=M().screenAt(view,w,h,mapPosition);
@@ -522,23 +577,10 @@
    ctx.beginPath();ctx.arc(a.x,a.y,4,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
   }
  }
- function draw(){
-  if(!canvas||!ctx)return;
-  const [w,h]=size();if(!w||!h)return;
-  const ratio=Math.min(devicePixelRatio||1,2);
-  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  ctx.fillStyle="#04192c";ctx.fillRect(0,0,w,h);
-  if(!drawAtlas(w,h,ratio)&&!geography){
-   ctx.fillStyle="#d4d7e3";ctx.font="14px Inter,system-ui,sans-serif";ctx.textAlign="center";
-   ctx.fillText("Chargement de la carte…",w/2,h/2);
-  }
-  drawMarkers(w,h);
- }
  function hitMarker(x,y){
   let best=null,bestD=Infinity;
   for(const h of markerHits){const d=Math.hypot(h.x-x,h.y-y);if(d<=h.r&&d<bestD){best=h;bestD=d}}
-  return best&&best.point;
+  return best;
  }
  function bindMap(){
   if(!canvas||!M())return;
@@ -559,8 +601,9 @@
    if(!pointers.has(e.pointerId))return;
    const p=local(e);
    if(!dragged&&pointers.size===1){
-    const mark=hitMarker(...p);
-    if(mark)openDetail(mark,"home");
+    const hit=hitMarker(...p);
+    if(hit&&hit.type==="cluster")animateTo({x:hit.cx,y:hit.cy,scale:Math.min(64,Math.max(view.scale*2.2,3))});
+    else if(hit&&hit.point)openDetail(hit.point,"home");
     else{const q=M().worldAt(view,...size(),...p);if(M().valid(q))setPosition(q.x,q.y,null,false)}
    }
    pointers.delete(e.pointerId);starts.delete(e.pointerId);
@@ -621,6 +664,11 @@
  $("shortcut-backup")?.addEventListener("click",()=>{viewName("part");$("export-data")?.closest("details")?.setAttribute("open","");$("export-data")?.scrollIntoView({block:"center"})});
  $("shortcut-theme")?.addEventListener("click",()=>{state.theme=state.theme==="light"?"dark":"light";save();persistMapPrefs();if(!$("view-map").hidden)loadMap()});
  $("open-reference-map")?.addEventListener("click",()=>viewName("map"));
+ $("map-style-toggle")?.addEventListener("click",()=>{
+  if(state.mapStyle==="neon")state.mapStyle="atlas";
+  else if(calibrationOk)state.mapStyle="neon";
+  atlasFrame=null;save();syncStyleToggle();schedule();
+ });
 
  function writeProfile(){
   state.profile.platform=$("platform").value;
@@ -662,6 +710,7 @@
  bindSheet();
  bindProfile();
  applyTheme();
+ syncStyleToggle();
  render();
  viewName("home");
  loadCoverage();

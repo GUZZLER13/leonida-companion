@@ -32,4 +32,8 @@ assert(app.includes("openDetail"));
 assert(html.includes("id=\"view-detail\""));
 assert(html.includes("id=\"player-card\""));
 assert(app.includes("nearbyConfig"));
+assert(html.includes("neon-map.js"));
+assert(app.includes("verifyCalibration"));
+assert(app.includes("activeRenderer"));
+assert(app.includes('type==="cluster"')||app.includes("type:\"cluster\"")||'type==="cluster"' in app);
 console.log("LEONIDA map/catalog fidelity: home canvas, Autour de moi, real catalogue rows, detail and profile verified");
