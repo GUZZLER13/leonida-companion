@@ -54,4 +54,12 @@ assert(html.includes('body:has(#view-part:not([hidden])) header{display:none}'))
 assert(app.includes('nearbyOpen')||app.includes('data-view==="nearby"'));
 assert(app.includes('clusterCell')||app.includes('LeonidaNeon'));
 assert(app.includes('total:pts.length')||app.includes('total:pts.length'));
+assert(html.includes('id="home-stage"'));
+assert(html.includes('id="banner-brand"'));
+assert(html.includes('banner-compact'));
+assert(html.includes('touch-action:none'));
+assert(app.includes('function applySheetSnap'));
+assert(app.includes('function applySheetHeight'));
+assert(app.includes('setBannerCompact'));
+assert(app.includes('applySheetHeight(startH+dy'));
 console.log('LEONIDA home fidelity: home is the map, Autour de moi, catalog tiles, profile card verified');

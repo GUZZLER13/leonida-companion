@@ -34,7 +34,9 @@ assert.equal(Neon.clusterCell(.8)>0,true);
 assert.equal(Neon.clusterCell(8),0);
 
 const src=fs.readFileSync(path.join(__dirname,"../preview/neon-map.js"),"utf8");
-assert.match(src,/fa4ba7/);
+assert.match(src,/#5CFF9A/);
+assert.match(src,/#001018/);
+assert.doesNotMatch(src,/#fa4ba7/i);
 assert.match(src,/Open GTA 6 Map/);
 assert.doesNotMatch(src,/rockstargames/i);
 assert.doesNotMatch(src,/mygta6map\.com\/_next/i);

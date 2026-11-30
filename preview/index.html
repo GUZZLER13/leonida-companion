@@ -203,15 +203,20 @@ body:has(#view-goals:not([hidden])) .header-content{justify-content:center;min-h
 body:has(#view-part:not([hidden])) .shell{padding-top:12px}
 body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 
-.home-stage{position:fixed;inset:0 0 calc(68px + env(safe-area-inset-bottom,0px)) 0;display:flex;flex-direction:column;background:#04192c;z-index:20}
-.home-banner{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px 8px;min-height:68px;position:relative;overflow:hidden;border-bottom:1px solid #fa4ba755;background:#141725 url('./art-hero.webp') center 42%/cover no-repeat;z-index:3}
-.home-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#09061af2 0%,#11101ab8 46%,#11101833 100%),linear-gradient(0deg,#0a0614f0,transparent 68%);pointer-events:none}
+.home-stage{position:fixed;inset:0 0 calc(68px + env(safe-area-inset-bottom,0px)) 0;display:flex;flex-direction:column;background:#001018;z-index:20}
+.home-banner{flex:none;display:flex;align-items:center;gap:12px;padding:16px 16px 14px;min-height:124px;height:124px;position:relative;overflow:hidden;border-bottom:1px solid #fa4ba755;background:#141725 url('./art-hero.webp') center 36%/cover no-repeat;z-index:3;transition:min-height .32s ease,height .32s ease,padding .32s ease}
+.home-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#09061acc 0%,#11101ab8 42%,#11101822 100%),linear-gradient(0deg,#0a0614cc,transparent 62%);pointer-events:none;transition:background .32s ease}
 .home-banner > *{position:relative;z-index:1}
-.home-banner .brandmark{width:42px;height:42px;filter:drop-shadow(0 0 10px #fa4ba799)}
-.home-banner .wordmark{width:168px;height:32px;filter:drop-shadow(0 2px 8px #000a)}
+.home-banner .brand-hit{display:flex;align-items:center;gap:10px;margin:0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.home-banner .brandmark{width:52px;height:52px;filter:drop-shadow(0 0 12px #fa4ba799);transition:width .32s ease,height .32s ease}
+.home-banner .wordmark{width:196px;height:38px;filter:drop-shadow(0 2px 8px #000a);transition:width .32s ease,height .32s ease}
 .home-banner .tagline{display:none}
 .home-banner .spacer{flex:1}
 .home-banner .icon-btn{background:#10162699;border-color:#fa4ba755;box-shadow:0 0 12px #fa4ba722}
+.home-stage.banner-compact .home-banner{flex:0 0 56px;min-height:56px;max-height:56px;height:56px;padding:6px 12px;overflow:hidden}
+.home-stage.banner-compact .home-banner:before{background:linear-gradient(90deg,#09061ae8 0%,#11101ab8 50%,#11101855 100%),linear-gradient(0deg,#0a0614e8,transparent 70%)}
+.home-stage.banner-compact .home-banner .brandmark{width:32px;height:32px}
+.home-stage.banner-compact .home-banner .wordmark{width:132px;height:24px}
 .home-progress{flex:none;display:flex;align-items:center;gap:12px;padding:6px 14px 8px;background:linear-gradient(180deg,#0a0614f0,#0c0a16e8);z-index:3}
 .home-progress .progress-line{flex:1;height:7px;margin:0;background:#ffffff14;box-shadow:inset 0 0 0 1px #fa4ba744,0 0 12px #fa4ba722}
 .home-progress .progress-line span{background:linear-gradient(90deg,#fa4ba7,#7cf0ff,#00e58a);box-shadow:0 0 10px #fa4ba788}
@@ -226,13 +231,14 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 .home-canvas-wrap{flex:1;min-height:0;position:relative;background:#04192c}
 #leonida-map{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 .home-map-tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
-.around-sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;background:#120c1cf5;border:1px solid #fa4ba733;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -16px 40px #0007;backdrop-filter:blur(18px);transition:height .28s ease;overflow:hidden}
+.around-sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;background:#120c1cf5;border:1px solid #fa4ba733;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -16px 40px #0007;backdrop-filter:blur(18px);transition:height .28s ease;overflow:hidden;height:44%}
 .around-sheet[data-snap=peek]{height:96px}
 .around-sheet[data-snap=mid]{height:44%}
 .around-sheet[data-snap=full]{height:78%}
-.around-handle{flex:none;display:flex;justify-content:center;align-items:center;height:22px;width:100%;border:0;background:transparent;padding:0}
+.around-handle{flex:none;display:flex;justify-content:center;align-items:center;height:28px;width:100%;border:0;background:transparent;padding:0;touch-action:none;cursor:grab;flex-shrink:0}
 .around-handle::before{content:"";width:42px;height:4px;border-radius:999px;background:#ffffff44}
-.around-head{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 16px 8px}
+.around-handle:active{cursor:grabbing}
+.around-head{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 16px 8px;touch-action:none;cursor:grab}
 .around-head h2{margin:0;font-size:18px;letter-spacing:-.03em}
 .around-head p{margin:0;color:var(--muted);font-size:12px;text-align:right}
 .around-radii{flex:none;display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
@@ -242,7 +248,7 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 .around-search{flex:none;margin:0 12px 8px;width:auto;border:1px solid var(--line);border-radius:14px;background:#0e0a18;color:var(--text);padding:10px 12px;min-height:42px}
 .around-suggest{flex:none;display:flex;flex-direction:column;max-height:28vh;overflow:auto;padding:0 8px}
 .around-suggest button,.around-list{text-align:left}
-.around-list{flex:1;min-height:0;overflow:auto;padding:0 10px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.around-list{flex:1;min-height:0;overflow:auto;touch-action:pan-y;padding:0 10px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 .around-suggest button{width:100%;border:0;background:transparent;color:var(--text);padding:10px 12px;border-radius:12px}
 .around-suggest button:hover{background:#ffffff10}
 
@@ -338,10 +344,10 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 </header>
 <main>
 <section class="view" id="view-home">
- <div class="home-stage">
-  <div class="home-banner">
-   <svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fa4ba7" d="M17 46C19 32 23 21 28 14C23 24 23 37 22 46ZM28 14C17 4 8 6 1 15C10 11 18 12 28 14ZM28 14C17 0 9 0 5 5C15 4 22 9 28 14ZM28 14C24 1 30 0 35 2C30 6 29 10 28 14ZM28 14C35 2 44 5 48 10C38 8 34 11 28 14ZM28 14C40 11 46 17 47 23C39 18 34 16 28 14ZM28 14C36 20 37 29 34 35C33 25 30 19 28 14ZM28 14C15 15 10 24 9 31C16 23 22 18 28 14Z"/></svg>
-   <svg class="wordmark" viewBox="0 0 210 40" aria-label="LEONIDA"><g fill="#fff" transform="translate(9 1) skewX(-12)"><path d="M0 0H9V28H25V37H0Z M30 0H54V8H39V14H52V22H39V29H54V37H30Z M60 0H78L84 6V31L78 37H60L54 31V6ZM63 9V28H75V9Z M90 0H99L112 22V0H121V37H112L99 15V37H90Z M127 0H137V37H127Z M143 0H161L170 9V28L161 37H143ZM152 9V28H158L161 25V12Z M181 0H192L204 37H194L192 29H180L177 37H168ZM183 21H190L186 9Z"/></g></svg>
+ <div class="home-stage" id="home-stage">
+  <div class="home-banner" id="home-banner">
+   <button class="brand-hit" type="button" id="banner-brand" aria-label="Afficher le bandeau illustré"><svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fa4ba7" d="M17 46C19 32 23 21 28 14C23 24 23 37 22 46ZM28 14C17 4 8 6 1 15C10 11 18 12 28 14ZM28 14C17 0 9 0 5 5C15 4 22 9 28 14ZM28 14C24 1 30 0 35 2C30 6 29 10 28 14ZM28 14C35 2 44 5 48 10C38 8 34 11 28 14ZM28 14C40 11 46 17 47 23C39 18 34 16 28 14ZM28 14C36 20 37 29 34 35C33 25 30 19 28 14ZM28 14C15 15 10 24 9 31C16 23 22 18 28 14Z"/></svg>
+   <svg class="wordmark" viewBox="0 0 210 40" aria-hidden="true"><g fill="#fff" transform="translate(9 1) skewX(-12)"><path d="M0 0H9V28H25V37H0Z M30 0H54V8H39V14H52V22H39V29H54V37H30Z M60 0H78L84 6V31L78 37H60L54 31V6ZM63 9V28H75V9Z M90 0H99L112 22V0H121V37H112L99 15V37H90Z M127 0H137V37H127Z M143 0H161L170 9V28L161 37H143ZM152 9V28H158L161 25V12Z M181 0H192L204 37H194L192 29H180L177 37H168ZM183 21H190L186 9Z"/></g></svg></button>
    <span class="spacer"></span>
    <button class="icon-btn" type="button" data-view="part" aria-label="Profil et réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
@@ -357,7 +363,7 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
   <div class="home-canvas-wrap">
    <canvas id="leonida-map" width="800" height="600" aria-label="Carte de Leonida. Touche pour indiquer où tu es." tabindex="0"></canvas>
    <section class="around-sheet" id="around-sheet" data-snap="mid">
-    <button class="around-handle" id="around-handle" type="button" aria-label="Déplier Autour de moi"></button>
+    <button class="around-handle" id="around-handle" type="button" aria-label="Glisser Autour de moi pour régler la hauteur"></button>
     <div class="around-head"><h2>Autour de moi</h2><p id="around-status">Touche la carte pour indiquer où tu es</p></div>
     <div class="around-radii" id="around-radii" role="tablist" aria-label="Rayon"></div>
     <input class="around-search" id="around-search" type="search" placeholder="Lieu ou quartier…" autocomplete="off">
