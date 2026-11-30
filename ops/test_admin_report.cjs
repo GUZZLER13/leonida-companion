@@ -24,3 +24,15 @@ assert(!history.includes("<script>"));
 assert.throws(()=>render({...latest,previous:{...input,version:{...v,media_count:1}}}),/Previous release metadata/);
 assert(page.includes("Historique indisponible"));
 console.log("Private admin real coverage history OK");
+
+// The mobile reference uses real icons, semantic links and grouped coverage.
+assert(page.includes('class="admin-wordmark"'));
+assert(page.includes('class="category-meter"'));
+for (const id of ["catalogue","traffic","updates","tools"]) {
+ assert(page.includes('href="#'+id+'"'));
+ assert(page.includes('id="'+id+'"'));
+}
+assert(page.includes('stroke-dasharray="0 100"'));
+assert(history.includes('stroke-dasharray="100 100"'));
+assert(page.includes("default-src 'none'"));
+console.log("Admin reference layout, real arcs and private CSP OK");
