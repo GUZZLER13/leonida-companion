@@ -1,0 +1,835 @@
+{
+  "version": 1,
+  "created": "2026-11-30",
+  "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+  "source_archive": "GTAVI_Ultimate_Edition_Benefits.zip",
+  "archive_sha256": "de8f72db8bd12217c4423192395eb6c21f9877af3890bfb635233ce23d00434e",
+  "items": [
+    {
+      "file": "ULTIMATE_EDITION_WYMAN_CAR_COLLECTION_06.jpg",
+      "sha256": "ed2935572d9f00711e82799a61a071bb3e4e5c05014068dc0640972f53bb4560",
+      "bytes": 1623497,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276",
+        "open-gta6:vehicle-request-018",
+        "open-gta6:vehicle-request-019"
+      ],
+      "mapping_confidence": "collection_only",
+      "mapping_note": "Image de collection de plusieurs véhicules ; pas de correspondance individuelle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_01.jpg",
+      "sha256": "062a25c235ba700c2a8d4242c62ac2dcb62fe4d7d2a7d8a4b6448fa199ab1d4f",
+      "bytes": 1772009,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "unmatched",
+      "mapping_note": "Visuel non associé automatiquement à une fiche précise."
+    },
+    {
+      "file": "ULTIMATE_EDITION_02.jpg",
+      "sha256": "a564524a80f5fd770d3ff5436123a2fb865092f726e722131894838710dc1b19",
+      "bytes": 1939364,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "unmatched",
+      "mapping_note": "Visuel non associé automatiquement à une fiche précise."
+    },
+    {
+      "file": "ULTIMATE_EDITION_ELECTRIC_FANG_01.jpg",
+      "sha256": "e8b418e73972905830aab76ca0c02b14c881797c7c8d2d5c91332e63cc1b438c",
+      "bytes": 1914049,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:tattoo-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_ELECTRIC_FANG_02.jpg",
+      "sha256": "7fe2c55a601079ece8e384b9ca315297043266fd86058c05691f31fada56d288",
+      "bytes": 1697792,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:tattoo-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_ELECTRIC_FANG_03.jpg",
+      "sha256": "24bc9d3ba8bb5b9c2adcb554da281c72221e91d216e3f05f68b5a7a2ee96c767",
+      "bytes": 1784038,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:tattoo-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_ELECTRIC_FANG_04.jpg",
+      "sha256": "e107852bc4afa61f7ab4509e4a9048e3cc8160a9ece699ba44f0111c31765a9b",
+      "bytes": 1612709,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:tattoo-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_GOODTIME_GEAR_01.jpg",
+      "sha256": "c4e8856ce3677bb99cc130ab795a8033a57f70b3d4cfceae40b0c2ac99ffd8ad",
+      "bytes": 1655134,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "unmatched",
+      "mapping_note": "Visuel non associé automatiquement à une fiche précise."
+    },
+    {
+      "file": "ULTIMATE_EDITION_GROTTI_CHEETAH_01.jpg",
+      "sha256": "1a4f55bea72fb2c1e7c3247ace46c10a49b73dc4b21f179c3c0d898d34d41469",
+      "bytes": 1864182,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-268",
+        "open-gta6:standout-vehicle-101",
+        "open-gta6:vehicle-spawn-030"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Trois fiches Cheetah possibles ; aucune association individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_GROTTI_CHEETAH_02.jpg",
+      "sha256": "a8556e6eb6a368824d9818ca6c4562297fd042cf748efadf3cb7031270922af6",
+      "bytes": 1894166,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-268",
+        "open-gta6:standout-vehicle-101",
+        "open-gta6:vehicle-spawn-030"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Trois fiches Cheetah possibles ; aucune association individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_GROTTI_CHEETAH_03.jpg",
+      "sha256": "893d784bfd3a9d4066a1e9d211339f9bbcb1e158430163f1d75b02b40ecaa576",
+      "bytes": 1677963,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-268",
+        "open-gta6:standout-vehicle-101",
+        "open-gta6:vehicle-spawn-030"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Trois fiches Cheetah possibles ; aucune association individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_GROTTI_CHEETAH_04.jpg",
+      "sha256": "78bcacd47fbe318d7c72419143879dc331545629fe049f60cda646e20e8ab8ad",
+      "bytes": 1334522,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-268",
+        "open-gta6:standout-vehicle-101",
+        "open-gta6:vehicle-spawn-030"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Trois fiches Cheetah possibles ; aucune association individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_HAWK_AND_LITTLE_MORGAN_REVOLVERS_01.jpg",
+      "sha256": "30aa1dba4354d27a6987d2e0880a66486cdbf6811d12bd6d42d4769516083e1f",
+      "bytes": 927577,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:weapon-spawn-097",
+        "open-gta6:weapon-spawn-131"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Deux fiches d’armes H&L candidates."
+    },
+    {
+      "file": "ULTIMATE_EDITION_HAWK_AND_LITTLE_MORGAN_REVOLVERS_02.jpg",
+      "sha256": "7527e2e576849c80d2e18168e2ac178e55d75ce82f77f1a157e647de53ec9b3d",
+      "bytes": 1072183,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:weapon-spawn-097",
+        "open-gta6:weapon-spawn-131"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Deux fiches d’armes H&L candidates."
+    },
+    {
+      "file": "ULTIMATE_EDITION_ONE_EYED_WILLIE_01.jpg",
+      "sha256": "2edd9131a9bd38f67db94c54a70be6c86899671f0edd6e30217ada53cf5363e6",
+      "bytes": 1950783,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:vehicle-mod-shop-015"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_ONE_EYED_WILLIE_02.jpg",
+      "sha256": "4843b6efc6eb4effa0663ec35d31929b4946fe3ae7c00d1aabdd9ca482a74e8c",
+      "bytes": 1136547,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:vehicle-mod-shop-015"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_ONE_EYED_WILLIE_03.jpg",
+      "sha256": "3233cd8716e2df252e15cbc7e983973a3dfc7a930ef680991e4e7926e5b4c51b",
+      "bytes": 1502714,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:vehicle-mod-shop-015"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_PTT_STORE_01.jpg",
+      "sha256": "e050516a7d93fdf64bce623e5215c96e820204be717397fcc28c4893466e8e83",
+      "bytes": 1853857,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:gang-operation-039",
+        "gtadb:L1491"
+      ],
+      "mapping_confidence": "probable",
+      "mapping_note": "Nom du commerce concordant ; doublon éventuel entre deux catalogues."
+    },
+    {
+      "file": "ULTIMATE_EDITION_RIDEOUT_CUSTOMS_01.jpg",
+      "sha256": "a599fb6a498fc15a4ac13926bbdefd19bb2d20bc45c442d623d3a130d176ca44",
+      "bytes": 1851292,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:vehicle-mod-shop-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_RIDEOUT_CUSTOMS_02.jpg",
+      "sha256": "6f4ef2b56aa80864b3780a45e04f1c429dd61a5f8f705443c008555708d01adc",
+      "bytes": 1931947,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:vehicle-mod-shop-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_RIDEOUT_CUSTOMS_03.jpg",
+      "sha256": "18200072e552b3544d82dbf12227670a6383d2971a451b6a744866388e35926b",
+      "bytes": 1595390,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:vehicle-mod-shop-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SAFEHOUSE_VEHICLES_01.jpg",
+      "sha256": "4999851a6bbfebc0ace0281480c1f81ae600e2c17e5539de5f5f61043484b8d6",
+      "bytes": 1924231,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "context_only",
+      "mapping_note": "Vue de garage/safehouse, ne prouve pas l’identité de chaque véhicule."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SAFEHOUSE_VEHICLES_02.jpg",
+      "sha256": "b51017c4fd8cb6045f91472aea10d73ae776dfcf3b0368db2369ea5b4fd16701",
+      "bytes": 1946683,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "context_only",
+      "mapping_note": "Vue de garage/safehouse, ne prouve pas l’identité de chaque véhicule."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SAFEHOUSE_VEHICLES_03.jpg",
+      "sha256": "757f16540da983d22da4093b7a7207c8678a47a1e582a767fc5ab568be7471e5",
+      "bytes": 1521899,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "context_only",
+      "mapping_note": "Vue de garage/safehouse, ne prouve pas l’identité de chaque véhicule."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SARAS_SALON_01.jpg",
+      "sha256": "beecccd2ccdedc1f46029847e73a73084225c49f803446c1b680c986c330325b",
+      "bytes": 1487309,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:haircut-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SARAS_SALON_02.jpg",
+      "sha256": "90760c8b65a84b4c6b7ac2bbbfaca159814407b81f44bd1fbcd12ae4c6ab4da3",
+      "bytes": 1196629,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:haircut-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SARAS_SALON_03.jpg",
+      "sha256": "ec97360173aca9fdbcdc7d8c28a58014b4b0337c311189d4447366208a250e53",
+      "bytes": 1140444,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:haircut-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SQUALO_01.jpg",
+      "sha256": "26eb04acf6d23a1f1067555ca350b4f3935095cca48e520feb8da19d609fe51e",
+      "bytes": 1949273,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-093",
+        "open-gta6:standout-vehicle-179",
+        "open-gta6:standout-vehicle-212"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Trois variantes Squalo possibles."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SQUALO_02.jpg",
+      "sha256": "4722ade301b012976fd028b8769a5387f9e453cf04196e51213eb95ee51f7337",
+      "bytes": 1271117,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-093",
+        "open-gta6:standout-vehicle-179",
+        "open-gta6:standout-vehicle-212"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Trois variantes Squalo possibles."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SQUALO_03.jpg",
+      "sha256": "c9c6bcefcb9be8966cc283047672ff3a3fcc82adf9a77c0aee99f2eae468fb64",
+      "bytes": 1503134,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-093",
+        "open-gta6:standout-vehicle-179",
+        "open-gta6:standout-vehicle-212"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Trois variantes Squalo possibles."
+    },
+    {
+      "file": "ULTIMATE_EDITION_SQUALO_04.jpg",
+      "sha256": "73676401a975630a34c32536307e0f61e8ae77d6b716f0ab7e0005fb613f9619",
+      "bytes": 1905155,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-093",
+        "open-gta6:standout-vehicle-179",
+        "open-gta6:standout-vehicle-212"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Trois variantes Squalo possibles."
+    },
+    {
+      "file": "ULTIMATE_EDITION_STOCK_305_01.jpg",
+      "sha256": "1bf310c07a74be74553040b3ce853dea56f89459ecd12159320416934794d84b",
+      "bytes": 1896409,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:clothing-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_STOCK_305_02.jpg",
+      "sha256": "6b034a143a5069ed2055b8435902f6e31975f569963e2f2f205d8fb7f9c109a5",
+      "bytes": 1769591,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:clothing-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_STOCK_305_03.jpg",
+      "sha256": "172c05a2429e444f5e54384fdf1bb22831f2d830dc358cc7f359dc6b54ac49e1",
+      "bytes": 1889830,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:clothing-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_STOCK_305_04.jpg",
+      "sha256": "104bfee4e606a2b42530e47d52b425a5ffb5d45b3a44e8a95f99905c21e03189",
+      "bytes": 1869608,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:clothing-001"
+      ],
+      "mapping_confidence": "exact_existing",
+      "mapping_note": "Fiche déjà illustrée en production ; image additionnelle potentielle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VAPID_BUGGY_01.jpg",
+      "sha256": "922b73fa87411ed0e0c4bafc8043c6edf2f9bbe3c32ccc4b1143462296373d32",
+      "bytes": 2040495,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276"
+      ],
+      "mapping_confidence": "strong",
+      "mapping_note": "Nom du modèle concordant : Vapid Wyman’s 67 Dominator Buggy."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VAPID_BUGGY_02.jpg",
+      "sha256": "a48c13d7fd8a7968b8ca75388231dc75d275eb4f91665c562bf5833f26b49d99",
+      "bytes": 1799910,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276"
+      ],
+      "mapping_confidence": "strong",
+      "mapping_note": "Nom du modèle concordant : Vapid Wyman’s 67 Dominator Buggy."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VAPID_BUGGY_03.jpg",
+      "sha256": "8f116529c2ca0d1176654e299cbb0321e01dff2f4c1f98ad734eed89305f5adb",
+      "bytes": 1726647,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276"
+      ],
+      "mapping_confidence": "strong",
+      "mapping_note": "Nom du modèle concordant : Vapid Wyman’s 67 Dominator Buggy."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VAPID_BUGGY_04.jpg",
+      "sha256": "54fa563cb0c6d952b6eda0a317a6f690b653ec5836264c4420ade0a245bc4758",
+      "bytes": 1846162,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276"
+      ],
+      "mapping_confidence": "strong",
+      "mapping_note": "Nom du modèle concordant : Vapid Wyman’s 67 Dominator Buggy."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VAPID_GANADO_RETRO_BUILD_01.jpg",
+      "sha256": "00af6e58787bb545029fa5c69c287e59a60e67789f26aaba68acb79ec837db78",
+      "bytes": 1844104,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-046",
+        "open-gta6:standout-vehicle-257"
+      ],
+      "mapping_confidence": "ambiguous",
+      "mapping_note": "Deux fiches Ganado possibles."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VICE_CITY_STYLE_01.jpg",
+      "sha256": "c255874fee509eae0baa6f546861e483ec0b32efbfe8d013ec36888013d923c9",
+      "bytes": 1892605,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "category_only",
+      "mapping_note": "Visuels de style/habillement ; aucune fiche individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VICE_CITY_STYLE_02.jpg",
+      "sha256": "079fae77a5f2ad90a6a6756a7490b769aaab631bc384fb4c8dd6daed5b1c68d1",
+      "bytes": 1272439,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "category_only",
+      "mapping_note": "Visuels de style/habillement ; aucune fiche individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VICE_CITY_STYLE_03.jpg",
+      "sha256": "b6c5e09df38080d87c314f382c86799f0929d6ea61b026304ad631c5a3b62d04",
+      "bytes": 1693074,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "category_only",
+      "mapping_note": "Visuels de style/habillement ; aucune fiche individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VICE_CITY_STYLE_04.jpg",
+      "sha256": "5ac0352c439184b3da9338a0f8488f875abccd63dd696dacff4b3e80f94b3443",
+      "bytes": 1719631,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "category_only",
+      "mapping_note": "Visuels de style/habillement ; aucune fiche individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_VICE_CITY_STYLE_05.jpg",
+      "sha256": "03d42f0b85cc37ce5da2936805f1882add36336f5a8a273fa69409886da509c8",
+      "bytes": 1262915,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "category_only",
+      "mapping_note": "Visuels de style/habillement ; aucune fiche individuelle confirmée."
+    },
+    {
+      "file": "ULTIMATE_EDITION_WEAPON_VARIANTS_01.jpg",
+      "sha256": "e46d7ed748d2f445bf288b37ab44d7aed94bbc540abc50e9cb720db645f1cb8e",
+      "bytes": 1601673,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [],
+      "mapping_confidence": "category_only",
+      "mapping_note": "Visuel générique d’armes, aucun identifiant de fiche certain."
+    },
+    {
+      "file": "ULTIMATE_EDITION_WYMAN_CAR_COLLECTION_01.jpg",
+      "sha256": "ddf2d341d489c7bedbe780333e25518f72411ea0b46b59a62a0ac37ecd3f1d8e",
+      "bytes": 1972072,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276",
+        "open-gta6:vehicle-request-018",
+        "open-gta6:vehicle-request-019"
+      ],
+      "mapping_confidence": "collection_only",
+      "mapping_note": "Image de collection de plusieurs véhicules ; pas de correspondance individuelle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_WYMAN_CAR_COLLECTION_02.jpg",
+      "sha256": "a4d092758e2da4e95ef9508d904257c648d20f49b3ad9c088414d7375395789c",
+      "bytes": 1824996,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276",
+        "open-gta6:vehicle-request-018",
+        "open-gta6:vehicle-request-019"
+      ],
+      "mapping_confidence": "collection_only",
+      "mapping_note": "Image de collection de plusieurs véhicules ; pas de correspondance individuelle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_WYMAN_CAR_COLLECTION_03.jpg",
+      "sha256": "dc4fc4dd9d041d8ce426f918afe871144fab464f65167f50be04ba855b75ecd8",
+      "bytes": 1651511,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276",
+        "open-gta6:vehicle-request-018",
+        "open-gta6:vehicle-request-019"
+      ],
+      "mapping_confidence": "collection_only",
+      "mapping_note": "Image de collection de plusieurs véhicules ; pas de correspondance individuelle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_WYMAN_CAR_COLLECTION_04.jpg",
+      "sha256": "e25367246ca5d2957173e209543e5de51f8283cbdbf20c014af0631e50731f8a",
+      "bytes": 1862468,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276",
+        "open-gta6:vehicle-request-018",
+        "open-gta6:vehicle-request-019"
+      ],
+      "mapping_confidence": "collection_only",
+      "mapping_note": "Image de collection de plusieurs véhicules ; pas de correspondance individuelle."
+    },
+    {
+      "file": "ULTIMATE_EDITION_WYMAN_CAR_COLLECTION_05.jpg",
+      "sha256": "26c92c849d6a4d2090d9b9d4b466e627552202ef5c8e2a632572e4fa2fae38d5",
+      "bytes": 1105608,
+      "width": 3840,
+      "height": 2160,
+      "source_page": "https://www.rockstargames.com/VI/media/screenshots",
+      "rights_evidence": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "distribution_status": "PENDING_CASE_BY_CASE_PERMISSION",
+      "public_pwa_ready": false,
+      "candidate_targets": [
+        "open-gta6:standout-vehicle-276",
+        "open-gta6:vehicle-request-018",
+        "open-gta6:vehicle-request-019"
+      ],
+      "mapping_confidence": "collection_only",
+      "mapping_note": "Image de collection de plusieurs véhicules ; pas de correspondance individuelle."
+    }
+  ],
+  "distribution_status": "NOT_APPROVED_FOR_PUBLIC_PWA",
+  "reason": "Rockstar fan policy excludes digital publishing from its general non-commercial allowance; case-by-case authorization required."
+}
