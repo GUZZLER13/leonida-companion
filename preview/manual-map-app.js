@@ -652,8 +652,8 @@ c.onkeydown=e=>{let d=50/view.scale;if(["ArrowLeft","ArrowRight","ArrowUp","Arro
 const cache=new Map(),wanted=new Map();let active=0,failed=false;const tileKey=(z,x,y)=>z+"/"+z+","+y+","+x+".jpg";
 function tile(k){let a=cache.get(k);if(a){cache.delete(k);cache.set(k,a)}if(!a?.img)return null;if(mapStyle==="tropical"){if(!a.graded){try{a.graded=G.gradeTile(a.img)}catch{a.graded=a.img}}return a.graded}return a.img}
 function request(k,priority){if(manifest.tiles[k]&&!cache.has(k))wanted.set(k,Math.min(priority,wanted.get(k)??Infinity))}
-function pump(){while(active<8&&wanted.size){let k=[...wanted].reduce((a,b)=>a[1]<=b[1]?a:b)[0];wanted.delete(k);if(cache.has(k))continue;let [pack,offset,length]=manifest.tiles[k],name=manifest.packs[pack];if(!/^level-[0-6]-[0-9]+\.bin$/.test(name)||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(length)||length<1||length>200000)continue;let entry={loading:true};cache.set(k,entry);active++;fetch("./game-tiles/"+name,{headers:{Range:"bytes="+offset+"-"+(offset+length-1)}}).then(async r=>{if(r.status!==206||!(r.headers.get("content-range")||"").startsWith("bytes "+offset+"-"+(offset+length-1)+"/"))throw Error("range");let blob=await r.blob();if(blob.size!==length)throw Error("tile");return createImageBitmap(blob)}).then(img=>{entry.img=img}).catch(()=>{failed=true;entry.failed=true}).finally(()=>{entry.loading=false;active--;trim();schedule();queueDetailMap();pump()})}}
-function trim(){for(let [k,t] of cache){if(cache.size<=192)break;if(!t.loading){t.img?.close();if(t.graded&&t.graded!==t.img){t.graded.width=0;t.graded.height=0}cache.delete(k)}}}
+function pump(){while(active<4&&wanted.size){let k=[...wanted].reduce((a,b)=>a[1]<=b[1]?a:b)[0];wanted.delete(k);if(cache.has(k))continue;let [pack,offset,length]=manifest.tiles[k],name=manifest.packs[pack];if(!/^level-[0-6]-[0-9]+\.bin$/.test(name)||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(length)||length<1||length>200000)continue;let entry={loading:true};cache.set(k,entry);active++;fetch("./game-tiles/"+name,{headers:{Range:"bytes="+offset+"-"+(offset+length-1)}}).then(async r=>{if(r.status!==206||!(r.headers.get("content-range")||"").startsWith("bytes "+offset+"-"+(offset+length-1)+"/"))throw Error("range");let blob=await r.blob();if(blob.size!==length)throw Error("tile");return createImageBitmap(blob)}).then(img=>{entry.img=img}).catch(()=>{failed=true;entry.failed=true}).finally(()=>{entry.loading=false;active--;trim();schedule();queueDetailMap();pump()})}}
+function trim(){for(let [k,t] of cache){if(cache.size<=96)break;if(!t.loading){t.img?.close();if(t.graded&&t.graded!==t.img){t.graded.width=0;t.graded.height=0}cache.delete(k)}}}
 window.addEventListener("online",()=>{for(const [k,t] of cache)if(t.failed)cache.delete(k);failed=false;schedule()});
 let markerHits=[];
 function drawObjectiveMarker(p,w,h){
@@ -729,8 +729,7 @@ function drawAtlas(w,h,ratio){
  ctx.drawImage(frame.bitmap,transform.x,transform.y,transform.w,transform.h);
 }
 function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio)){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#2d8ba7";ctx.fillRect(0,0,w,h);let count=0;wanted.clear();
- if(geography)drawAtlas(w,h,ratio);
- else if(manifest?.style==="demo"){ctx.strokeStyle="#426474";ctx.lineWidth=1;const step=32;for(let n=0;n<=1024;n+=step){let a=M.screenAt(view,w,h,{x:n,y:0}),b=M.screenAt(view,w,h,{x:n,y:1024}),d=M.screenAt(view,w,h,{x:0,y:n}),e=M.screenAt(view,w,h,{x:1024,y:n});ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(d.x,d.y);ctx.lineTo(e.x,e.y);ctx.stroke()}}
+ if(!geography&&manifest?.style==="demo"){ctx.strokeStyle="#426474";ctx.lineWidth=1;const step=32;for(let n=0;n<=1024;n+=step){let a=M.screenAt(view,w,h,{x:n,y:0}),b=M.screenAt(view,w,h,{x:n,y:1024}),d=M.screenAt(view,w,h,{x:0,y:n}),e=M.screenAt(view,w,h,{x:1024,y:n});ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(d.x,d.y);ctx.lineTo(e.x,e.y);ctx.stroke()}}
  if(manifest&&(!geography||mapStyle!=="atlas")){
   // Round up to avoid magnifying raster tiles; bound visible tile count on large screens.
   const z=G.rasterLevel(view.scale,ratio,w,h,manifest.minLevel??0,6,mapStyle==="tropical");
@@ -749,10 +748,11 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
    }
    if(exists&&!found)waiting++;
   }
-  // Keep the coherent vector atlas until every visible raster area has a tile or parent.
-  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=mapStyle==='tropical'?'high':'medium';for(const args of ops)ctx.drawImage(...args);if(geography){if(mapStyle==="tropical"){G.drawCoastalHighlights(ctx,geography,view,w,h);G.drawRoadHighlights(ctx,geography,view,w,h)}G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light")}count=ops.length}
+  // Render available HD tiles immediately; use atlas only for missing areas.
+  if(geography&&(waiting||!ops.length))drawAtlas(w,h,ratio);
+  if(ops.length){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=mapStyle==='tropical'?'high':'medium';for(const args of ops)ctx.drawImage(...args);if(geography){if(mapStyle==="tropical"){G.drawCoastalHighlights(ctx,geography,view,w,h);G.drawRoadHighlights(ctx,geography,view,w,h)}G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light")}count=ops.length}
   trim();pump()
- }
+ }else if(geography)drawAtlas(w,h,ratio);
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
  $("mapstatus").textContent=count?(mapStyle==="tropical"?(geography?"HD tropical · GTADB + Open GTA 6 Map":"Fond HD tropical · GTADB"):"Fond HD original · GTADB")
   :geography?(mapStyle!=="atlas"?(failed?"Atlas hors ligne · Open GTA 6 Map":"Atlas · chargement du fond HD"):"Atlas couleur · Open GTA 6 Map"):manifest?.style==="demo"?"Grille de découverte":failed?"Fond indisponible":"Chargement de la carte…";
