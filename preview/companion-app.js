@@ -1,9 +1,9 @@
 "use strict";
 (()=>{
  const KEY="leonida-companion-v1";
- const LEGACY_KEYS=["leonida-personal-v1","leonida-personal-before-import-v1","leonida-manual-v1","leonida-discover-v1","leonida-money-journal-v1","leonida-circuit-v1"];
  const $=id=>document.getElementById(id);
  const CATS={vehicle:"Véhicule",collectible:"Collection",weapon:"Arme",mission:"Mission",secret:"Secret",money:"Argent / butin",other:"Autre"};
+ const KIND_LABELS={vehicles:"Véhicules",weapons:"Armes",collection:"Collections",money:"Argent",secrets:"Secrets",activities:"Activités",services:"Services",transport:"Transports",explore:"Exploration",geography:"Géographie"};
  const HOME_KINDS=[
   {kind:"vehicles",label:"Véhicules",map:"vehicles",art:"art-vehicles.webp"},
   {kind:"weapons",label:"Armes",map:"weapons",art:"art-weapons.webp"},
@@ -12,57 +12,185 @@
   {kind:"secrets",label:"Secrets",map:"secrets",art:"art-secrets.webp"},
   {kind:"activities",label:"Activités",map:"activities",art:"art-activities.webp"}
  ];
+ const RADIUS_LABELS={8:"Très proche",25:"Quartier",75:"Secteur",200:"Grande zone",1500:"Toute la carte"};
+ const RADII=[8,25,75,200,1500];
+ const PAGE=60;
+ const MEDIA_PATH=/^media\/[a-f0-9]{64}\.webp$/;
+ const PILL_ORDER=["","secrets","weapons","collectibles","activities","vehicles","atm"];
+ const COLORS={money:"#e5b63f",vehicles:"#d52b8f",weapons:"#ef8936",collection:"#28b9d4",secrets:"#a660e7",activities:"#22bfa1",missions:"#e6c957",explore:"#4d96e9",services:"#618db6",transport:"#37b5c7",geography:"#679ac7"};
+ const M=()=>window.LeonidaMap, N=()=>window.LeonidaNearby, G=()=>window.LeonidaGeography, P=()=>window.LeonidaPersonal;
  const empty=()=>({version:1,profile:{platform:"Xbox Series X|S",gamertag:"",chapter:0,saveName:"Ma partie principale",cutter:false,jammer:false,vault:false},goals:[],theme:"dark"});
  const safeUrl=v=>{if(!v)return "";try{const u=new URL(v);return u.protocol==="https:"&&u.hostname==="mygta6map.com"&&["/en/map/","/fr/map/","/fr/carte/","/embed/map/","/en/embed/map/"].includes(u.pathname)?u.href:""}catch{return ""}};
  function normalize(x){const s=empty();s.profile={...s.profile,...(x.profile||{})};s.profile.chapter=Math.min(5,Math.max(0,Number(s.profile.chapter)||0));for(const k of ["cutter","jammer","vault"])s.profile[k]=s.profile[k]===true;s.profile.gamertag=String(s.profile.gamertag||"").slice(0,40);s.profile.saveName=String(s.profile.saveName||"Ma partie principale").slice(0,40);s.profile.platform=["Xbox Series X|S","PlayStation 5","Autre"].includes(s.profile.platform)?s.profile.platform:"Autre";s.goals=Array.isArray(x.goals)?x.goals.filter(g=>g&&typeof g.title==="string").slice(0,1000).map(g=>({id:String(g.id||crypto.randomUUID()),title:g.title.slice(0,100),category:CATS[g.category]?g.category:"other",requiredChapter:Math.min(5,Math.max(0,Number(g.requiredChapter)||0)),note:String(g.note||"").slice(0,500),url:safeUrl(g.url),done:g.done===true,created:Number(g.created)||Date.now()})):[];s.theme=x.theme==="light"?"light":"dark";return s}
  function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===1)return normalize(x)}catch{}return empty()}
  let state=load();
  let coverage={total:0,groups:{},found:0,byKind:{},ready:false,source:null};
- let catalogFilter="all";
+ let catalogFilter="all",catalogPoints=[],landmarkPoints=[],mediaById=Object.create(null),catalogLimit=PAGE;
+ let mapFilter="all",aroundRadius=25,mapPosition=null,geography=null,detailReturn="home",detailPoint=null;
+ let view={x:400.25,y:488.315,scale:1.2},pending=false,markerHits=[],pointers=new Map(),starts=new Map(),dragged=false,atlasFrame=null,atlasSettle=null,atlasRefine=false;
+ const canvas=$("leonida-map");
+ const ctx=canvas?canvas.getContext("2d"):null;
+
  function fmt(n){return Number.isFinite(n)?new Intl.NumberFormat("fr-FR").format(n):"—"}
- function applyTheme(){document.documentElement.dataset.theme=state.theme;const label=$("theme-label");if(label)label.textContent=state.theme==="light"?"Clair (actif)":"Sombre (actif)"}
- function save(){try{localStorage.setItem(KEY,JSON.stringify(state));applyTheme();render()}catch{$("data-status").textContent="Espace de stockage indisponible : exporte tes données."}}
- function personal(){try{return window.LeonidaPersonal?window.LeonidaPersonal.load(localStorage):null}catch{return null}}
+ function fold(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+ function stamp(){return new Date().toISOString()}
+ function applyTheme(){document.documentElement.dataset.theme=state.theme;const label=$("theme-label");if(label)label.textContent=state.theme==="light"?"Clair (actif)":"Sombre (actif)";schedule()}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));applyTheme();render()}catch{const s=$("data-status");if(s)s.textContent="Espace de stockage indisponible : exporte tes données."}}
+ function personal(){try{return P()?P().load(localStorage):null}catch{return null}}
+ function setCatalogStatus(msg){const el=$("catalog-status");if(el)el.textContent=msg||""}
+ function mutatePersonal(mutator){
+  if(!P())return false;
+  try{const current=P().load(localStorage);mutator(current);P().save(localStorage,current);return true}
+  catch{setCatalogStatus("Enregistrement impossible. Tes données existantes n’ont pas été modifiées.");return false}
+ }
+ function persistMapPrefs(){
+  mutatePersonal(s=>{
+   if(mapPosition&&M()&&M().valid(mapPosition))s.map.position=mapPosition;
+   if(N())s.prefs=N().options({...s.prefs,radius:aroundRadius,goal:mapFilter==="all"?"all":mapFilter,rememberGoal:true,progress:"remaining"});
+   s.theme=state.theme;
+  });
+ }
+ function hydratePrefs(){
+  const p=personal();if(!p)return;
+  if(p.map&&p.map.position&&M()&&M().valid(p.map.position))mapPosition=p.map.position;
+  if(p.prefs){
+   if(RADII.includes(p.prefs.radius))aroundRadius=p.prefs.radius;
+   if(p.prefs.goal==="all"||HOME_KINDS.some(k=>k.kind===p.prefs.goal))mapFilter=p.prefs.goal;
+  }
+ }
+ function recordOn(bag,id){return Boolean(bag&&bag[id]&&bag[id].value===true)}
+ function idsOf(field){const ids=new Set();const p=personal();if(p&&p[field]){for(const [id,entry] of Object.entries(p[field]))if(entry&&entry.value===true)ids.add(id)}return ids}
+ function foundIds(){return idsOf("progress")}
+ function favoriteIds(){return idsOf("favorites")}
+ function isDone(id){return foundIds().has(id)}
+ function isFav(id){return favoriteIds().has(id)}
+ function toggleRecord(field,id,value){
+  if(typeof id!=="string"||!id||id.length>180)return false;
+  const ok=mutatePersonal(s=>{s[field][id]={value,at:stamp()}});
+  if(ok){refreshProgress();if(detailPoint&&detailPoint.id===id)renderDetail(detailPoint)}
+  return ok;
+ }
  function legacy(){let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith("leonida-")&&k!==KEY)}catch{}let completed=0;for(const k of keys){try{const v=JSON.parse(localStorage.getItem(k));for(const x of Object.values(v?.state?.progress||{}))if(x?.value===true)completed++;if(Array.isArray(v?.completed))completed=Math.max(completed,v.completed.length)}catch{}}return{keys,completed}}
  function mapUrl(){const u=new URL("https://mygta6map.com/embed/map/");u.searchParams.set("lang",$("map-language").value);u.searchParams.set("theme",state.theme==="light"?"light":"dark");u.searchParams.set("ui","full");u.searchParams.set("title","LEONIDA · Carte de Leonida");const cat=$("map-category").value;if(cat)u.searchParams.set("cat",cat);return u.href}
- function loadMap(){const f=$("reference-map"),next=mapUrl();if(f.dataset.src!==next){f.dataset.src=next;f.src=next}}
- function view(name){document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="view-"+name);document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.view===name)));if(name==="map")loadMap();if(name==="catalog")renderCatalog();if(name!=="map")render();try{if(name==="home")window.scrollTo({top:0,behavior:"instant"})}catch{}}
- function foundIds(){const ids=new Set();const p=personal();if(p&&p.progress){for(const [id,entry] of Object.entries(p.progress))if(entry&&entry.value===true)ids.add(id)}return ids}
+ function loadMap(){const f=$("reference-map");if(!f)return;const next=mapUrl();if(f.dataset.src!==next){f.dataset.src=next;f.src=next}syncRefPills()}
+ function mergedPoints(){
+  if(N()&&N().mergeCatalogs){
+   try{return N().mergeCatalogs(catalogPoints,landmarkPoints).points||catalogPoints}catch{}
+  }
+  return catalogPoints.length?catalogPoints:landmarkPoints;
+ }
+ function validPoint(p){return p&&typeof p.id==="string"&&typeof p.name==="string"&&M()&&M().valid(p)}
+ function profileFilterActive(){
+  const p=state.profile;
+  return p.chapter>=1||p.cutter||p.jammer||p.vault||Boolean((p.gamertag||"").trim());
+ }
+ function nearbyConfig(){
+  const p=state.profile,active=profileFilterActive();
+  const base={goal:mapFilter==="all"?"all":mapFilter,radius:aroundRadius,limit:200,progress:"remaining",showLocked:!active,spoilerLevel:"details",chapter:p.chapter>=1?p.chapter:null,cutter:active?(p.cutter?"yes":"no"):"unknown",jammer:active&&p.jammer,vault:active&&p.vault};
+  return N()?N().options(base):base;
+ }
+ function pointsAround(){
+  const pts=mergedPoints().filter(validPoint);
+  const done=[...foundIds()];
+  if(N()&&mapPosition&&M().valid(mapPosition)){
+   const result=N().select(pts,mapPosition,nearbyConfig(),"",done);
+   return {total:result.total,points:result.points};
+  }
+  if(N()&&aroundRadius===1500){
+   const result=N().select(pts,null,{...nearbyConfig(),radius:1500},"",done);
+   return {total:result.total,points:result.points};
+  }
+  // Fallback without the model: unfound points in radius, sorted by distance — no invented units.
+  if(!mapPosition||!M()||!M().valid(mapPosition))return {total:0,points:[]};
+  const rows=[];
+  for(const p of pts){
+   if(done.includes(p.id))continue;
+   if(mapFilter!=="all"&&p.kind!==mapFilter)continue;
+   const distance=Math.hypot(p.x-mapPosition.x,p.y-mapPosition.y);
+   if(aroundRadius!==1500&&distance>aroundRadius)continue;
+   rows.push({...p,distance});
+  }
+  rows.sort((a,b)=>a.distance-b.distance||a.name.localeCompare(b.name,"fr")||a.id.localeCompare(b.id));
+  return {total:rows.length,points:rows.slice(0,200)};
+ }
+
+ function viewName(name){
+  const sheet=$("around-sheet");
+  if(name==="nearby"){name="home";if(sheet)sheet.dataset.snap="full"}
+  document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="view-"+name);
+  document.querySelectorAll("[data-view]").forEach(b=>{
+   const on=b.dataset.view===name||(name==="home"&&b.dataset.view==="nearby"&&sheet&&sheet.dataset.snap==="full");
+   b.setAttribute("aria-current",String(b.dataset.view===name||(name==="home"&&b.dataset.view==="home")));
+  });
+  if(name==="map")loadMap();
+  if(name==="catalog")renderCatalog();
+  if(name==="home"){schedule();renderAround();renderFilterPills();renderRadii()}
+  if(name==="detail")renderDetail(detailPoint);
+  if(name!=="map"&&name!=="detail")render();
+  try{if(name==="catalog"||name==="part"||name==="goals")window.scrollTo({top:0,behavior:"instant"})}catch{}
+ }
+
+ function recountFound(){
+  const done=foundIds();
+  const byKind=Object.create(null);
+  for(const k of Object.keys(coverage.groups||{}))byKind[k]={total:Number(coverage.groups[k])||0,found:0};
+  let classified=false;
+  if(catalogPoints.length){
+   classified=true;
+   for(const pt of catalogPoints){if(!pt||!byKind[pt.kind])continue;if(done.has(pt.id))byKind[pt.kind].found++}
+  }
+  coverage={...coverage,found:done.size,byKind,classified};
+ }
+ function refreshProgress(){recountFound();renderCoverage();renderCatalog();renderAround();schedule();syncPlayerCard()}
+
  async function loadCoverage(){
   try{
    const rel=await fetch("/release.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);
    const groups=rel?.catalogue?.groups&&typeof rel.catalogue.groups==="object"?rel.catalogue.groups:{};
    const total=Number(rel?.catalogue?.included);
-   const done=foundIds();
-   const byKind=Object.create(null);
-   for(const k of Object.keys(groups))byKind[k]={total:Number(groups[k])||0,found:0};
-   let classified=false;
+   catalogPoints=[];landmarkPoints=[];
    try{
     const cat=await fetch("/activity-catalog.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);
-    if(cat&&Array.isArray(cat.points)){
-     classified=true;
-     for(const pt of cat.points){
-      if(!pt||!byKind[pt.kind])continue;
-      if(done.has(pt.id))byKind[pt.kind].found++;
+    if(cat&&Array.isArray(cat.points))catalogPoints=cat.points.filter(pt=>pt&&typeof pt.id==="string"&&typeof pt.name==="string");
+   }catch{}
+   try{
+    const land=await fetch("/landmark-catalog.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);
+    if(land&&Array.isArray(land.points))landmarkPoints=land.points.filter(pt=>pt&&typeof pt.id==="string"&&typeof pt.name==="string");
+   }catch{}
+   mediaById=Object.create(null);
+   try{
+    const media=await fetch("/media-catalog.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);
+    if(media&&media.version===1&&media.items&&typeof media.items==="object"){
+     for(const [id,rows] of Object.entries(media.items)){
+      if(!Array.isArray(rows))continue;
+      const shot=rows.find(r=>r&&typeof r.thumb==="string"&&MEDIA_PATH.test(r.thumb));
+      if(shot)mediaById[id]={thumb:shot.thumb,image:typeof shot.image==="string"&&MEDIA_PATH.test(shot.image)?shot.image:shot.thumb,attribution:typeof shot.attribution==="string"?shot.attribution.slice(0,240):"",caption:typeof shot.caption==="string"?shot.caption.slice(0,180):"",source:typeof shot.source==="string"?shot.source:"",license:typeof shot.license==="string"?shot.license:""};
      }
     }
    }catch{}
-   coverage={total:Number.isFinite(total)?total:0,groups,found:done.size,byKind,ready:true,classified,source:rel?"release":null};
+   coverage={total:Number.isFinite(total)?total:0,groups,found:0,byKind:Object.create(null),ready:true,classified:Boolean(catalogPoints.length),source:rel?"release":null};
+   for(const k of Object.keys(groups))coverage.byKind[k]={total:Number(groups[k])||0,found:0};
+   recountFound();
   }catch{
    coverage={total:0,groups:{},found:foundIds().size,byKind:{},ready:true,classified:false,source:null};
   }
-  renderCoverage();renderCatalog();
+  renderCoverage();renderCatalog();renderAround();renderFilterPills();schedule();
  }
+ function loadGeography(){
+  fetch("/geography.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("geography");return r.json()}).then(d=>{
+   if(d.version!==1||!Array.isArray(d.land)||!d.roads)throw Error("geography");
+   geography=d;if(mapPosition)focus(mapPosition);else overview();schedule();
+  }).catch(()=>schedule());
+ }
+
  function renderCoverage(){
-  const percentEl=$("coverage-percent"),caption=$("coverage-caption"),ring=$("coverage-ring"),bar=$("coverage-bar");
-  if(!percentEl||!caption)return;
-  if(!coverage.ready){percentEl.textContent="—";caption.textContent="Chargement du catalogue…";return}
-  if(!coverage.total){percentEl.textContent="—";caption.textContent=coverage.found?"Progression personnelle enregistrée, catalogue indisponible pour le moment.":"Catalogue indisponible pour le moment.";return}
+  const caption=$("coverage-caption"),line=$("coverage-bar-line"),percentEl=$("coverage-percent");
+  if(!caption)return;
+  if(!coverage.ready||!coverage.total){caption.textContent=coverage.found?fmt(coverage.found)+" / —":"— / —";if(line)line.style.width="0%";return}
   const pct=Math.min(100,Math.round(coverage.found/coverage.total*100));
-  percentEl.textContent=pct+" %";
-  caption.textContent=fmt(coverage.found)+" / "+fmt(coverage.total)+" références";
-  if(bar){const c=2*Math.PI*34;bar.style.strokeDasharray=String(c);bar.style.strokeDashoffset=String(c*(1-coverage.found/coverage.total))}
-  if(ring)ring.classList.toggle("is-complete",coverage.found>0&&coverage.found>=coverage.total);
+  caption.textContent=fmt(coverage.found)+" / "+fmt(coverage.total);
+  if(line)line.style.width=pct+"%";
+  if(percentEl)percentEl.textContent=pct+" %";
   for(const row of HOME_KINDS){
    const el=document.querySelector('[data-count-for="'+row.kind+'"]');
    const card=document.querySelector('.home-category[data-kind="'+row.kind+'"]');
@@ -74,74 +202,469 @@
    }
    if(card)card.classList.toggle("is-complete",Boolean(info&&coverage.classified&&info.total&&info.found>=info.total));
   }
+  syncPlayerCard();
+ }
+ function syncPlayerCard(){
+  const av=$("player-avatar"),pct=$("player-percent");
+  const name=(state.profile.gamertag||"L").trim();
+  if(av)av.textContent=(name.replace(/[^A-Za-z0-9À-ÿ]/g,"")||"L").slice(0,2).toUpperCase();
+  if(pct)pct.textContent=coverage.total?Math.min(100,Math.round(coverage.found/coverage.total*100))+" %":"—";
+  document.querySelectorAll("#player-platforms button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.platform===state.profile.platform)));
+  document.querySelectorAll("#chapter-frieze button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.chapter||"")===(state.profile.chapter?String(state.profile.chapter):""))));
+  for(const id of ["cutter","jammer","vault"]){
+   const tile=$("equip-"+id),on=state.profile[id]===true;
+   if(tile){tile.classList.toggle("is-on",on);const st=tile.querySelector(".equip-state");if(st)st.textContent=on?"Obtenu":"Non obtenu"}
+  }
+ }
+
+ function iconSvg(name){
+  const paths={
+   all:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
+   secrets:'<path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="6" y="11" width="12" height="9" rx="2"/>',
+   weapons:'<path d="M5 19l10-10 3 3-10 10H5v-3z"/><path d="M14 8l2-2 3 3-2 2"/>',
+   collectibles:'<path d="M12 4l7 4v8l-7 4-7-4V8l7-4z"/>',collection:'<path d="M12 4l7 4v8l-7 4-7-4V8l7-4z"/>',
+   activities:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+   vehicles:'<path d="M5 16l2-7h10l2 7"/><circle cx="7.5" cy="16.5" r="1.5"/><circle cx="16.5" cy="16.5" r="1.5"/>',
+   atm:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/>',money:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/>'
+  };
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8");svg.setAttribute("aria-hidden","true");
+  svg.innerHTML=paths[name]||paths.all;
+  return svg;
+ }
+ function renderFilterPills(){
+  const bar=$("map-filter-pills");if(!bar)return;
+  if(!bar.dataset.ready){
+   bar.replaceChildren();
+   const rows=[{kind:"all",label:"Tous"},...HOME_KINDS.map(k=>({kind:k.kind,label:k.label}))];
+   for(const row of rows){
+    const b=document.createElement("button");b.type="button";b.dataset.kind=row.kind;b.setAttribute("role","tab");
+    b.append(iconSvg(row.kind),document.createTextNode(row.label));
+    b.addEventListener("click",()=>{mapFilter=row.kind;persistMapPrefs();renderFilterPills();renderAround();schedule()});
+    bar.append(b);
+   }
+   bar.dataset.ready="1";
+  }
+  bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kind===mapFilter)));
+ }
+ function renderRadii(){
+  const bar=$("around-radii");if(!bar)return;
+  if(!bar.dataset.ready){
+   bar.replaceChildren();
+   for(const r of RADII){
+    const b=document.createElement("button");b.type="button";b.dataset.radius=String(r);b.textContent=RADIUS_LABELS[r];
+    b.addEventListener("click",()=>{aroundRadius=r;persistMapPrefs();renderRadii();renderAround();schedule()});
+    bar.append(b);
+   }
+   bar.dataset.ready="1";
+  }
+  bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.radius)===aroundRadius)));
+ }
+ function positionGroups(){
+  const groups=new Map();
+  for(const p of mergedPoints()){
+   if(!validPoint(p)||!p.area)continue;
+   const parts=String(p.area).split(", ").map(s=>s.trim()).filter(Boolean);
+   for(let i=0;i<parts.length;i++){
+    const name=parts.slice(i).join(", ");
+    if(name==="Leonida"||name.includes("?"))continue;
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(p);
+   }
+  }
+  const list=[];
+  for(const [name,ps] of groups){
+   if(ps.length<2)continue;
+   const x=ps.reduce((a,p)=>a+p.x,0)/ps.length,y=ps.reduce((a,p)=>a+p.y,0)/ps.length;
+   const nearest=ps.reduce((a,b)=>Math.hypot(b.x-x,b.y-y)<Math.hypot(a.x-x,a.y-y)?b:a);
+   list.push({id:"area:"+name,name,x:nearest.x,y:nearest.y,approximate:true});
+  }
+  return list.sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+ }
+ function setPosition(x,y,label,approximate){
+  if(!M()||!M().valid({x,y}))return;
+  mapPosition={x,y,at:stamp(),...(label?{label:String(label).slice(0,180),approximate:true}:{})};
+  persistMapPrefs();
+  focus(mapPosition);
+  const sheet=$("around-sheet");if(sheet&&sheet.dataset.snap==="peek")sheet.dataset.snap="mid";
+  renderAround();schedule();
+ }
+ function thumbFor(pt,large){
+  const media=mediaById[pt.id];
+  if(media){
+   const img=document.createElement("img");img.className=large?"detail-photo":"catalog-thumb";img.src=large?(media.image||media.thumb):media.thumb;img.alt=media.caption||"";
+   if(media.attribution)img.title=media.attribution;
+   return img;
+  }
+  const ph=document.createElement("div");ph.className=(large?"detail-photo ":"")+"catalog-thumb placeholder";ph.setAttribute("aria-hidden","true");
+  ph.textContent=(KIND_LABELS[pt.kind]||pt.label||"•").slice(0,3);
+  return ph;
+ }
+ function subtitleFor(pt){
+  const bits=[];
+  if(pt.label)bits.push(pt.label);
+  else if(KIND_LABELS[pt.kind])bits.push(KIND_LABELS[pt.kind]);
+  if(pt.area)bits.push(pt.area);
+  return bits.join(" · ");
+ }
+ function actionButton(kind,label,on){
+  const b=document.createElement("button");b.type="button";b.className="catalog-act catalog-"+kind;b.setAttribute("aria-label",label);b.setAttribute("aria-pressed",String(on));
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill",on?"currentColor":"none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("aria-hidden","true");
+  svg.innerHTML=kind==="mark"?'<path d="M5 13l4 4L19 7"/>':'<path d="M12 4l2.3 5.4L20 10.3l-4.3 3.8L16.9 20 12 16.8 7.1 20l1.2-5.9L4 10.3l5.7-.9z"/>';
+  b.append(svg);return b;
+ }
+ function renderItemRow(pt,done,fav,opts){
+  const row=document.createElement("article");row.className="catalog-row"+(done?" is-done":"")+(fav?" is-fav":"");row.dataset.id=pt.id;
+  const body=document.createElement("button");body.type="button";body.style.cssText="all:unset;display:block;min-width:0;cursor:pointer";
+  const title=document.createElement("b");title.textContent=pt.name;
+  const meta=document.createElement("small");meta.textContent=subtitleFor(pt);
+  body.append(title,meta);
+  body.addEventListener("click",()=>openDetail(pt,opts&&opts.from||"home"));
+  const mark=actionButton("mark",done?"Retirer le marqueur trouvé":"Marquer comme trouvé",done);
+  const star=actionButton("star",fav?"Retirer des favoris":"Ajouter aux favoris",fav);
+  mark.addEventListener("click",e=>{e.stopPropagation();toggleRecord("progress",pt.id,!done)});
+  star.addEventListener("click",e=>{e.stopPropagation();toggleRecord("favorites",pt.id,!fav)});
+  row.append(thumbFor(pt),body,mark,star);
+  return row;
+ }
+ function renderAround(){
+  const list=$("around-list"),status=$("around-status");
+  if(!list)return;
+  renderRadii();
+  list.replaceChildren();
+  if(!mapPosition||!M()||!M().valid(mapPosition)){
+   if(status)status.textContent="Touche la carte pour indiquer où tu es";
+   const e=document.createElement("div");e.className="empty";e.textContent="Choisis un point sur la carte, ou cherche un lieu.";list.append(e);return;
+  }
+  const label=mapPosition.label?mapPosition.label:"Position sur la carte";
+  const result=pointsAround();
+  if(status)status.textContent=fmt(result.total)+" à faire · "+label;
+  if(!result.points.length){const e=document.createElement("div");e.className="empty";e.textContent=aroundRadius===1500?"Rien à faire dans ce filtre.":"Rien dans ce rayon. Essaie un rayon plus large.";list.append(e);return}
+  const fav=favoriteIds();
+  for(const pt of result.points)list.append(renderItemRow(pt,false,fav.has(pt.id),{from:"home"}));
+  if(result.total>result.points.length){const e=document.createElement("div");e.className="empty";e.textContent=fmt(result.total-result.points.length)+" autres dans ce rayon.";list.append(e)}
+ }
+ function renderPlaceSuggest(query){
+  const box=$("around-suggest");if(!box)return;
+  const q=fold(query);
+  if(!q){box.hidden=true;box.replaceChildren();return}
+  const areas=positionGroups().filter(a=>fold(a.name).includes(q)).slice(0,6);
+  const places=mergedPoints().filter(p=>validPoint(p)&&(fold(p.name).includes(q)||fold(p.area||"").includes(q))).sort((a,b)=>a.name.localeCompare(b.name,"fr")).slice(0,8);
+  box.replaceChildren();
+  const add=(row,kind)=>{
+   const b=document.createElement("button");b.type="button";
+   b.textContent=row.name+(row.area?" · "+row.area:kind==="area"?" · quartier":"");
+   b.addEventListener("click",()=>{setPosition(row.x,row.y,row.name,true);box.hidden=true;$("around-search").value="";});
+   box.append(b);
+  };
+  areas.forEach(a=>add(a,"area"));
+  places.forEach(p=>add(p,"place"));
+  box.hidden=!box.childElementCount;
+ }
+
+ function chipRows(){
+  const fav=favoriteIds().size;
+  const rows=[{kind:"all",label:"Tous",total:coverage.total},{kind:"favorites",label:"Favoris",total:fav}];
+  for(const k of HOME_KINDS)rows.push({kind:k.kind,label:k.label,total:coverage.byKind[k.kind]?.total||0});
+  const seen=new Set(rows.map(r=>r.kind));
+  for(const kind of Object.keys(coverage.groups||{})){
+   if(seen.has(kind))continue;
+   const total=Number(coverage.groups[kind])||0;if(!total)continue;
+   rows.push({kind,label:KIND_LABELS[kind]||kind,total});
+  }
+  return rows;
+ }
+ function filteredPoints(){
+  const query=fold(($("catalog-search")?.value||"").trim());
+  const done=foundIds(),fav=favoriteIds();
+  return mergedPoints().filter(pt=>{
+   if(!pt||typeof pt.name!=="string")return false;
+   if(catalogFilter==="favorites"){if(!fav.has(pt.id))return false}
+   else if(catalogFilter!=="all"&&pt.kind!==catalogFilter)return false;
+   if(!query)return true;
+   return fold([pt.name,pt.label,pt.area,KIND_LABELS[pt.kind]||""].join(" ")).includes(query);
+  }).sort((a,b)=>a.name.localeCompare(b.name,"fr")||a.id.localeCompare(b.id));
  }
  function renderCatalog(){
-  const list=$("catalog-list"),chips=$("catalog-chips"),search=($("catalog-search")?.value||"").trim().toLowerCase();
+  const list=$("catalog-list"),chips=$("catalog-chips"),search=($("catalog-search")?.value||"").trim();
   if(!list||!chips)return;
-  const rows=[{kind:"all",label:"Tous",total:coverage.total,found:coverage.found},...HOME_KINDS.map(k=>({kind:k.kind,label:k.label,total:coverage.byKind[k.kind]?.total||0,found:coverage.byKind[k.kind]?.found||0,map:k.map,art:k.art}))];
-  if(!chips.dataset.ready){
-   chips.replaceChildren();
-   for(const row of rows){
-    const b=document.createElement("button");b.type="button";b.dataset.kind=row.kind;
-    b.setAttribute("aria-pressed",String(row.kind===catalogFilter));
-    b.textContent=row.label+(row.total?" ("+fmt(row.total)+")":"");
-    b.addEventListener("click",()=>{catalogFilter=row.kind;renderCatalog()});
-    chips.append(b);
-   }
-   chips.dataset.ready="1";
-  }else{
-   chips.querySelectorAll("button").forEach(b=>{
-    const row=rows.find(r=>r.kind===b.dataset.kind);
-    b.setAttribute("aria-pressed",String(b.dataset.kind===catalogFilter));
-    if(row)b.textContent=row.label+(row.total?" ("+fmt(row.total)+")":"");
-   });
+  const rows=chipRows();
+  chips.replaceChildren();
+  for(const row of rows){
+   const b=document.createElement("button");b.type="button";b.dataset.kind=row.kind;
+   b.setAttribute("aria-pressed",String(row.kind===catalogFilter));
+   b.textContent=row.label+(row.kind==="favorites"||row.total?" ("+fmt(row.total||0)+")":"");
+   b.addEventListener("click",()=>{catalogFilter=row.kind;catalogLimit=PAGE;renderCatalog()});
+   chips.append(b);
   }
   list.replaceChildren();
-  const visible=HOME_KINDS.filter(k=>(catalogFilter==="all"||catalogFilter===k.kind)&&(!search||k.label.toLowerCase().includes(search)));
-  if(!visible.length){const e=document.createElement("div");e.className="empty";e.textContent="Aucune catégorie ne correspond.";list.append(e);return}
-  for(const k of visible){
-   const info=coverage.byKind[k.kind]||{};
-   const btn=document.createElement("button");btn.className="catalog-row";btn.type="button";
-   const thumb=document.createElement("img");thumb.className="catalog-thumb";thumb.src=k.art;thumb.alt="";thumb.width=56;thumb.height=56;
-   const body=document.createElement("span");
-   const title=document.createElement("b");title.textContent=k.label;
-   const meta=document.createElement("small");
-   if(info.total&&coverage.classified)meta.textContent=fmt(info.found)+" / "+fmt(info.total);
-   else if(info.total)meta.textContent=fmt(info.total)+" références";
-   else meta.textContent=coverage.ready?"Totaux indisponibles":"Chargement…";
-   body.append(title,meta);
-   const go=document.createElement("span");go.className="tag";go.textContent="Carte";
-   btn.append(thumb,body,go);
-   btn.addEventListener("click",()=>{$("map-category").value=k.map;view("map")});
-   list.append(btn);
-  }
   const sub=$("catalog-subtitle");
-  if(sub)sub.textContent=coverage.total?fmt(coverage.total)+" références dans le catalogue publié.":"Les totaux apparaîtront lorsque le catalogue publié sera disponible.";
+  if(!coverage.ready){if(sub)sub.textContent="Chargement…";return}
+  const source=mergedPoints();
+  if(!source.length){if(sub)sub.textContent=coverage.total?fmt(coverage.total)+" références dans le catalogue publié.":"";return}
+  const visible=filteredPoints();
+  if(sub)sub.textContent=fmt(visible.length)+" fiche"+(visible.length>1?"s":"");
+  if(!visible.length){const e=document.createElement("div");e.className="empty";e.textContent="Aucune fiche ne correspond.";list.append(e);return}
+  const done=foundIds(),fav=favoriteIds();
+  const page=visible.slice(0,catalogLimit);
+  for(const pt of page)list.append(renderItemRow(pt,done.has(pt.id),fav.has(pt.id),{from:"catalog"}));
+  if(visible.length>page.length){
+   const more=document.createElement("button");more.type="button";more.className="btn catalog-more";more.textContent="Afficher plus · "+fmt(visible.length-page.length)+" restantes";
+   more.addEventListener("click",()=>{catalogLimit+=PAGE;renderCatalog()});
+   list.append(more);
+  }
  }
- document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>view(b.dataset.view)));
+
+ function openDetail(pt,from){detailPoint=pt;detailReturn=from||"home";viewName("detail")}
+ function closeDetail(){const back=detailReturn||"home";detailPoint=null;viewName(back)}
+ function renderDetail(pt){
+  const card=$("detail-card");if(!card)return;
+  card.replaceChildren();
+  if(!pt){closeDetail();return}
+  const back=document.createElement("button");back.type="button";back.className="btn small detail-back";back.textContent="Retour";back.addEventListener("click",closeDetail);
+  const photo=thumbFor(pt,true);
+  const heading=document.createElement("div");heading.className="detail-heading";
+  const h=document.createElement("h2");h.textContent=pt.name;heading.append(h);
+  const star=actionButton("star",isFav(pt.id)?"Retirer des favoris":"Ajouter aux favoris",isFav(pt.id));
+  star.addEventListener("click",()=>toggleRecord("favorites",pt.id,!isFav(pt.id)));
+  heading.append(star);
+  const chips=document.createElement("div");chips.className="detail-chips";
+  for(const label of [KIND_LABELS[pt.kind],pt.label,pt.area].filter(Boolean)){
+   const c=document.createElement("span");c.className="tag";c.textContent=label;chips.append(c);
+  }
+  const actions=document.createElement("div");actions.className="detail-actions";
+  const mark=document.createElement("button");mark.type="button";mark.className="btn primary";mark.textContent=isDone(pt.id)?"Marquer non trouvé":"Trouvé";
+  mark.addEventListener("click",()=>toggleRecord("progress",pt.id,!isDone(pt.id)));
+  actions.append(mark);
+  const section=document.createElement("section");section.className="detail-section";
+  const sh=document.createElement("h3");sh.textContent="Description";
+  const desc=document.createElement("p");
+  const text=(typeof pt.description==="string"&&pt.description.trim())?pt.description.trim():"";
+  desc.textContent=text||"Pas de description dans le catalogue publié.";
+  section.append(sh,desc);
+  const gridWrap=document.createElement("section");gridWrap.className="detail-section";
+  const gh=document.createElement("h3");gh.textContent="Caractéristiques";
+  const grid=document.createElement("div");grid.className="detail-grid";
+  const facts=[["Catégorie",KIND_LABELS[pt.kind]||""],["Type",pt.label||""],["Zone",pt.area||""]];
+  if(Number.isFinite(pt.gain_min)&&Number.isFinite(pt.gain_max)&&pt.gain_min>0)facts.push(["Gain documenté",fmt(pt.gain_min)+" – "+fmt(pt.gain_max)]);
+  if(pt.requirement)facts.push(["Prérequis",String(pt.requirement)]);
+  for(const [k,v] of facts){
+   if(!v)continue;
+   const cell=document.createElement("div");
+   const dt=document.createElement("dt");dt.textContent=k;
+   const dd=document.createElement("dd");dd.textContent=v;
+   cell.append(dt,dd);grid.append(cell);
+  }
+  gridWrap.append(gh,grid);
+  const cred=document.createElement("div");cred.className="detail-credits";
+  const media=mediaById[pt.id];
+  if(media){
+   cred.append(document.createTextNode([media.caption,media.attribution,media.license].filter(Boolean).join(" · ")));
+   if(media.source){try{const u=new URL(media.source);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=" Source";cred.append(a)}}catch{}}
+  }else if(pt.source){cred.textContent="Source : "+pt.source}
+  card.append(back,photo,heading,chips,actions,section,grid.children.length?gridWrap:document.createTextNode(""),cred);
+ }
+
+ /* —— Carte vectorielle interactive (atlas Open GTA 6 Map déjà attribué, en attendant notre carte néon) —— */
+ function size(){return canvas?[canvas.clientWidth,canvas.clientHeight]:[0,0]}
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
+ function overview(){const [w,h]=size();if(!w||!h)return;view={x:400.25,y:488.315,scale:Math.min(Math.max(1,w-28)/378,Math.max(1,h-28)/547)};schedule()}
+ function focus(p){if(!p||!M()||!M().valid(p))return;view={x:p.x,y:p.y,scale:Math.max(view.scale,4)};schedule()}
+ function zoom(f,x,y){if(!M())return;const [w,h]=size();view=M().constrain(M().zoomAt(view,w,h,x??w/2,y??h/2,f,Math.min(w,h)/1200,64),w,h);schedule()}
+ function local(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ function drawAtlas(w,h,ratio){
+  if(!geography||!G())return false;
+  const theme=state.theme==="light"?"light":"dark",pad=72;
+  let frame=atlasFrame;
+  const matching=frame&&frame.atlas===geography&&frame.theme===theme&&frame.dpr===ratio&&frame.viewportW===w&&frame.viewportH===h;
+  const exact=matching&&frame.x===view.x&&frame.y===view.y&&frame.scale===view.scale;
+  let transform=matching?G().rasterTransform(frame,view,w,h):null;
+  const preview=transform&&transform.covered&&transform.ratio>=.8&&transform.ratio<=1.65&&!atlasRefine;
+  if(!exact&&!preview){
+   clearTimeout(atlasSettle);atlasSettle=null;atlasRefine=false;
+   const width=w+pad*2,height=h+pad*2,bitmap=frame?.bitmap||document.createElement("canvas");
+   bitmap.width=Math.round(width*ratio);bitmap.height=Math.round(height*ratio);
+   const target=bitmap.getContext("2d");target.setTransform(ratio,0,0,ratio,0,0);
+   G().draw(target,geography,view,width,height,theme);
+   atlasFrame=frame={atlas:geography,theme,dpr:ratio,viewportW:w,viewportH:h,bitmap,width,height,...view};
+   transform=G().rasterTransform(frame,view,w,h);
+  }else if(!exact){
+   clearTimeout(atlasSettle);
+   atlasSettle=setTimeout(()=>{atlasRefine=true;atlasSettle=null;schedule()},120);
+  }else if(atlasRefine)atlasRefine=false;
+  if(frame&&transform){ctx.drawImage(frame.bitmap,transform.x,transform.y,transform.w,transform.h);return true}
+  return false;
+ }
+ function drawMarkers(w,h){
+  markerHits=[];
+  if(!M())return;
+  const pts=mergedPoints();
+  const done=foundIds();
+  let count=0;
+  for(const p of pts){
+   if(!validPoint(p)||p.confidence==="withdrawn")continue;
+   if(mapFilter!=="all"&&p.kind!==mapFilter)continue;
+   const a=M().screenAt(view,w,h,p);
+   if(a.x<-12||a.x>w+12||a.y<-12||a.y>h+12)continue;
+   if(++count>800)break;
+   const color=COLORS[p.kind]||"#618db6",r=mapPosition&&Math.hypot(p.x-mapPosition.x,p.y-mapPosition.y)<=aroundRadius?7:5;
+   ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);
+   ctx.fillStyle=done.has(p.id)?"#00e58a":color;ctx.globalAlpha=done.has(p.id)?.55:.9;ctx.fill();ctx.globalAlpha=1;
+   ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke();
+   markerHits.push({x:a.x,y:a.y,r:r+8,point:p});
+  }
+  if(mapPosition&&M().valid(mapPosition)){
+   const a=M().screenAt(view,w,h,mapPosition);
+   ctx.beginPath();ctx.arc(a.x,a.y,aroundRadius===1500?0:aroundRadius*view.scale,0,Math.PI*2);
+   ctx.strokeStyle="#fa4ba788";ctx.lineWidth=2;if(aroundRadius!==1500)ctx.stroke();
+   ctx.beginPath();ctx.arc(a.x,a.y,9,0,Math.PI*2);ctx.fillStyle="#fa4ba7";ctx.fill();
+   ctx.beginPath();ctx.arc(a.x,a.y,4,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+  }
+ }
+ function draw(){
+  if(!canvas||!ctx)return;
+  const [w,h]=size();if(!w||!h)return;
+  const ratio=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.fillStyle="#04192c";ctx.fillRect(0,0,w,h);
+  if(!drawAtlas(w,h,ratio)&&!geography){
+   ctx.fillStyle="#d4d7e3";ctx.font="14px Inter,system-ui,sans-serif";ctx.textAlign="center";
+   ctx.fillText("Chargement de la carte…",w/2,h/2);
+  }
+  drawMarkers(w,h);
+ }
+ function hitMarker(x,y){
+  let best=null,bestD=Infinity;
+  for(const h of markerHits){const d=Math.hypot(h.x-x,h.y-y);if(d<=h.r&&d<bestD){best=h;bestD=d}}
+  return best&&best.point;
+ }
+ function bindMap(){
+  if(!canvas||!M())return;
+  canvas.addEventListener("pointerdown",e=>{if(e.button!==0)return;if(!pointers.size)dragged=false;pointers.set(e.pointerId,local(e));starts.set(e.pointerId,local(e));if(pointers.size>1)dragged=true;canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener("pointermove",e=>{
+   if(!pointers.has(e.pointerId))return;
+   const old=pointers.get(e.pointerId),p=local(e),s=starts.get(e.pointerId);
+   if(Math.hypot(p[0]-s[0],p[1]-s[1])>5)dragged=true;
+   if(pointers.size===2){
+    const other=[...pointers].find(([id])=>id!==e.pointerId)[1];
+    const a=Math.hypot(old[0]-other[0],old[1]-other[1]),b=Math.hypot(p[0]-other[0],p[1]-other[1]);
+    if(a>2&&b>2)zoom(b/a,(old[0]+other[0])/2,(old[1]+other[1])/2);
+    view.x-=(p[0]-old[0])/2/view.scale;view.y-=(p[1]-old[1])/2/view.scale;
+   }else if(pointers.size===1&&dragged){view.x-=(p[0]-old[0])/view.scale;view.y-=(p[1]-old[1])/view.scale}
+   view=M().constrain(view,...size());pointers.set(e.pointerId,p);schedule();
+  });
+  canvas.addEventListener("pointerup",e=>{
+   if(!pointers.has(e.pointerId))return;
+   const p=local(e);
+   if(!dragged&&pointers.size===1){
+    const mark=hitMarker(...p);
+    if(mark)openDetail(mark,"home");
+    else{const q=M().worldAt(view,...size(),...p);if(M().valid(q))setPosition(q.x,q.y,null,false)}
+   }
+   pointers.delete(e.pointerId);starts.delete(e.pointerId);
+  });
+  canvas.addEventListener("pointercancel",e=>{pointers.delete(e.pointerId);starts.delete(e.pointerId);dragged=true});
+  canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-Math.max(-500,Math.min(500,e.deltaY))*.0015),...local(e))},{passive:false});
+  new ResizeObserver(()=>schedule()).observe(canvas);
+ }
+
+ function mapFilterRows(){
+  const sel=$("map-category");if(!sel)return[];
+  const byValue=Object.create(null);
+  for(const o of sel.options)byValue[o.value]={value:o.value,label:o.value?o.textContent:"Tous"};
+  const rows=[];
+  for(const v of PILL_ORDER)if(byValue[v])rows.push(byValue[v]);
+  for(const o of sel.options)if(!PILL_ORDER.includes(o.value))rows.push({value:o.value,label:o.textContent});
+  return rows;
+ }
+ function renderMapPills(){
+  const bar=$("map-pills");if(!bar)return;
+  if(!bar.dataset.ready){
+   bar.replaceChildren();
+   for(const row of mapFilterRows()){
+    const b=document.createElement("button");b.type="button";b.dataset.cat=row.value;b.setAttribute("role","tab");
+    b.append(iconSvg(row.value||"all"),document.createTextNode(row.label));
+    b.addEventListener("click",()=>{$("map-category").value=row.value;loadMap()});
+    bar.append(b);
+   }
+   bar.dataset.ready="1";
+  }
+  syncRefPills();
+ }
+ function syncRefPills(){
+  const current=$("map-category")?.value||"";
+  document.querySelectorAll("#map-pills button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.cat||"")===current)));
+ }
+
+ function bindSheet(){
+  const handle=$("around-handle"),sheet=$("around-sheet");
+  if(!handle||!sheet)return;
+  const cycle={peek:"mid",mid:"full",full:"peek"};
+  handle.addEventListener("click",()=>{sheet.dataset.snap=cycle[sheet.dataset.snap]||"mid"});
+  $("around-search")?.addEventListener("input",e=>renderPlaceSuggest(e.target.value));
+ }
+
+ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>viewName(b.dataset.view)));
  document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{
-  $("map-category").value=b.dataset.category;
-  if(b.closest("#view-home")&&b.dataset.kind){catalogFilter=b.dataset.kind;view("catalog");return}
-  view("map");
+  if($("map-category"))$("map-category").value=b.dataset.category;
+  if(b.closest("#view-catalog")&&b.dataset.kind){catalogFilter=b.dataset.kind;catalogLimit=PAGE;renderCatalog();$("catalog-list")?.scrollIntoView({block:"start",behavior:"smooth"});return}
+  if(b.dataset.kind){mapFilter=b.dataset.kind;persistMapPrefs();viewName("home")}
  }));
- $("map-category").addEventListener("change",loadMap);$("map-language").addEventListener("change",loadMap);$("map-reset").addEventListener("click",()=>{$("map-category").value="";loadMap()});
- $("catalog-search")?.addEventListener("input",renderCatalog);
- $("shortcut-favorites")?.addEventListener("click",()=>{view("catalog")});
- $("shortcut-notes")?.addEventListener("click",()=>{view("goals")});
- $("shortcut-backup")?.addEventListener("click",()=>{view("part");$("export-data")?.scrollIntoView({block:"center"})});
- $("shortcut-theme")?.addEventListener("click",()=>{state.theme=state.theme==="light"?"dark":"light";save();if(!document.getElementById("view-map").hidden)loadMap()});
- function bindProfile(){for(const id of ["platform","gamertag","chapter","save-name","cutter","jammer","vault"]){$(id).addEventListener("change",()=>{state.profile.platform=$("platform").value;state.profile.gamertag=$("gamertag").value.trim();state.profile.chapter=Number($("chapter").value)||0;state.profile.saveName=$("save-name").value.trim();state.profile.cutter=$("cutter").checked;state.profile.jammer=$("jammer").checked;state.profile.vault=$("vault").checked;save();$("part-status").textContent="Partie enregistrée sur cet appareil."})}}
+ $("map-category")?.addEventListener("change",loadMap);
+ $("map-language")?.addEventListener("change",loadMap);
+ $("map-reset")?.addEventListener("click",()=>{$("map-category").value="";loadMap()});
+ $("catalog-search")?.addEventListener("input",()=>{catalogLimit=PAGE;renderCatalog()});
+ $("shortcut-favorites")?.addEventListener("click",()=>{catalogFilter="favorites";catalogLimit=PAGE;viewName("catalog")});
+ $("shortcut-notes")?.addEventListener("click",()=>viewName("goals"));
+ $("shortcut-backup")?.addEventListener("click",()=>{viewName("part");$("export-data")?.closest("details")?.setAttribute("open","");$("export-data")?.scrollIntoView({block:"center"})});
+ $("shortcut-theme")?.addEventListener("click",()=>{state.theme=state.theme==="light"?"dark":"light";save();persistMapPrefs();if(!$("view-map").hidden)loadMap()});
+ $("open-reference-map")?.addEventListener("click",()=>viewName("map"));
+
+ function writeProfile(){
+  state.profile.platform=$("platform").value;
+  state.profile.gamertag=$("gamertag").value.trim();
+  state.profile.chapter=Number($("chapter").value)||0;
+  state.profile.saveName=$("save-name").value.trim();
+  state.profile.cutter=$("cutter").checked;
+  state.profile.jammer=$("jammer").checked;
+  state.profile.vault=$("vault").checked;
+  save();
+  $("part-status").textContent="Enregistré sur cet appareil.";
+  renderAround();schedule();
+ }
+ function bindProfile(){
+  for(const id of ["platform","gamertag","chapter","save-name","cutter","jammer","vault"]){$(id)?.addEventListener("change",writeProfile);$(id)?.addEventListener("input",()=>{if(id==="gamertag"||id==="save-name"){/* live avatar */}syncPlayerCard()})}
+  $("gamertag")?.addEventListener("change",writeProfile);
+  document.querySelectorAll("#player-platforms button").forEach(b=>b.addEventListener("click",()=>{$("platform").value=b.dataset.platform;writeProfile();syncPlayerCard()}));
+  document.querySelectorAll("#chapter-frieze button").forEach(b=>b.addEventListener("click",()=>{$("chapter").value=b.dataset.chapter||"";writeProfile();syncPlayerCard()}));
+ }
  function accessible(g){return !g.requiredChapter||!state.profile.chapter||state.profile.chapter>=g.requiredChapter}
  function stats(){const done=state.goals.filter(x=>x.done).length,blocked=state.goals.filter(x=>!x.done&&!accessible(x)).length;return{done,blocked,active:state.goals.length-done,percent:state.goals.length?Math.round(done/state.goals.length*100):0}}
  function renderGoals(){const list=$("goal-list"),filter=$("goal-filter").value;list.replaceChildren();let rows=state.goals.filter(g=>filter==="all"||(filter==="done"&&g.done)||(filter==="open"&&!g.done&&accessible(g))||(filter==="blocked"&&!g.done&&!accessible(g))).sort((a,b)=>Number(a.done)-Number(b.done)||b.created-a.created);if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent=state.goals.length?"Aucun objectif dans ce filtre.":"Ta liste est vide. Ajoute une découverte à ne pas manquer.";list.append(e)}
  for(const g of rows){const row=document.createElement("article");row.className="goal"+(g.done?" completed":"");const check=document.createElement("input");check.type="checkbox";check.checked=g.done;check.disabled=!g.done&&!accessible(g);check.setAttribute("aria-label","Objectif terminé");check.addEventListener("change",()=>{g.done=check.checked;save()});const body=document.createElement("div"),title=document.createElement("div"),meta=document.createElement("div");title.className="goal-title";title.textContent=g.title;meta.className="goal-meta";meta.textContent=CATS[g.category]+" · "+(g.requiredChapter?"Chapitre "+g.requiredChapter+" requis":"Sans chapitre renseigné");body.append(title,meta);if(!accessible(g)){const tag=document.createElement("span");tag.className="tag blocked";tag.textContent="À débloquer · Chapitre "+g.requiredChapter;body.append(tag)}else if(g.done){const tag=document.createElement("span");tag.className="tag done";tag.textContent="Terminé";body.append(tag)}if(g.note){const note=document.createElement("div");note.className="goal-note";note.textContent=g.note;body.append(note)}if(g.url){const a=document.createElement("a");a.href=g.url;a.target="_blank";a.rel="noopener noreferrer";a.className="tag";a.textContent="Voir sur la carte ↗";body.append(a)}const actions=document.createElement("div");actions.className="goal-actions";const del=document.createElement("button");del.className="btn small";del.type="button";del.textContent="Supprimer";del.addEventListener("click",()=>{state.goals=state.goals.filter(x=>x.id!==g.id);save()});actions.append(del);row.append(check,body,actions);list.append(row)}
  const s=stats();$("goal-count-tag").textContent=state.goals.length+" objectif"+(state.goals.length>1?"s":"");$("goal-subtitle").textContent=s.done+" terminés · "+s.active+" restants · "+s.blocked+" à débloquer"}
- function render(){const p=state.profile,s=stats(),old=legacy();$("platform").value=p.platform;$("gamertag").value=p.gamertag;$("chapter").value=p.chapter?String(p.chapter):"";$("save-name").value=p.saveName;$("cutter").checked=p.cutter;$("jammer").checked=p.jammer;$("vault").checked=p.vault;$("profile-chip").textContent=(p.gamertag||p.platform)+(p.chapter?" · Ch. "+p.chapter:"");$("active-count").textContent=s.active;$("done-count").textContent=s.done;$("blocked-count").textContent=s.blocked;$("part-progress").style.width=s.percent+"%";$("part-summary").textContent=s.percent+" % de tes objectifs personnels terminés.";$("legacy-completed").textContent=old.completed;$("legacy-keys").textContent=old.keys.length+" espaces locaux détectés";$("export-legacy").disabled=!old.keys.length;renderGoals();renderCoverage()}
+ function render(){const p=state.profile,s=stats(),old=legacy();if($("platform"))$("platform").value=p.platform;if($("gamertag"))$("gamertag").value=p.gamertag;if($("chapter"))$("chapter").value=p.chapter?String(p.chapter):"";if($("save-name"))$("save-name").value=p.saveName;if($("cutter"))$("cutter").checked=p.cutter;if($("jammer"))$("jammer").checked=p.jammer;if($("vault"))$("vault").checked=p.vault;if($("profile-chip"))$("profile-chip").textContent=(p.gamertag||p.platform)+(p.chapter?" · Ch. "+p.chapter:"");if($("active-count"))$("active-count").textContent=s.active;if($("done-count"))$("done-count").textContent=s.done;if($("blocked-count"))$("blocked-count").textContent=s.blocked;if($("part-progress"))$("part-progress").style.width=s.percent+"%";if($("part-summary"))$("part-summary").textContent=s.percent?s.percent+" % de tes objectifs personnels.":"";if($("legacy-completed"))$("legacy-completed").textContent=old.completed;if($("legacy-keys"))$("legacy-keys").textContent=old.keys.length?old.keys.length+" espaces locaux détectés":"";if($("export-legacy"))$("export-legacy").disabled=!old.keys.length;if($("goal-list"))renderGoals();renderCoverage();syncPlayerCard()}
  function download(name,data){const blob=new Blob([data],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
- $("goal-form").addEventListener("submit",e=>{e.preventDefault();const title=$("goal-title").value.trim();if(!title)return;let url="";if($("goal-url").value){url=safeUrl($("goal-url").value.trim());if(!url){$("data-status").textContent="Le lien doit provenir de mygta6map.com.";return}}if(state.goals.length>=1000){$("data-status").textContent="Limite de 1 000 objectifs atteinte.";return}state.goals.push({id:crypto.randomUUID(),title,category:$("goal-category").value,requiredChapter:Number($("goal-chapter").value)||0,note:$("goal-note").value.trim(),url,done:false,created:Date.now()});$("goal-form").reset();save();$("data-status").textContent="Objectif ajouté."});
- $("goal-clear").addEventListener("click",()=>$("goal-form").reset());$("goal-filter").addEventListener("change",renderGoals);
- $("export-data").addEventListener("click",()=>download("leonida-companion-backup.json",JSON.stringify({format:"leonida-companion-backup",state},null,2)));
- $("export-legacy").addEventListener("click",()=>{const out={format:"leonida-legacy-export",keys:{}};for(const k of legacy().keys)out.keys[k]=localStorage.getItem(k);download("leonida-ancien-suivi.json",JSON.stringify(out,null,2))});
- $("import-data").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>2_000_000)throw Error("Fichier trop volumineux.");const raw=JSON.parse(await file.text());if(raw.format!=="leonida-companion-backup"||!raw.state)throw Error("Format de sauvegarde non reconnu.");state=normalize(raw.state);save();$("data-status").textContent="Sauvegarde restaurée."}catch(err){$("data-status").textContent=err.message||"Import impossible."}finally{e.target.value=""}});
- applyTheme();render();bindProfile();view("home");loadCoverage();
+ $("goal-form")?.addEventListener("submit",e=>{e.preventDefault();const title=$("goal-title").value.trim();if(!title)return;let url="";if($("goal-url").value){url=safeUrl($("goal-url").value.trim());if(!url){$("data-status").textContent="Le lien doit provenir de mygta6map.com.";return}}if(state.goals.length>=1000){$("data-status").textContent="Limite de 1 000 objectifs atteinte.";return}state.goals.push({id:crypto.randomUUID(),title,category:$("goal-category").value,requiredChapter:Number($("goal-chapter").value)||0,note:$("goal-note").value.trim(),url,done:false,created:Date.now()});$("goal-form").reset();save();$("data-status").textContent="Objectif ajouté."});
+ $("goal-clear")?.addEventListener("click",()=>$("goal-form").reset());
+ $("goal-filter")?.addEventListener("change",renderGoals);
+ $("export-data")?.addEventListener("click",()=>download("leonida-companion-backup.json",JSON.stringify({format:"leonida-companion-backup",state},null,2)));
+ $("export-legacy")?.addEventListener("click",()=>{const out={format:"leonida-legacy-export",keys:{}};for(const k of legacy().keys)out.keys[k]=localStorage.getItem(k);download("leonida-ancien-suivi.json",JSON.stringify(out,null,2))});
+ $("import-data")?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>2_000_000)throw Error("Fichier trop volumineux.");const raw=JSON.parse(await file.text());if(raw.format!=="leonida-companion-backup"||!raw.state)throw Error("Format de sauvegarde non reconnu.");state=normalize(raw.state);save();$("data-status").textContent="Sauvegarde restaurée."}catch(err){$("data-status").textContent=err.message||"Import impossible."}finally{e.target.value=""}});
+
+ hydratePrefs();
+ renderMapPills();
+ renderFilterPills();
+ renderRadii();
+ bindMap();
+ bindSheet();
+ bindProfile();
+ applyTheme();
+ render();
+ viewName("home");
+ loadCoverage();
+ loadGeography();
+ if(mapPosition)focus(mapPosition);else overview();
 })();

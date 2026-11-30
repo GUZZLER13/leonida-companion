@@ -10,6 +10,7 @@
 <title>LEONIDA — Compagnon GTA VI</title>
 <style>
 
+
 :root{color-scheme:dark;--bg:#0a0612;--panel:#161022e6;--panel2:#1c142c;--line:#3a2a55;--glow:#fa4ba755;--text:#f7f2fb;--muted:#b9a8c9;--pink:#fa4ba7;--pink2:#ff2d8f;--teal:#55ddcf;--gold:#e8c278;--green:#00e58a;--danger:#ff8b9b;--shadow:0 18px 50px #0008}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:
@@ -19,9 +20,9 @@ body{margin:0;background:
   color:var(--text);font:500 15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
 button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
 .shell{max-width:1440px;margin:auto;padding:12px 16px calc(108px + env(safe-area-inset-bottom,0px))}
-header{height:clamp(170px,20vw,245px);min-height:170px;position:relative;overflow:hidden;border:1px solid #fa4ba733;border-radius:22px;background:#141725 url('./art-hero.webp') center 53%/cover no-repeat;box-shadow:var(--shadow);margin-bottom:16px}
+header{height:auto;min-height:0;position:relative;overflow:hidden;border:1px solid #fa4ba733;border-radius:22px;background:#141725 url('./art-hero.webp') center 53%/cover no-repeat;box-shadow:var(--shadow);margin-bottom:16px}
 header:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#09061af0 0%,#11101ab8 42%,#11101818 100%),linear-gradient(0deg,#0a0614ee,transparent 58%)}
-.header-content{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px}
+.header-content{position:relative;height:auto;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 18px 18px}
 .brandline{display:flex;align-items:center;gap:12px}
 .brandmark{width:42px;height:42px;flex:none;filter:drop-shadow(0 2px 8px #0008)}
 .wordmark{width:184px;height:36px;display:block}
@@ -34,7 +35,7 @@ header:before{content:"";position:absolute;inset:0;background:linear-gradient(90
 .eyebrow{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--teal);font-weight:800}
 .hero-title h1{font-size:clamp(28px,4.2vw,48px);line-height:.95;margin:8px 0 8px;letter-spacing:-.04em}
 .hero-title h1 em{font-style:normal;color:var(--pink)}
-.hero-title p{margin:0;color:#d4d7e3;font-size:14px;max-width:540px}
+.hero-title p{margin:0;color:#d4d7e3;font-size:14px;max-width:540px;line-height:1.4}
 
 /* Single bottom navigation on every breakpoint — never sticky over the map. */
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,680px);
@@ -68,12 +69,19 @@ header:before{content:"";position:absolute;inset:0;background:linear-gradient(90
 .callout{border:1px solid #55ddcf44;background:#12312c80;border-radius:14px;padding:12px}
 .callout strong{display:block;margin-bottom:4px}
 .muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.divider{height:1px;background:#ffffff14;margin:14px 0}
-.map-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
-.map-toolbar .field{min-width:0}.map-toolbar .field:nth-child(2){display:none}.map-toolbar .btn{min-height:43px}
-.map-shell{position:relative;border-radius:16px;overflow:hidden;border:1px solid #ffffff18;min-height:280px}
-.map-shell iframe{width:100%;height:68dvh;min-height:360px;border:0;background:#081018;display:block}
-.map-attribution{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 2px;font-size:11px;color:var(--muted)}
-.map-attribution a{text-decoration:underline}
+.map-toolbar{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.map-stage{position:fixed;inset:0 0 calc(68px + env(safe-area-inset-bottom,0px)) 0;display:flex;flex-direction:column;background:#081018;z-index:20}
+.map-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:52px;background:#0c0a16f2;border-bottom:1px solid #fa4ba733;color:#fff}
+.map-topbar .eyebrow{margin:0 0 2px}.map-topbar h2{margin:0;font-size:18px;letter-spacing:-.03em}
+.map-shell{position:relative;flex:1;min-height:0;border:0;border-radius:0;overflow:hidden}
+.map-shell iframe{width:100%;height:100%;min-height:0;border:0;background:#081018;display:block}
+.map-attribution{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;font-size:10px;color:#d4d7e3;background:#0c0a16cc;border-radius:10px;backdrop-filter:blur(8px)}
+.map-attribution a{text-decoration:underline;color:#fff}
+.map-pills{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 10px 10px;background:#0c0a16f2;border-top:1px solid #fa4ba733;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.map-pills::-webkit-scrollbar{display:none}
+.map-pills button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:64px;min-height:56px;padding:6px 8px;border:1px solid #ffffff18;border-radius:16px;background:#161022;color:#d4d7e3;font-size:10px;font-weight:750}
+.map-pills button svg{width:20px;height:20px}
+.map-pills button[aria-pressed=true]{background:var(--pink);border-color:transparent;color:#fff}
 .progress-line{height:8px;border-radius:999px;background:#ffffff14;overflow:hidden}
 .progress-line span{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--green));border-radius:inherit}
 .goal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -125,9 +133,16 @@ dialog::backdrop{background:#07050dcc}
 .catalog-chips button{flex:none;border:1px solid var(--line);background:#161022;color:var(--muted);border-radius:999px;padding:8px 12px;font-weight:750;font-size:12px;min-height:38px}
 .catalog-chips button[aria-pressed=true]{background:var(--pink);border-color:transparent;color:#fff}
 .catalog-list{display:flex;flex-direction:column;gap:8px}
-.catalog-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #fa4ba733;border-radius:16px;background:#161022e6;color:var(--text);padding:8px 10px;min-height:72px}
-.catalog-row img,.catalog-thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#22182f}
-.catalog-row b{display:block;font-size:15px}.catalog-row small{color:var(--muted)}
+.catalog-row{display:grid;grid-template-columns:56px minmax(0,1fr) 40px 40px;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #fa4ba733;border-radius:16px;background:#161022e6;color:var(--text);padding:8px 10px;min-height:72px}
+.catalog-row img,.catalog-thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#22182f;display:grid;place-items:center;overflow:hidden;flex:none}
+.catalog-thumb.placeholder{color:#f3e7f0;font-size:13px;font-weight:800;letter-spacing:.02em;background:#2a1a3a}
+.catalog-row b{display:block;font-size:15px;line-height:1.2}.catalog-row small{color:var(--muted);font-size:12px}
+.catalog-act{width:40px;height:40px;border-radius:12px;border:1px solid #ffffff18;background:#120c1c;color:var(--muted);display:grid;place-items:center;padding:0}
+.catalog-act svg{width:18px;height:18px}
+.catalog-row.is-done .catalog-mark{background:var(--green);color:#042;border-color:transparent}
+.catalog-row.is-fav .catalog-star{background:var(--pink);color:#fff;border-color:transparent}
+.catalog-more,.catalog-status{width:100%;margin-top:6px;text-align:center}
+.catalog-status{color:var(--muted);font-size:13px;min-height:1.2em}
 
 #update-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 20px),660px);z-index:45;
   display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid #fa4ba766;background:#1a0e28f2;box-shadow:0 10px 30px #0008}
@@ -136,19 +151,15 @@ footer.credits{margin-top:18px;padding-top:8px;color:var(--muted);font-size:12px
 .footer-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
 .footer-links a{text-decoration:underline}
 
-body:has(#view-map:not([hidden])) header,
 body:has(#view-part:not([hidden])) header,
-body:has(#view-goals:not([hidden])) header,
-body:has(#view-catalog:not([hidden])) header{height:76px;min-height:76px;margin-bottom:10px}
+body:has(#view-goals:not([hidden])) header{height:76px;min-height:76px;margin-bottom:10px}
+body:has(#view-map:not([hidden])) header,
+body:has(#view-catalog:not([hidden])) header{display:none}
 body:not(:has(#view-home:not([hidden]))) .hero-title{display:none}
 body:not(:has(#view-home:not([hidden]))) .header-content{justify-content:center}
 footer.credits{display:none}body:has(#view-part:not([hidden])) footer.credits{display:block}
-#view-map .section-title .eyebrow{display:none}
-#view-map .card{padding:9px}
-body:has(#view-map:not([hidden])) .shell{padding-top:8px;padding-left:8px;padding-right:8px}
-body:has(#view-map:not([hidden])) #view-map .card{display:flex;flex-direction:column;min-height:calc(100dvh - 76px - 16px - 108px - env(safe-area-inset-bottom,0px))}
-body:has(#view-map:not([hidden])) #view-map .map-shell{flex:1;min-height:0;display:flex;flex-direction:column}
-body:has(#view-map:not([hidden])) #view-map .map-shell iframe{flex:1;height:auto;min-height:280px}
+body:has(#view-map:not([hidden])) .shell{padding:0;max-width:none;width:100%}
+body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 
 @media(min-width:821px){
   .home-categories{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -162,14 +173,139 @@ body:has(#view-map:not([hidden])) #view-map .map-shell iframe{flex:1;height:auto
 }
 @media(max-width:520px){
   header{border-radius:16px}
-  .header-content{padding:13px 14px}
+  .header-content{padding:12px 14px 14px;gap:8px}
   .brandmark{width:32px;height:34px}.wordmark{width:143px;height:30px}.tagline{font-size:8px}
   .header-right .pill{font-size:10px;padding:7px 9px}
-  .hero-title h1{font-size:28px}.hero-title p{font-size:12px}
-  .home-category{min-height:110px;padding:10px;aspect-ratio:1.35}
+  .hero-title h1{font-size:26px;margin:4px 0 6px;line-height:1.05}.hero-title p{font-size:12.5px;line-height:1.35}
+  .coverage-card{padding:12px;gap:12px;margin-bottom:10px}
+  .coverage-ring,.coverage-ring svg{width:72px;height:72px}
+  .home-categories{gap:8px;margin-bottom:10px}
+  .home-category{min-height:92px;padding:10px;aspect-ratio:1.7}
+  .home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+  .home-shortcut{min-height:52px;padding:8px 10px}
+  .home-shortcut small{display:none}
   .card{padding:14px;border-radius:16px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* —— Accueil = carte —— */
+body:has(#view-home:not([hidden])){background:#041018}
+body:has(#view-home:not([hidden])) .shell,
+body:has(#view-map:not([hidden])) .shell{max-width:none;width:100%;padding:0;margin:0}
+body:has(#view-home:not([hidden])) > .shell > header,
+body:has(#view-map:not([hidden])) > .shell > header,
+body:has(#view-catalog:not([hidden])) > .shell > header,
+body:has(#view-detail:not([hidden])) > .shell > header{display:none}
+body:has(#view-part:not([hidden])) header,
+body:has(#view-goals:not([hidden])) header{height:76px;min-height:76px;margin:10px 16px 10px}
+body:has(#view-part:not([hidden])) .hero-title,
+body:has(#view-goals:not([hidden])) .hero-title{display:none}
+body:has(#view-part:not([hidden])) .header-content,
+body:has(#view-goals:not([hidden])) .header-content{justify-content:center;min-height:0;padding:10px 16px}
+body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
+
+.home-stage{position:fixed;inset:0 0 calc(68px + env(safe-area-inset-bottom,0px)) 0;display:flex;flex-direction:column;background:#04192c;z-index:20}
+.home-banner{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px 6px;min-height:52px;background:linear-gradient(180deg,#0c0a16f2,#0c0a16cc);border-bottom:1px solid #fa4ba733;z-index:3}
+.home-banner .brandmark{width:28px;height:28px;filter:drop-shadow(0 2px 6px #0008)}
+.home-banner .wordmark{width:118px;height:22px}
+.home-banner .tagline{display:none}
+.home-banner .spacer{flex:1}
+.home-progress{flex:none;display:flex;align-items:center;gap:10px;padding:4px 12px 8px;background:#0c0a16e8;z-index:3}
+.home-progress .progress-line{flex:1;height:4px;margin:0}
+.home-progress #coverage-caption{flex:none;font-size:11px;color:#d4d7e3;font-weight:750;letter-spacing:.02em;min-width:7.5ch;text-align:right}
+.home-filters{flex:none;display:flex;gap:8px;overflow-x:auto;padding:0 10px 8px;background:#0c0a16e8;z-index:3;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.home-filters::-webkit-scrollbar{display:none}
+.home-filters button{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid #ffffff18;border-radius:999px;background:#161022;color:#d4d7e3;font-size:12px;font-weight:750}
+.home-filters button svg{width:16px;height:16px}
+.home-filters button[aria-pressed=true]{background:var(--pink);border-color:transparent;color:#fff}
+.home-canvas-wrap{flex:1;min-height:0;position:relative;background:#04192c}
+#leonida-map{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.home-map-tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.around-sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;background:#120c1cf5;border:1px solid #fa4ba733;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -16px 40px #0007;backdrop-filter:blur(18px);transition:height .28s ease;overflow:hidden}
+.around-sheet[data-snap=peek]{height:96px}
+.around-sheet[data-snap=mid]{height:44%}
+.around-sheet[data-snap=full]{height:78%}
+.around-handle{flex:none;display:flex;justify-content:center;align-items:center;height:22px;width:100%;border:0;background:transparent;padding:0}
+.around-handle::before{content:"";width:42px;height:4px;border-radius:999px;background:#ffffff44}
+.around-head{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 16px 8px}
+.around-head h2{margin:0;font-size:18px;letter-spacing:-.03em}
+.around-head p{margin:0;color:var(--muted);font-size:12px;text-align:right}
+.around-radii{flex:none;display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
+.around-radii::-webkit-scrollbar{display:none}
+.around-radii button{flex:none;min-height:32px;padding:5px 10px;border:1px solid #ffffff18;border-radius:999px;background:#161022;color:var(--muted);font-size:11px;font-weight:750}
+.around-radii button[aria-pressed=true]{background:var(--pink);border-color:transparent;color:#fff}
+.around-search{flex:none;margin:0 12px 8px;width:auto;border:1px solid var(--line);border-radius:14px;background:#0e0a18;color:var(--text);padding:10px 12px;min-height:42px}
+.around-suggest{flex:none;display:flex;flex-direction:column;max-height:28vh;overflow:auto;padding:0 8px}
+.around-suggest button,.around-list{text-align:left}
+.around-list{flex:1;min-height:0;overflow:auto;padding:0 10px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.around-suggest button{width:100%;border:0;background:transparent;color:var(--text);padding:10px 12px;border-radius:12px}
+.around-suggest button:hover{background:#ffffff10}
+
+/* Catalogue: tuiles puis liste */
+.catalog-hero-tiles{margin-bottom:14px}
+#view-catalog .home-categories{margin-bottom:16px}
+#view-catalog h2{margin:0 0 4px}
+
+/* Fiche détail */
+#view-detail{position:fixed;inset:0 0 calc(68px + env(safe-area-inset-bottom,0px)) 0;z-index:35;overflow:auto;background:#0a0614f8;padding:12px 14px 24px}
+.detail-card{max-width:680px;margin:0 auto}
+.detail-back{margin-bottom:10px}
+.detail-photo{width:100%;aspect-ratio:16/9;border-radius:18px;object-fit:cover;background:#1a1230;display:block}
+.detail-photo.placeholder{display:grid;place-items:center;color:#f3e7f0;font-weight:800;letter-spacing:.04em}
+.detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:14px 0 8px}
+.detail-heading h2{margin:0;font-size:26px;letter-spacing:-.03em}
+.detail-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.detail-actions{display:flex;gap:8px;margin:12px 0}
+.detail-actions .btn{flex:1}
+.detail-section{margin:16px 0}
+.detail-section h3{margin:0 0 8px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.detail-grid div{border:1px solid #fa4ba733;border-radius:14px;background:#161022e6;padding:10px 12px}
+.detail-grid dt{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.detail-grid dd{margin:2px 0 0;font-weight:750}
+.detail-credits{font-size:12px;color:var(--muted)}
+.detail-credits a{text-decoration:underline}
+
+/* Profil — carte d'identité, frise, équipements */
+#view-part .player-card{display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:14px}
+.player-avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fa4ba7,#7b2cff);color:#fff;font-weight:800;font-size:22px;letter-spacing:-.04em;flex:none;box-shadow:0 0 24px #fa4ba755}
+.player-id{flex:1;min-width:0}
+.player-id input{width:100%;border:0;background:transparent;color:var(--text);font-size:20px;font-weight:800;letter-spacing:-.03em;padding:0;min-height:0}
+.player-id input::placeholder{color:#b9a8c9aa;font-weight:650}
+.player-id .save-name{font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+.player-platforms{display:flex;gap:6px;margin-top:8px}
+.player-platforms button{width:36px;height:36px;border-radius:12px;border:1px solid #ffffff22;background:#120c1c;color:var(--muted);display:grid;place-items:center;padding:0}
+.player-platforms button svg{width:18px;height:18px}
+.player-platforms button[aria-pressed=true]{background:var(--pink);border-color:transparent;color:#fff}
+.player-percent{flex:none;text-align:center;min-width:64px}
+.player-percent strong{display:block;font-size:28px;letter-spacing:-.04em;line-height:1}
+.player-percent span{font-size:11px;color:var(--muted)}
+.chapter-frieze{display:flex;gap:8px;margin:4px 0 16px}
+.chapter-frieze button{flex:1;min-height:64px;border-radius:16px;border:1px solid #fa4ba733;background:#161022e6;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;font-weight:750}
+.chapter-frieze button em{font-style:normal;font-size:18px;color:var(--text)}
+.chapter-frieze button[aria-pressed=true]{background:var(--pink);border-color:transparent;color:#fff}
+.chapter-frieze button[aria-pressed=true] em{color:#fff}
+.equip-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.equip-tile{border:1px solid #fa4ba733;border-radius:18px;background:#161022e6;padding:14px 12px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:140px;color:var(--text)}
+.equip-tile .equip-icon{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#fa4ba722;color:var(--pink)}
+.equip-tile .equip-icon svg{width:22px;height:22px}
+.equip-tile b{font-size:13px;line-height:1.25}
+.equip-tile .equip-state{font-size:11px;color:var(--muted);font-weight:750}
+.equip-switch{appearance:none;width:44px;height:26px;border-radius:999px;background:#ffffff22;border:1px solid #ffffff22;position:relative;flex:none;margin-top:auto}
+.equip-switch:before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#f7f2fb;transition:transform .2s ease}
+.equip-switch:checked{background:var(--green);border-color:transparent}
+.equip-switch:checked:before{transform:translateX(18px)}
+.equip-tile.is-on{border-color:#00e58a66;box-shadow:0 0 18px #00e58a22}
+.equip-tile.is-on .equip-state{color:var(--green)}
+.equip-tile.is-on .equip-icon{background:#00e58a22;color:var(--green)}
+.quiet-details{margin-top:16px;border-radius:16px;border:1px solid #ffffff14;padding:8px 12px;color:var(--muted)}
+.quiet-details summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
+@media(max-width:520px){
+  .equip-grid{grid-template-columns:1fr}
+  .equip-tile{min-height:0;flex-direction:row;align-items:center;flex-wrap:wrap}
+  .player-percent strong{font-size:22px}
+  .chapter-frieze button{min-height:56px}
+}
 
 </style>
 </head>
@@ -195,42 +331,45 @@ body:has(#view-map:not([hidden])) #view-map .map-shell iframe{flex:1;height:auto
   </div>
  </div>
 </header>
-<nav class="nav" aria-label="Navigation principale">
- <button type="button" data-view="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>Accueil</button>
- <button type="button" data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>Carte</button>
- <button type="button" data-view="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Catalogue</button>
- <button type="button" data-view="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="10" width="3" height="6" rx="0.5"/><rect x="12" y="7" width="3" height="9" rx="0.5"/><rect x="17" y="12" width="3" height="4" rx="0.5"/></svg>Progression</button>
- <button type="button" data-view="part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5"/></svg>Profil</button>
-</nav>
 <main>
 <section class="view" id="view-home">
- <section class="glass coverage-card" id="coverage-card" aria-live="polite">
-  <div class="coverage-ring" id="coverage-ring">
-   <svg viewBox="0 0 84 84" aria-hidden="true">
-    <circle class="track" cx="42" cy="42" r="34"></circle>
-    <circle class="bar" id="coverage-bar" cx="42" cy="42" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
-   </svg>
-   <span class="check">✓</span>
+ <div class="home-stage">
+  <div class="home-banner">
+   <svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fa4ba7" d="M17 46C19 32 23 21 28 14C23 24 23 37 22 46ZM28 14C17 4 8 6 1 15C10 11 18 12 28 14ZM28 14C17 0 9 0 5 5C15 4 22 9 28 14ZM28 14C24 1 30 0 35 2C30 6 29 10 28 14ZM28 14C35 2 44 5 48 10C38 8 34 11 28 14ZM28 14C40 11 46 17 47 23C39 18 34 16 28 14ZM28 14C36 20 37 29 34 35C33 25 30 19 28 14ZM28 14C15 15 10 24 9 31C16 23 22 18 28 14Z"/></svg>
+   <svg class="wordmark" viewBox="0 0 210 40" aria-label="LEONIDA"><g fill="#fff" transform="translate(9 1) skewX(-12)"><path d="M0 0H9V28H25V37H0Z M30 0H54V8H39V14H52V22H39V29H54V37H30Z M60 0H78L84 6V31L78 37H60L54 31V6ZM63 9V28H75V9Z M90 0H99L112 22V0H121V37H112L99 15V37H90Z M127 0H137V37H127Z M143 0H161L170 9V28L161 37H143ZM152 9V28H158L161 25V12Z M181 0H192L204 37H194L192 29H180L177 37H168ZM183 21H190L186 9Z"/></g></svg>
+   <span class="spacer"></span>
+   <button class="icon-btn" type="button" id="open-reference-map" title="Carte MyGTA6Map" aria-label="Ouvrir la carte MyGTA6Map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></button>
+   <button class="icon-btn" type="button" data-view="part" aria-label="Profil et réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
-  <div class="coverage-copy">
-   <div class="label">Couverture du catalogue</div>
-   <strong id="coverage-percent">—</strong>
-   <p id="coverage-caption">Chargement du catalogue…</p>
+  <div class="home-progress" id="coverage-card" aria-live="polite">
+   <div class="progress-line"><span id="coverage-bar-line"></span></div>
+   <span id="coverage-caption">— / —</span>
+   <span id="coverage-percent" hidden>—</span>
+   <span id="coverage-ring" hidden></span>
+   <span id="coverage-bar" hidden></span>
   </div>
- </section>
- <div class="home-categories" id="home-categories">
-  <button class="home-category" type="button" data-category="vehicles" data-kind="vehicles" style="--art:url(art-vehicles.webp)" aria-label="Véhicules"><span class="badge" aria-hidden="true">✓</span><strong>Véhicules</strong><span data-count-for="vehicles">Catalogue</span></button><button class="home-category" type="button" data-category="weapons" data-kind="weapons" style="--art:url(art-weapons.webp)" aria-label="Armes"><span class="badge" aria-hidden="true">✓</span><strong>Armes</strong><span data-count-for="weapons">Catalogue</span></button><button class="home-category" type="button" data-category="collectibles" data-kind="collection" style="--art:url(art-collection.webp)" aria-label="Collections"><span class="badge" aria-hidden="true">✓</span><strong>Collections</strong><span data-count-for="collection">Catalogue</span></button><button class="home-category" type="button" data-category="atm" data-kind="money" style="--art:url(art-money.webp)" aria-label="Argent"><span class="badge" aria-hidden="true">✓</span><strong>Argent</strong><span data-count-for="money">Catalogue</span></button><button class="home-category" type="button" data-category="secrets" data-kind="secrets" style="--art:url(art-secrets.webp)" aria-label="Secrets"><span class="badge" aria-hidden="true">✓</span><strong>Secrets</strong><span data-count-for="secrets">Catalogue</span></button><button class="home-category" type="button" data-category="activities" data-kind="activities" style="--art:url(art-activities.webp)" aria-label="Activités"><span class="badge" aria-hidden="true">✓</span><strong>Activités</strong><span data-count-for="activities">Catalogue</span></button>
- </div>
- <div class="home-shortcuts">
-  <button class="home-shortcut" type="button" id="shortcut-favorites"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.5-8.2C.6 8.8 2.2 5 6 5c2 0 3.2 1 4 2 0.8-1 2-2 4-2 3.8 0 5.4 3.8 3.5 6.8C19 15.6 12 20 12 20z"/></svg></span><span><b>Favoris</b><small>Vos éléments importants</small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-  <button class="home-shortcut" type="button" id="shortcut-notes"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v6h6"/><path d="M9 13h6M9 17h4"/></svg></span><span><b>Notes</b><small>Vos notes personnelles</small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-  <button class="home-shortcut" type="button" id="shortcut-backup"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l4 4v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 20v-7h8v7"/><path d="M10 4v5h5"/></svg></span><span><b>Sauvegardes</b><small>Exporter, importer ou fusionner</small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-  <button class="home-shortcut" type="button" id="shortcut-theme"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3a8 8 0 1 0 5 13 7 7 0 0 1-5-13z"/></svg></span><span><b>Thème</b><small id="theme-label">Sombre (actif)</small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  <div class="home-filters" id="map-filter-pills" role="tablist" aria-label="Filtrer la carte par catégorie"></div>
+  <div class="home-canvas-wrap">
+   <canvas id="leonida-map" width="800" height="600" aria-label="Carte de Leonida. Touche pour indiquer où tu es." tabindex="0"></canvas>
+   <section class="around-sheet" id="around-sheet" data-snap="mid">
+    <button class="around-handle" id="around-handle" type="button" aria-label="Déplier Autour de moi"></button>
+    <div class="around-head"><h2>Autour de moi</h2><p id="around-status">Touche la carte pour indiquer où tu es</p></div>
+    <div class="around-radii" id="around-radii" role="tablist" aria-label="Rayon"></div>
+    <input class="around-search" id="around-search" type="search" placeholder="Lieu ou quartier…" autocomplete="off">
+    <div class="around-suggest" id="around-suggest" hidden></div>
+    <div class="around-list" id="around-list"></div>
+   </section>
+  </div>
  </div>
 </section>
 <section class="view" id="view-map" hidden>
- <div class="card">
-  <div class="section-title"><div><div class="eyebrow">CARTE DE RÉFÉRENCE</div><h2>Explore Leonida</h2><p></p></div><a class="btn ghost small" href="https://mygta6map.com/fr/carte/" target="_blank" rel="noopener noreferrer">Plein écran ↗</a></div>
+ <div class="map-stage">
+  <div class="map-topbar">
+   <div><div class="eyebrow">CARTE</div><h2>Carte de Leonida</h2></div>
+   <a class="icon-btn" href="https://mygta6map.com/fr/carte/" target="_blank" rel="noopener noreferrer" title="Ouvrir la carte en plein écran" aria-label="Ouvrir la carte en plein écran">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5M19 5l-7 7M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+   </a>
+  </div>
   <div class="map-toolbar">
    <label class="field">Afficher une catégorie
     <select id="map-category"><option value="">Toute la carte</option><option value="collectibles">Objets à collectionner</option><option value="missions">Missions</option><option value="vehicles">Véhicules</option><option value="weapons">Armes</option><option value="secrets">Secrets et easter eggs</option><option value="activities">Activités</option><option value="animals">Animaux</option><option value="landmarks">Lieux emblématiques</option><option value="safehouses">Planques</option><option value="clothing">Vêtements et style</option><option value="shops">Commerces</option><option value="services">Services</option><option value="restaurants">Restaurants</option><option value="businesses">Entreprises</option><option value="atm">Distributeurs</option><option value="poi">Points d’intérêt</option><option value="cities">Villes</option><option value="neighborhoods">Quartiers</option></select>
@@ -243,55 +382,81 @@ body:has(#view-map:not([hidden])) #view-map .map-shell iframe{flex:1;height:auto
   <div class="map-shell"><iframe id="reference-map" title="Carte interactive de Leonida par MyGTA6Map" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
    <div class="map-attribution"><span>Carte fournie et mise à jour par MyGTA6Map.</span><a href="https://mygta6map.com/fr/carte/" target="_blank" rel="noopener noreferrer">Carte interactive par MyGTA6Map ↗</a></div>
   </div>
-  
+  <div class="map-pills" id="map-pills" role="tablist" aria-label="Filtrer la carte par catégorie"></div>
  </div>
 </section>
 <section class="view" id="view-catalog" hidden>
- <div class="section-title"><div><h2>Catalogue</h2><p id="catalog-subtitle">Tes catégories, avec les totaux issus du catalogue publié.</p></div></div>
+ <div class="section-title"><div><h2>Catalogue</h2><p id="catalog-subtitle"></p></div></div>
+ <div class="home-categories" id="home-categories">
+  <button class="home-category" type="button" data-category="vehicles" data-kind="vehicles" style="--art:url(art-vehicles.webp)" aria-label="Véhicules"><span class="badge" aria-hidden="true">✓</span><strong>Véhicules</strong><span data-count-for="vehicles">Catalogue</span></button><button class="home-category" type="button" data-category="weapons" data-kind="weapons" style="--art:url(art-weapons.webp)" aria-label="Armes"><span class="badge" aria-hidden="true">✓</span><strong>Armes</strong><span data-count-for="weapons">Catalogue</span></button><button class="home-category" type="button" data-category="collectibles" data-kind="collection" style="--art:url(art-collection.webp)" aria-label="Collections"><span class="badge" aria-hidden="true">✓</span><strong>Collections</strong><span data-count-for="collection">Catalogue</span></button><button class="home-category" type="button" data-category="atm" data-kind="money" style="--art:url(art-money.webp)" aria-label="Argent"><span class="badge" aria-hidden="true">✓</span><strong>Argent</strong><span data-count-for="money">Catalogue</span></button><button class="home-category" type="button" data-category="secrets" data-kind="secrets" style="--art:url(art-secrets.webp)" aria-label="Secrets"><span class="badge" aria-hidden="true">✓</span><strong>Secrets</strong><span data-count-for="secrets">Catalogue</span></button><button class="home-category" type="button" data-category="activities" data-kind="activities" style="--art:url(art-activities.webp)" aria-label="Activités"><span class="badge" aria-hidden="true">✓</span><strong>Activités</strong><span data-count-for="activities">Catalogue</span></button>
+ </div>
  <div class="catalog-toolbar">
-  <input class="catalog-search" id="catalog-search" type="search" placeholder="Rechercher une catégorie…" autocomplete="off">
+  <input class="catalog-search" id="catalog-search" type="search" placeholder="Rechercher un lieu, une arme, un véhicule…" autocomplete="off">
   <div class="catalog-chips" id="catalog-chips" role="tablist" aria-label="Filtrer le catalogue"></div>
  </div>
+ <p class="catalog-status" id="catalog-status" aria-live="polite"></p>
  <div class="catalog-list" id="catalog-list"></div>
+<div class="home-shortcuts" style="margin-top:18px">
+  <button class="home-shortcut" type="button" id="shortcut-favorites"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.5-8.2C.6 8.8 2.2 5 6 5c2 0 3.2 1 4 2 0.8-1 2-2 4-2 3.8 0 5.4 3.8 3.5 6.8C19 15.6 12 20 12 20z"/></svg></span><span><b>Favoris</b><small>Tes éléments importants</small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  <button class="home-shortcut" type="button" id="shortcut-notes"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v6h6"/><path d="M9 13h6M9 17h4"/></svg></span><span><b>Notes</b><small>Objectifs personnels</small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  <button class="home-shortcut" type="button" id="shortcut-backup"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l4 4v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 20v-7h8v7"/><path d="M10 4v5h5"/></svg></span><span><b>Sauvegardes</b><small>Exporter ou importer</small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  <button class="home-shortcut" type="button" id="shortcut-theme"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3a8 8 0 1 0 5 13 7 7 0 0 1-5-13z"/></svg></span><span><b>Thème</b><small id="theme-label">Sombre (actif)</small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+ </div>
+</section>
+<section class="view" id="view-detail" hidden>
+ <article class="detail-card" id="detail-card"></article>
 </section>
 <section class="view" id="view-part" hidden>
- <div class="grid">
-  <div class="stack">
-   <section class="card">
-    <div class="section-title"><div><div class="eyebrow">PROFIL LOCAL</div><h2>Ma partie</h2><p>Ces informations restent enregistrées sur cet appareil.</p></div><span class="tag">Sauvegarde locale</span></div>
-    <div class="field-grid">
-     <label class="field">Plateforme<select id="platform"><option>Xbox Series X|S</option><option>PlayStation 5</option><option>Autre</option></select></label>
-     <label class="field">Gamertag / pseudo (facultatif)<input id="gamertag" maxlength="40" placeholder="Ton pseudo"></label>
-     <label class="field">Chapitre actuel<select id="chapter"><option value="">Pas encore renseigné</option><option value="1">Chapitre 1</option><option value="2">Chapitre 2</option><option value="3">Chapitre 3</option><option value="4">Chapitre 4</option><option value="5">Chapitre 5</option></select></label>
-     <label class="field">Nom de cette partie<input id="save-name" maxlength="40" placeholder="Ma partie principale"></label>
-    </div>
-    <div class="divider"></div>
-    <div class="section-title"><div><h2>Équipements obtenus</h2><p>Coche uniquement ce que tu as confirmé dans ta sauvegarde.</p></div></div>
-    <div class="field-grid">
-     <label class="field"><span><input type="checkbox" id="cutter"> Outil de découpe obtenu</span></label>
-     <label class="field"><span><input type="checkbox" id="jammer"> Brouilleur obtenu</span></label>
-     <label class="field"><span><input type="checkbox" id="vault"> Accès aux grands coffres</span></label>
-    </div>
-    <p class="status" id="part-status" aria-live="polite"></p>
-   </section>
-   <section class="card">
-    <div class="section-title"><div><div class="eyebrow">SYNCHRONISATION</div><h2>Compte Xbox</h2><p>La connexion directe sera réactivée après validation OAuth multi-joueurs.</p></div><span class="tag">En préparation</span></div>
-    <div class="feature"><div class="feature-icon">⌁</div><div><h3>Import automatique des succès</h3><p>Le diagnostic réel de notre compte a confirmé 55 succès GTA VI. La connexion publique multi-comptes reste volontairement inactive. Aucun mot de passe ni clé API ne te sera demandé dans LEONIDA.</p></div></div>
-   </section>
+ <section class="card player-card" id="player-card">
+  <div class="player-avatar" id="player-avatar" aria-hidden="true">L</div>
+  <div class="player-id">
+   <input id="gamertag" maxlength="40" placeholder="Ton pseudo" aria-label="Pseudo">
+   <input class="save-name" id="save-name" maxlength="40" placeholder="Ma partie principale" aria-label="Nom de la partie">
+   <div class="player-platforms" id="player-platforms">
+    <button type="button" data-platform="Xbox Series X|S" aria-label="Xbox Series X|S"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6.5 10.2 4v7.6L4 14.8Zm6.2 8V20L4 17.7V15.2Zm1.5-11.1L20 6.5v8.3l-8.3-3.3Zm8.3 9.1v2.6L11.7 20v-6.1Z"/></svg></button>
+    <button type="button" data-platform="PlayStation 5" aria-label="PlayStation 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 9.2c2.4-.8 4.3-.5 5.3.2.3.2.2.5-.2.4l-1.6-.5v7.2c0 .3-.2.4-.6.5l-2.6.8c-.3.1-.6 0-.6-.3V9.8c0-.4.1-.7.3-.6Zm7.3 3.3 3.7 1.2c.6.2.6.5.1.7l-5.5 1.8c-.4.1-.8 0-1-.2s0-.5.3-.6l2.4-.8v-1.3l-3.4 1.1c-.4.1-.8 0-1-.2s0-.5.3-.6l5.1-1.6c.4-.1.8 0 1 .3s0 .5-.4.6Zm-11.2.7c.4-.1.9 0 1.1.2s0 .5-.4.6L3.2 15c-.4.1-.8 0-1-.2s0-.5.3-.6l2.4-.8v-1.3l-3.6 1.2c-.4.1-.8 0-1-.2s0-.5.3-.6l5.3-1.7Z"/></svg></button>
+    <button type="button" data-platform="Autre" aria-label="Autre plateforme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>
+   </div>
+   <select id="platform" hidden><option>Xbox Series X|S</option><option>PlayStation 5</option><option>Autre</option></select>
   </div>
-  <aside class="stack">
-   <section class="card">
-    <div class="eyeline">TON AVANCEMENT PERSONNEL</div>
-    <div class="statgrid"><div class="stat"><strong id="active-count">0</strong><span>Objectifs actifs</span></div><div class="stat"><strong id="done-count">0</strong><span>Terminés</span></div><div class="stat"><strong id="blocked-count">0</strong><span>À débloquer</span></div></div>
-    <div class="progress-line"><span id="part-progress"></span></div><p class="small muted" id="part-summary">Ajoute tes objectifs pour suivre ta partie.</p>
-   </section>
-   <section class="card">
-    <div class="section-title"><div><h2>Ancien suivi</h2><p>Les données de la précédente LEONIDA ne sont pas supprimées.</p></div></div>
-    <div class="legacy"><div><strong id="legacy-completed">—</strong><div class="notice">validations conservées sur cet appareil</div><div class="small muted" id="legacy-keys"></div></div><button id="export-legacy" class="btn small" type="button">Exporter l'ancien suivi</button></div>
-    <p class="small muted">Le nouvel espace personnel est séparé afin de ne pas confondre les anciennes cases cochées avec les points de la carte MyGTA6Map.</p>
-   </section>
-  </aside>
- </div>
+  <div class="player-percent"><strong id="player-percent">—</strong><span>du catalogue</span></div>
+ </section>
+ <section class="card">
+  <div class="eyeline">Chapitre actuel</div>
+  <div class="chapter-frieze" id="chapter-frieze" role="tablist" aria-label="Chapitre actuel">
+   <button type="button" data-chapter="" aria-pressed="true"><em>—</em><span>Libre</span></button>
+   <button type="button" data-chapter="1"><em>1</em><span>Ch. 1</span></button>
+   <button type="button" data-chapter="2"><em>2</em><span>Ch. 2</span></button>
+   <button type="button" data-chapter="3"><em>3</em><span>Ch. 3</span></button>
+   <button type="button" data-chapter="4"><em>4</em><span>Ch. 4</span></button>
+   <button type="button" data-chapter="5"><em>5</em><span>Ch. 5</span></button>
+  </div>
+  <select id="chapter" hidden><option value="">Pas encore renseigné</option><option value="1">Chapitre 1</option><option value="2">Chapitre 2</option><option value="3">Chapitre 3</option><option value="4">Chapitre 4</option><option value="5">Chapitre 5</option></select>
+  <div class="eyeline">Équipements</div>
+  <div class="equip-grid">
+   <label class="equip-tile" id="equip-cutter"><span class="equip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 15 9l3 3-10 10H5v-3z"/><path d="M14 8l2-2 3 3-2 2"/></svg></span><span><b>Outil de découpe</b><div class="equip-state">Non obtenu</div></span><input class="equip-switch" type="checkbox" id="cutter" aria-label="Outil de découpe obtenu"></label>
+   <label class="equip-tile" id="equip-jammer"><span class="equip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="16" r="1.5"/><path d="M4 6l16 12"/></svg></span><span><b>Brouilleur</b><div class="equip-state">Non obtenu</div></span><input class="equip-switch" type="checkbox" id="jammer" aria-label="Brouilleur obtenu"></label>
+   <label class="equip-tile" id="equip-vault"><span class="equip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/><circle cx="12" cy="14" r="2"/></svg></span><span><b>Grands coffres</b><div class="equip-state">Non obtenu</div></span><input class="equip-switch" type="checkbox" id="vault" aria-label="Accès aux grands coffres obtenu"></label>
+  </div>
+  <p class="status" id="part-status" aria-live="polite"></p>
+ <p class="status" id="data-status" aria-live="polite"></p>
+ </section>
+ <section class="card">
+  <div class="statgrid"><div class="stat"><strong id="active-count">0</strong><span>Objectifs actifs</span></div><div class="stat"><strong id="done-count">0</strong><span>Terminés</span></div><div class="stat"><strong id="blocked-count">0</strong><span>À débloquer</span></div></div>
+  <div class="progress-line"><span id="part-progress"></span></div>
+  <p class="small muted" id="part-summary"></p>
+ </section>
+ <details class="quiet-details"><summary>Compte Xbox</summary><p>Import des succès prévu après le travail sur la carte. Aucun mot de passe ni clé ne te sera demandé ici.</p><span class="tag">En préparation</span></details>
+ <details class="quiet-details">
+  <summary>Sauvegardes et ancien suivi</summary>
+  <p class="small muted" id="legacy-keys"></p>
+  <p><strong id="legacy-completed">—</strong> validations conservées</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+   <button id="export-data" class="btn small" type="button">Exporter</button>
+   <label class="btn small" for="import-data">Importer<input id="import-data" type="file" accept="application/json" hidden></label>
+   <button id="export-legacy" class="btn small" type="button">Ancien suivi</button>
+  </div>
+ </details>
 </section>
 <section class="view" id="view-goals" hidden>
  <section class="card">
@@ -314,6 +479,7 @@ body:has(#view-map:not([hidden])) #view-map .map-shell iframe{flex:1;height:auto
  </section>
 </section>
 </main>
+</main>
 <footer class="credits" id="site-credits">
  LEONIDA est un compagnon indépendant, non affilié à Rockstar Games ou Take-Two Interactive.
  <div class="footer-links"><a href="https://mygta6map.com/fr/" target="_blank" rel="noopener noreferrer">Source cartographique : MyGTA6Map</a><a href="https://mygta6map.com/fr/conditions/" target="_blank" rel="noopener noreferrer">Conditions de la carte</a></div>
@@ -321,6 +487,13 @@ body:has(#view-map:not([hidden])) #view-map .map-shell iframe{flex:1;height:auto
  <div class="small" style="margin-top:9px">Carte interactive fournie par MyGTA6Map · Les données personnelles de LEONIDA restent sur cet appareil.</div>
 </footer>
 </div>
+<nav class="nav" aria-label="Navigation principale">
+ <button type="button" data-view="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>Accueil</button>
+ <button type="button" data-view="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Catalogue</button>
+ <button type="button" data-view="nearby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Autour de moi</button>
+ <button type="button" data-view="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="10" width="3" height="6" rx="0.5"/><rect x="12" y="7" width="3" height="9" rx="0.5"/><rect x="17" y="12" width="3" height="4" rx="0.5"/></svg>Progression</button>
+ <button type="button" data-view="part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5"/></svg>Profil</button>
+</nav>
 <div id="update-banner" hidden role="status">
  <span>Nouvelle version disponible.</span>
  <button class="btn primary small" id="update-app" type="button">Mettre à jour</button>
@@ -328,6 +501,10 @@ body:has(#view-map:not([hidden])) #view-map .map-shell iframe{flex:1;height:auto
 <button class="btn small" id="install-app" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:30">Installer LEONIDA</button>
 <div class="small" id="pwa-status" role="status" hidden></div>
 <input id="legacy-file" type="file" hidden>
+<script src="/manual-map-model.js" defer></script>
+<script src="/nearby-model.js" defer></script>
+<script src="/money-journal.js" defer></script>
+<script src="/vector-map.js" defer></script>
 <script src="/personal-store.js" defer></script>
 <script src="/companion-app.js" defer></script>
 <script src="/pwa.js" defer></script>
