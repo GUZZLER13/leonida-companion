@@ -25,7 +25,7 @@ def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
-def rewrite(source, dest, revision, expected, replacements):
+def rewrite(source, dest, revision, expected, replacements, *, allow_additions=False):
     source, dest = Path(source), Path(dest)
     if not REV.fullmatch(revision) or not SHA.fullmatch(expected):
         raise ValueError("invalid release identity")
@@ -56,8 +56,17 @@ def rewrite(source, dest, revision, expected, replacements):
                         entry.size = member.size
                         with original.extractfile(member) as data:
                             target.addfile(entry, data)
-                if not replacements.keys() <= seen:
+                missing = replacements.keys() - seen
+                if missing and not allow_additions:
                     raise ValueError("replacement missing in source")
+                for name in sorted(missing):
+                    path = PurePosixPath(name)
+                    if path.is_absolute() or len(path.parts) != 1 or ".." in path.parts or str(path) != name or not isinstance(replacements[name], bytes):
+                        raise ValueError("unsafe added member")
+                    entry = tarfile.TarInfo(name)
+                    entry.mode = 0o644
+                    entry.size = len(replacements[name])
+                    target.addfile(entry, io.BytesIO(replacements[name]))
             out.flush()
             os.fsync(out.fileno())
         if temp.stat().st_size > MAX_ARCHIVE:
@@ -66,7 +75,7 @@ def rewrite(source, dest, revision, expected, replacements):
         final = dest / (revision + "-" + sha + ".tar")
         # No overwrite, even if the final name already exists.
         os.link(temp, final)
-        return final, len(seen) - len(replacements)
+        return final, len(seen) - len(replacements.keys() & seen)
     finally:
         temp.unlink(missing_ok=True)
 
@@ -92,7 +101,10 @@ def build(repo, current, inbox, revision):
     if digest(source) != old_sha:
         raise ValueError("archive mismatch")
     with tarfile.open(source, "r:") as t:
+        members = {member.name for member in t.getmembers()}
         def read(name):
+            if name not in members:
+                return None
             with t.extractfile(name) as f:
                 return f.read()
         for name in ("version.json", "release.json", "index.html"):
@@ -113,7 +125,7 @@ def build(repo, current, inbox, revision):
         assets.update({"version.json":json.dumps(version,ensure_ascii=False,sort_keys=True).encode(),
                        "release.json":json.dumps(release,ensure_ascii=False,sort_keys=True).encode()})
         changes = {n: b for n,b in assets.items() if b != read(n)}
-    result, unchanged = rewrite(source,inbox,revision,old_sha,changes)
+    result, unchanged = rewrite(source,inbox,revision,old_sha,changes,allow_additions=True)
     return {"revision":revision,"sha256":result.stem.split("-")[1],"archive":str(result),
             "bytes":result.stat().st_size,"changed":sorted(changes),"unchanged":unchanged}
 
