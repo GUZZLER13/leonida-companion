@@ -18,6 +18,18 @@ class FirstReadTests(unittest.TestCase):
         self.assertFalse(r["production_enabled"])
         self.assertNotIn("xuid",r)
         self.assertNotIn("achievements",r)
+    def test_unlocked_only(self):
+        f=fixture()
+        rows=f[PATH]["content"]["achievements"]
+        rows[0].update(name="Chapter done",description="Completed a chapter")
+        rows[1].update(name="secret spoiler",description="unearned")
+        r=discover(get_fixture(f),include_unlocked=True)
+        self.assertEqual(r["unlocked_achievements"],[{"id":"a","name":"Chapter done","description":"Completed a chapter"}])
+        self.assertNotIn("secret spoiler",str(r))
+        self.assertNotIn("xuid",r)
+    def test_pinned_identity_rejects_other_title(self):
+        with self.assertRaisesRegex(SyncError,"pilot_identity_changed"):
+            discover(get_fixture(fixture()),pin_identity=True)
     def test_wrong_game(self):
         f=fixture()
         f[PATH]["content"]["achievements"][0]["titleAssociations"][0]["name"]="Grand Theft Auto V"
