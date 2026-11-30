@@ -1,0 +1,194 @@
+{
+  "coordinate_system": "gtadb-1024",
+  "transform": {
+    "sx": 1,
+    "sy": 1,
+    "tx": 0,
+    "ty": 0
+  },
+  "geometry_source": "Open GTA 6 Map",
+  "license": "CC BY 4.0",
+  "note": "Identity transform verified: each atlas label lies inside the bounding box of catalogue points for that area. No Rockstar or MyGTA6Map imagery was traced.",
+  "controls": [
+    {
+      "name": "Vice City",
+      "label": {
+        "x": 503.9,
+        "y": 489.7
+      },
+      "n": 1125,
+      "centroid": {
+        "x": 480.192,
+        "y": 509.297
+      },
+      "bbox": {
+        "minX": 378.2,
+        "maxX": 534.5,
+        "minY": 422.2,
+        "maxY": 602.6
+      }
+    },
+    {
+      "name": "Vice Beach",
+      "label": {
+        "x": 558.6,
+        "y": 485.3
+      },
+      "n": 408,
+      "centroid": {
+        "x": 564.373,
+        "y": 477.293
+      },
+      "bbox": {
+        "minX": 522.7,
+        "maxX": 581.1,
+        "minY": 410.4,
+        "maxY": 527.6
+      }
+    },
+    {
+      "name": "Gloriana Key",
+      "label": {
+        "x": 533.3,
+        "y": 557
+      },
+      "n": 26,
+      "centroid": {
+        "x": 529.32,
+        "y": 570.37
+      },
+      "bbox": {
+        "minX": 513.9,
+        "maxX": 548.8,
+        "minY": 542.6,
+        "maxY": 588.5
+      }
+    },
+    {
+      "name": "Hamlet",
+      "label": {
+        "x": 421.4,
+        "y": 610.6
+      },
+      "n": 136,
+      "centroid": {
+        "x": 427.924,
+        "y": 615.074
+      },
+      "bbox": {
+        "minX": 399.7,
+        "maxX": 458,
+        "minY": 584.9,
+        "maxY": 642.1
+      }
+    },
+    {
+      "name": "Capri",
+      "label": {
+        "x": 289.3,
+        "y": 506.8
+      },
+      "n": 148,
+      "centroid": {
+        "x": 302.157,
+        "y": 508.333
+      },
+      "bbox": {
+        "minX": 282.5,
+        "maxX": 327.8,
+        "minY": 478.9375,
+        "maxY": 550
+      }
+    },
+    {
+      "name": "Key Lento",
+      "label": {
+        "x": 437,
+        "y": 700.4
+      },
+      "n": 232,
+      "centroid": {
+        "x": 433.564,
+        "y": 695.04
+      },
+      "bbox": {
+        "minX": 393.5,
+        "maxX": 466.4,
+        "minY": 655.6,
+        "maxY": 736.7
+      }
+    },
+    {
+      "name": "Watson Bay",
+      "label": {
+        "x": 358.9,
+        "y": 619.5
+      },
+      "n": 88,
+      "centroid": {
+        "x": 365.053,
+        "y": 603.648
+      },
+      "bbox": {
+        "minX": 318.1,
+        "maxX": 394.9,
+        "minY": 572.7,
+        "maxY": 629.5
+      }
+    },
+    {
+      "name": "Port Gellhorn",
+      "label": {
+        "x": 305.8,
+        "y": 379.8
+      },
+      "n": 297,
+      "centroid": {
+        "x": 311.363,
+        "y": 393.792
+      },
+      "bbox": {
+        "minX": 263.82608,
+        "maxX": 348,
+        "minY": 343.4,
+        "maxY": 446.8
+      }
+    },
+    {
+      "name": "Ambrosia",
+      "label": {
+        "x": 415.8,
+        "y": 380.8
+      },
+      "n": 129,
+      "centroid": {
+        "x": 423.871,
+        "y": 387.533
+      },
+      "bbox": {
+        "minX": 364.7,
+        "maxX": 462.8,
+        "minY": 345,
+        "maxY": 445.9
+      }
+    },
+    {
+      "name": "Waning Sands",
+      "label": {
+        "x": 503.1,
+        "y": 387.4
+      },
+      "n": 77,
+      "centroid": {
+        "x": 507.704,
+        "y": 389.172
+      },
+      "bbox": {
+        "minX": 472.3,
+        "maxX": 532.5,
+        "minY": 360.4,
+        "maxY": 416.8
+      }
+    }
+  ]
+}
