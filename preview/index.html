@@ -188,11 +188,9 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-/* —— Accueil = carte —— */
-body:has(#view-home:not([hidden])){background:#041018}
-body:has(#view-home:not([hidden])) .shell,
+/* Carte indépendante de l’accueil */
+body:has(#view-map:not([hidden])){background:#041018}
 body:has(#view-map:not([hidden])) .shell{max-width:none;width:100%;padding:0;margin:0}
-body:has(#view-home:not([hidden])) > .shell > header,
 body:has(#view-map:not([hidden])) > .shell > header,
 body:has(#view-catalog:not([hidden])) > .shell > header,
 body:has(#view-detail:not([hidden])) > .shell > header{display:none}
@@ -344,6 +342,13 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 </header>
 <main>
 <section class="view" id="view-home">
+ <div class="card coverage-card"><div><strong>Ma progression</strong><p id="dashboard-progress" aria-live="polite">— / —</p></div><div style="flex:1"><progress id="dashboard-progress-bar" max="100" value="0" style="width:100%;accent-color:var(--pink)"></progress></div></div>
+ <div class="home-categories" id="home-categories">
+  <button class="home-category" type="button" data-category="vehicles" data-kind="vehicles" style="--art:url(art-vehicles.webp)" aria-label="Véhicules"><span class="badge" aria-hidden="true">✓</span><strong>Véhicules</strong><span data-count-for="vehicles">Catalogue</span></button><button class="home-category" type="button" data-category="weapons" data-kind="weapons" style="--art:url(art-weapons.webp)" aria-label="Armes"><span class="badge" aria-hidden="true">✓</span><strong>Armes</strong><span data-count-for="weapons">Catalogue</span></button><button class="home-category" type="button" data-category="collectibles" data-kind="collection" style="--art:url(art-collection.webp)" aria-label="Collections"><span class="badge" aria-hidden="true">✓</span><strong>Collections</strong><span data-count-for="collection">Catalogue</span></button><button class="home-category" type="button" data-category="atm" data-kind="money" style="--art:url(art-money.webp)" aria-label="Argent"><span class="badge" aria-hidden="true">✓</span><strong>Argent</strong><span data-count-for="money">Catalogue</span></button><button class="home-category" type="button" data-category="secrets" data-kind="secrets" style="--art:url(art-secrets.webp)" aria-label="Secrets"><span class="badge" aria-hidden="true">✓</span><strong>Secrets</strong><span data-count-for="secrets">Catalogue</span></button><button class="home-category" type="button" data-category="activities" data-kind="activities" style="--art:url(art-activities.webp)" aria-label="Activités"><span class="badge" aria-hidden="true">✓</span><strong>Activités</strong><span data-count-for="activities">Catalogue</span></button>
+ </div>
+ <button class="home-shortcut" type="button" data-view="map">Explorer la carte · Autour de moi</button>
+</section>
+<section class="view" id="view-map" hidden>
  <div class="home-stage" id="home-stage">
   <div class="home-banner" id="home-banner">
    <button class="brand-hit" type="button" id="banner-brand" aria-label="Afficher le bandeau illustré"><svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fa4ba7" d="M17 46C19 32 23 21 28 14C23 24 23 37 22 46ZM28 14C17 4 8 6 1 15C10 11 18 12 28 14ZM28 14C17 0 9 0 5 5C15 4 22 9 28 14ZM28 14C24 1 30 0 35 2C30 6 29 10 28 14ZM28 14C35 2 44 5 48 10C38 8 34 11 28 14ZM28 14C40 11 46 17 47 23C39 18 34 16 28 14ZM28 14C36 20 37 29 34 35C33 25 30 19 28 14ZM28 14C15 15 10 24 9 31C16 23 22 18 28 14Z"/></svg>
@@ -375,9 +380,6 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 </section>
 <section class="view" id="view-catalog" hidden>
  <div class="section-title"><div><h2>Catalogue</h2><p id="catalog-subtitle"></p></div></div>
- <div class="home-categories" id="home-categories">
-  <button class="home-category" type="button" data-category="vehicles" data-kind="vehicles" style="--art:url(art-vehicles.webp)" aria-label="Véhicules"><span class="badge" aria-hidden="true">✓</span><strong>Véhicules</strong><span data-count-for="vehicles">Catalogue</span></button><button class="home-category" type="button" data-category="weapons" data-kind="weapons" style="--art:url(art-weapons.webp)" aria-label="Armes"><span class="badge" aria-hidden="true">✓</span><strong>Armes</strong><span data-count-for="weapons">Catalogue</span></button><button class="home-category" type="button" data-category="collectibles" data-kind="collection" style="--art:url(art-collection.webp)" aria-label="Collections"><span class="badge" aria-hidden="true">✓</span><strong>Collections</strong><span data-count-for="collection">Catalogue</span></button><button class="home-category" type="button" data-category="atm" data-kind="money" style="--art:url(art-money.webp)" aria-label="Argent"><span class="badge" aria-hidden="true">✓</span><strong>Argent</strong><span data-count-for="money">Catalogue</span></button><button class="home-category" type="button" data-category="secrets" data-kind="secrets" style="--art:url(art-secrets.webp)" aria-label="Secrets"><span class="badge" aria-hidden="true">✓</span><strong>Secrets</strong><span data-count-for="secrets">Catalogue</span></button><button class="home-category" type="button" data-category="activities" data-kind="activities" style="--art:url(art-activities.webp)" aria-label="Activités"><span class="badge" aria-hidden="true">✓</span><strong>Activités</strong><span data-count-for="activities">Catalogue</span></button>
- </div>
  <div class="catalog-toolbar">
   <input class="catalog-search" id="catalog-search" type="search" placeholder="Rechercher un lieu, une arme, un véhicule…" autocomplete="off">
   <div class="catalog-chips" id="catalog-chips" role="tablist" aria-label="Filtrer le catalogue"></div>
@@ -478,7 +480,7 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 <nav class="nav" aria-label="Navigation principale">
  <button type="button" data-view="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>Accueil</button>
  <button type="button" data-view="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Catalogue</button>
- <button type="button" data-view="nearby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Autour de moi</button>
+ <button type="button" data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Carte</button>
  <button type="button" data-view="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="10" width="3" height="6" rx="0.5"/><rect x="12" y="7" width="3" height="9" rx="0.5"/><rect x="17" y="12" width="3" height="4" rx="0.5"/></svg>Progression</button>
  <button type="button" data-view="part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5"/></svg>Profil</button>
 </nav>
