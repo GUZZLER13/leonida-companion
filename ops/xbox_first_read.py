@@ -50,7 +50,7 @@ def main():
     if not sys.stdin.isatty():
         print("Interactive terminal required.");return 1
     print("Read-only OpenXBL diagnostic: your own account, GTA VI only. No keys or account identifiers saved.")
-    if input("I consent to querying my own account and have reviewed https://xbl.io/agreement (type YES): ")!="YES":
+    if input("I consent to querying my own account and have reviewed https://xbl.io/agreement (type YES): ").strip().upper()!="YES":
         print("Cancelled.");return 1
     try:
         with warnings.catch_warnings():

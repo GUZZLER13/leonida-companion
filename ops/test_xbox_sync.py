@@ -1,6 +1,9 @@
 import datetime as dt
 import unittest
-from xbox_sync import collect, proposals, SyncError
+import io
+import urllib.error
+from unittest.mock import patch
+from xbox_sync import collect, proposals, SyncError, transport, USER_AGENT
 
 XUID="123456789"
 TITLE="12345"
@@ -17,6 +20,19 @@ def run(replies, **kw):
     return collect(get_fixture({"/v2/account":ACCOUNT,**replies}),expected_xuid=XUID,
                    reviewed_title=kw.get("title",CONFIG),consent=kw.get("consent",True))
 class Tests(unittest.TestCase):
+    def test_http_error_reports_stage_without_secrets(self):
+        with patch("xbox_sync.urllib.request.build_opener") as build:
+            opener = build.return_value
+            opener.open.side_effect = urllib.error.HTTPError(
+                "https://api.xbl.io/v2/account", 403, "Forbidden", {}, io.BytesIO(b"error code: 1010"))
+            with self.assertRaisesRegex(SyncError,"account: HTTP 403 cloudflare_client_1010"):
+                transport("test-key")("/v2/account")
+            request = opener.open.call_args.args[0]
+            self.assertEqual(request.get_header("User-agent"), USER_AGENT)
+            opener.open.side_effect = urllib.error.HTTPError(
+                "https://api.xbl.io/v2/marketplace/titleid/9NL3WWNZLZZN", 401, "Unauthorized", {}, io.BytesIO(b"test-key"))
+            with self.assertRaisesRegex(SyncError,"marketplace: HTTP 401 authorization_required"):
+                transport("test-key")("/v2/marketplace/titleid/9NL3WWNZLZZN")
     def test_pagination_and_minimization(self):
         snap=run({PATH:page([("a","Achieved")],"next"),PATH+"?continuationToken=next":page([("b","InProgress")])})
         self.assertEqual(snap["achievements"],{"a":"Achieved","b":"InProgress"})

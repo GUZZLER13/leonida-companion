@@ -10,6 +10,7 @@ import urllib.parse
 import urllib.request
 
 BASE = "https://api.xbl.io"
+USER_AGENT = "Leonida-Companion/0.1 (Xbox read-only diagnostic; https://github.com/GUZZLER13/leonida-companion)"
 MAX_BODY = 2_000_000
 MAX_PAGES = 10
 MAX_ROWS = 1000
@@ -42,7 +43,8 @@ def transport(key):
             r"/v2/achievements/title/[1-9][0-9]{0,19}(?:\?continuationToken=[A-Za-z0-9_.~%=-]{1,8192})?", path),
             "unapproved_endpoint")
         req = urllib.request.Request(BASE + path, headers={
-            "X-Authorization": key, "Accept": "application/json", "Accept-Language": "en-US"
+            "X-Authorization": key, "Accept": "application/json", "Accept-Language": "en-US",
+            "User-Agent": USER_AGENT
         }, method="GET")
         try:
             with opener.open(req, timeout=12) as response:
@@ -52,7 +54,16 @@ def transport(key):
                 return json.loads(data)
         except urllib.error.HTTPError as exc:
             # Never expose response body, URLs, credentials or upstream errors.
-            raise SyncError({401:"authorization_required",403:"access_denied",429:"rate_limited"}.get(exc.code,"provider_error")) from None
+            stage = ("account" if path == "/v2/account" else "marketplace" if path.startswith("/v2/marketplace/") else "achievements")
+            code = {401:"authorization_required",403:"access_denied",429:"rate_limited"}.get(exc.code,"provider_error")
+            if exc.code == 403:
+                try:
+                    body = exc.read(128).decode("ascii", "replace").strip()
+                    if body == "error code: 1010":
+                        code = "cloudflare_client_1010"
+                except OSError:
+                    pass
+            raise SyncError(f"{stage}: HTTP {exc.code} {code}") from None
         except (OSError, ValueError):
             raise SyncError("provider_unavailable") from None
     return get
