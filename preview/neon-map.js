@@ -1,5 +1,6 @@
 /* LEONIDA neon map renderer.
- * Visual design (palette, glow, typography, zoom staging) is original to LEONIDA.
+ * Visual design (palette, glow, typography, zoom staging) is original to LEONIDA,
+ * matched to the LEONIDA accueil/carte mockups: teal water, green land, lime coast, silver roads.
  * Coast, road and label coordinates come from the already attributed
  * Open GTA 6 Map atlas (CC BY 4.0), in the same gtadb-1024 space as the
  * catalogues. No Rockstar or MyGTA6Map imagery is copied or traced.
@@ -14,49 +15,49 @@
   ]);
   const palettes = {
     dark: {
-      sea: ["#070314", "#0b0520", "#12082c"],
-      shallow: "#1a2858",
-      land: ["#1a1028", "#221436", "#2a1844"],
-      park: "#14251f",
-      urban: "#2b1a3c",
-      paved: "#3a2850",
-      building: "#4a3060",
-      sand: "#3a2a28",
-      coast: ["#fa4ba766", "#ff2d8f", "#55ddcf"],
-      shore: "#f7b0d8",
-      casing: "#0a0614",
-      minor: "#5a4068",
-      street: "#c9b4e0",
-      main: "#e8c278",
-      highway: "#fa4ba7",
-      label: "#f7f2fb",
-      halo: "#1a0a28"
+      sea: ["#001018", "#002536", "#003848"],
+      shallow: "#0a6e7c",
+      land: ["#2a5a28", "#3a6e30", "#2d5528"],
+      park: "#4a8a32",
+      urban: "#6e6a72",
+      paved: "#7c7880",
+      building: "#8a8490",
+      sand: "#8a7a58",
+      coast: ["#1ee08a55", "#5CFF9A", "#c8ffe0"],
+      shore: "#9affc8",
+      casing: "#0a1810",
+      minor: "#8a9088",
+      street: "#d0cec8",
+      main: "#e8e6e0",
+      highway: "#f6f4ee",
+      label: "#f4fff8",
+      halo: "#0a1a14"
     },
     light: {
-      sea: ["#d8cce8", "#c8b8e0", "#b8a4d4"],
-      shallow: "#9ec4d8",
-      land: ["#efe6f6", "#e4d6f0", "#d8c6e8"],
-      park: "#c5ddd0",
-      urban: "#d9c8e4",
-      paved: "#c8b6d4",
-      building: "#b49ac4",
-      sand: "#ebd8c4",
-      coast: ["#fa4ba788", "#c2185b", "#128a80"],
-      shore: "#8a2060",
-      casing: "#efe6f6",
-      minor: "#8a7080",
-      street: "#5a4068",
-      main: "#9a7010",
-      highway: "#c2185b",
-      label: "#1a0a20",
-      halo: "#f4eef8"
+      sea: ["#c8e4e8", "#b4d8de", "#9eccd4"],
+      shallow: "#7ec8d0",
+      land: ["#c5deb0", "#b4d49a", "#a8c890"],
+      park: "#9ccc70",
+      urban: "#c8c4c8",
+      paved: "#b8b4b8",
+      building: "#a8a2aa",
+      sand: "#e0d4b0",
+      coast: ["#1aa86a66", "#1e9a58", "#0a5a40"],
+      shore: "#0a6a48",
+      casing: "#e8f0e4",
+      minor: "#8a9088",
+      street: "#4a4e4a",
+      main: "#2a2e2a",
+      highway: "#1a1e1a",
+      label: "#102018",
+      halo: "#f4faf4"
     }
   };
   const roads = [
-    { kind: "minor", min: 2.2, full: 5, width: .38, cap: 1.4, casing: .5 },
-    { kind: "street", min: .7, full: 2.2, width: .52, cap: 2.1, casing: .65 },
-    { kind: "main", min: 0.18, full: .8, width: .88, cap: 3.0, casing: .8 },
-    { kind: "highway", min: 0, full: .4, width: 1.2, cap: 4.2, casing: 1.1 }
+    { kind: "minor", min: 2.0, full: 4.5, width: .42, cap: 1.6, casing: .45 },
+    { kind: "street", min: .55, full: 1.8, width: .62, cap: 2.4, casing: .55 },
+    { kind: "main", min: 0.12, full: .7, width: 1.05, cap: 3.4, casing: .75 },
+    { kind: "highway", min: 0, full: .35, width: 1.45, cap: 4.6, casing: 1.0 }
   ];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const winding = new WeakMap();
@@ -126,7 +127,7 @@
     if (scale >= .35) fillAreas(detail.shallow || [], style.shallow);
     ctx.beginPath();
     for (const area of atlas.land) if (visible(area)) trace(area[4], true);
-    const bloom = clamp(Math.sqrt(scale) * 3.4, 2.4, 8);
+    const bloom = clamp(Math.sqrt(scale) * 4.2, 3.2, 11);
     ctx.strokeStyle = style.coast[0]; ctx.lineWidth = bloom; ctx.stroke();
     ctx.strokeStyle = style.coast[1]; ctx.lineWidth = bloom * .45; ctx.stroke();
     if (scale >= .8) { ctx.strokeStyle = style.coast[2]; ctx.lineWidth = Math.max(1, bloom * .18); ctx.stroke(); }
@@ -151,7 +152,7 @@
         ctx.beginPath();
         for (const road of atlas.roads[spec.kind] || []) if (visible(road)) trace(road[4]);
         if (pass === "glow") {
-          ctx.globalAlpha = .35 * paint.opacity;
+          ctx.globalAlpha = (spec.kind === "highway" ? .22 : .18) * paint.opacity;
           ctx.strokeStyle = style[spec.kind];
           ctx.lineWidth = paint.width * 2.6;
         } else {
@@ -165,7 +166,7 @@
     ctx.globalAlpha = 1;
     drawLabels(ctx, atlas, view, width, height, theme);
     const vig = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * .35, width / 2, height / 2, Math.max(width, height) * .72);
-    vig.addColorStop(0, "#0000"); vig.addColorStop(1, theme === "light" ? "#1a0a2014" : "#05010aaa");
+    vig.addColorStop(0, "#0000"); vig.addColorStop(1, theme === "light" ? "#0a201814" : "#000c12aa");
     ctx.fillStyle = vig; ctx.fillRect(0, 0, width, height);
     ctx.restore();
   }
@@ -188,7 +189,7 @@
       placed.push({ x, y, w: tw });
       ctx.lineWidth = isMajor ? 5 : 3;
       ctx.strokeText(p.name, x, y);
-      if (isMajor) { ctx.fillStyle = style.highway; ctx.fillText(p.name, x, y); ctx.fillStyle = style.label; }
+      if (isMajor) { ctx.fillStyle = style.shore; ctx.fillText(p.name, x, y); ctx.fillStyle = style.label; }
       else ctx.fillText(p.name, x, y);
     }
     ctx.restore();
