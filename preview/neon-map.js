@@ -246,7 +246,48 @@
     if (scale < 4) return 18;
     return 0;
   }
-  const api = { draw, calibrate, cluster, clusterCell, world, TRANSFORM, CONTROL_NAMES, palettes };
+
+  function drawMarker(ctx, kind, x, y, r, color, on) {
+    const fill = on ? "#00e58a" : (color || "#618db6");
+    const radius = Math.max(7, r || 8);
+    ctx.beginPath(); ctx.arc(x, y, radius + 3, 0, Math.PI * 2); ctx.fillStyle = fill + "44"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.globalAlpha = on ? 0.6 : 0.95; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(radius / 8, radius / 8);
+    ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff"; ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (kind === "vehicles") {
+      ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(-3.5, -2.2); ctx.lineTo(3.2, -2.2); ctx.lineTo(5, 1); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-2.6, 2.2, 1.3, 0, Math.PI * 2); ctx.arc(2.6, 2.2, 1.3, 0, Math.PI * 2); ctx.stroke();
+    } else if (kind === "weapons") {
+      ctx.beginPath(); ctx.moveTo(-4.5, 2.2); ctx.lineTo(4.8, -2.4); ctx.moveTo(1.6, -2.8); ctx.lineTo(5.2, -1.2); ctx.moveTo(-1.2, 0.2); ctx.lineTo(0.6, 2.6); ctx.stroke();
+    } else if (kind === "collection") {
+      ctx.beginPath(); ctx.moveTo(0, -4.6); ctx.lineTo(4, 0); ctx.lineTo(0, 4.6); ctx.lineTo(-4, 0); ctx.closePath(); ctx.stroke();
+    } else if (kind === "money") {
+      ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.lineTo(0, 2.6); ctx.moveTo(-1.8, -1.2); ctx.quadraticCurveTo(0, -2.4, 1.8, -0.8); ctx.moveTo(-1.8, 0.8); ctx.quadraticCurveTo(0, 2.4, 1.8, 1.2); ctx.stroke();
+    } else if (kind === "secrets") {
+      ctx.beginPath(); ctx.arc(0, -1.2, 2.2, Math.PI, 0); ctx.lineTo(2.2, 3.2); ctx.lineTo(-2.2, 3.2); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 1.4, 0.7, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === "activities") {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; const b = a + Math.PI / 5; ctx.lineTo(Math.cos(a) * 4.2, Math.sin(a) * 4.2); ctx.lineTo(Math.cos(b) * 1.7, Math.sin(b) * 1.7); }
+      ctx.closePath(); ctx.stroke();
+    } else if (kind === "transport") {
+      ctx.beginPath(); ctx.moveTo(-4.6, 0); ctx.lineTo(3.2, 0); ctx.lineTo(1.2, -2.4); ctx.moveTo(3.2, 0); ctx.lineTo(1.2, 2.4); ctx.stroke();
+    } else if (kind === "explore") {
+      ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.moveTo(0, -3.6); ctx.lineTo(0, 3.6); ctx.moveTo(-3.6, 0); ctx.lineTo(3.6, 0); ctx.stroke();
+    } else if (kind === "geography") {
+      ctx.beginPath(); ctx.moveTo(-4.6, 2.8); ctx.lineTo(-1.4, -3.2); ctx.lineTo(0.6, 0.4); ctx.lineTo(2.2, -1.8); ctx.lineTo(4.6, 2.8); ctx.closePath(); ctx.stroke();
+    } else if (kind === "services" || kind === "lodging" || kind === "buildings" || kind === "public") {
+      ctx.beginPath(); ctx.moveTo(0, -4.2); ctx.lineTo(4, -0.6); ctx.lineTo(4, 3.6); ctx.lineTo(-4, 3.6); ctx.lineTo(-4, -0.6); ctx.closePath(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(0, -3.2); ctx.lineTo(2.4, 3); ctx.lineTo(0, 1.6); ctx.lineTo(-2.4, 3); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  const api = { draw, calibrate, cluster, clusterCell, drawMarker, world, TRANSFORM, CONTROL_NAMES, palettes };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LeonidaNeon = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

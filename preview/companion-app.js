@@ -16,7 +16,6 @@
  const RADII=[8,25,75,200,1500];
  const PAGE=60;
  const MEDIA_PATH=/^media\/[a-f0-9]{64}\.webp$/;
- const PILL_ORDER=["","secrets","weapons","collectibles","activities","vehicles","atm"];
  const COLORS={money:"#e5b63f",vehicles:"#d52b8f",weapons:"#ef8936",collection:"#28b9d4",secrets:"#a660e7",activities:"#22bfa1",missions:"#e6c957",explore:"#4d96e9",services:"#618db6",transport:"#37b5c7",geography:"#679ac7"};
  const M=()=>window.LeonidaMap, N=()=>window.LeonidaNearby, G=()=>window.LeonidaGeography, P=()=>window.LeonidaPersonal;
  const empty=()=>({version:1,profile:{platform:"Xbox Series X|S",gamertag:"",chapter:0,saveName:"Ma partie principale",cutter:false,jammer:false,vault:false},goals:[],theme:"dark",mapStyle:"neon"});
@@ -71,8 +70,6 @@
   return ok;
  }
  function legacy(){let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith("leonida-")&&k!==KEY)}catch{}let completed=0;for(const k of keys){try{const v=JSON.parse(localStorage.getItem(k));for(const x of Object.values(v?.state?.progress||{}))if(x?.value===true)completed++;if(Array.isArray(v?.completed))completed=Math.max(completed,v.completed.length)}catch{}}return{keys,completed}}
- function mapUrl(){const u=new URL("https://mygta6map.com/embed/map/");u.searchParams.set("lang",$("map-language").value);u.searchParams.set("theme",state.theme==="light"?"light":"dark");u.searchParams.set("ui","full");u.searchParams.set("title","LEONIDA · Carte de Leonida");const cat=$("map-category").value;if(cat)u.searchParams.set("cat",cat);return u.href}
- function loadMap(){const f=$("reference-map");if(!f)return;const next=mapUrl();if(f.dataset.src!==next){f.dataset.src=next;f.src=next}syncRefPills()}
  function mergedPoints(){
   if(N()&&N().mergeCatalogs){
    try{return N().mergeCatalogs(catalogPoints,landmarkPoints).points||catalogPoints}catch{}
@@ -122,11 +119,10 @@
   document.querySelectorAll("nav [data-view]").forEach(b=>{
    b.setAttribute("aria-current",String(nearbyOpen?b.dataset.view==="nearby":b.dataset.view===name));
   });
-  if(name==="map")loadMap();
   if(name==="catalog")renderCatalog();
   if(name==="home"){schedule();renderAround();renderFilterPills();renderRadii()}
   if(name==="detail")renderDetail(detailPoint);
-  if(name!=="map"&&name!=="detail")render();
+  if(name!=="detail")render();
   try{if(name==="catalog"||name==="part"||name==="goals")window.scrollTo({top:0,behavior:"instant"})}catch{}
  }
 
@@ -190,23 +186,18 @@
   if(!Neon||!geography||!Array.isArray(geography.labels)||!mergedPoints().length)return;
   const report=Neon.calibrate(geography.labels,mergedPoints().filter(validPoint));
   calibrationOk=report.ok===true;
-  if(!calibrationOk){state.mapStyle="atlas";atlasFrame=null}
+  if(!calibrationOk)atlasFrame=null;
   syncStyleToggle();
  }
  function loadGeography(){
   fetch("/geography.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("geography");return r.json()}).then(d=>{
    if(d.version!==1||!Array.isArray(d.land)||!d.roads)throw Error("geography");
    geography=d;verifyCalibration();if(mapPosition)focus(mapPosition);else overview();schedule();
-  }).catch(()=>{state.mapStyle="atlas";syncStyleToggle();schedule()});
+  }).catch(()=>{syncStyleToggle();schedule()});
  }
  function syncStyleToggle(){
-  const b=$("map-style-toggle");if(!b)return;
-  const neon=state.mapStyle==="neon"&&calibrationOk;
-  b.setAttribute("aria-pressed",String(neon));
-  b.title=neon?"Carte néon LEONIDA — toucher pour l’atlas de repli":"Atlas de repli — toucher pour la carte néon LEONIDA (si le recaleage est validé)";
-  b.textContent=neon?"N":"A";
   const attr=$("map-attrib");
-  if(attr)attr.textContent=neon?"Néon LEONIDA · géométrie Open GTA 6 Map (CC BY 4.0)":"Atlas de repli · géométrie Open GTA 6 Map (CC BY 4.0)";
+  if(attr)attr.textContent="Néon LEONIDA · géométrie Open GTA 6 Map (CC BY 4.0)";
  }
 
  function renderCoverage(){
@@ -315,15 +306,22 @@
   const sheet=$("around-sheet");if(sheet&&sheet.dataset.snap==="peek")sheet.dataset.snap="mid";
   renderAround();schedule();
  }
+ function mediaFor(pt){
+  if(!pt)return null;
+  for(const id of [pt.id,...(pt.aliasIds||[])]){if(mediaById[id])return mediaById[id]}
+  return null;
+ }
  function thumbFor(pt,large){
-  const media=mediaById[pt.id];
+  const media=mediaFor(pt);
   if(media){
-   const img=document.createElement("img");img.className=large?"detail-photo":"catalog-thumb";img.src=large?(media.image||media.thumb):media.thumb;img.alt=media.caption||"";
+   const img=document.createElement("img");img.className=large?"detail-photo":"catalog-thumb";img.src=large?(media.image||media.thumb):media.thumb;img.alt=media.caption||pt.name||"";
    if(media.attribution)img.title=media.attribution;
    return img;
   }
-  const ph=document.createElement("div");ph.className=(large?"detail-photo ":"")+"catalog-thumb placeholder";ph.setAttribute("aria-hidden","true");
-  ph.textContent=(KIND_LABELS[pt.kind]||pt.label||"•").slice(0,3);
+  const ph=document.createElement("div");ph.className=(large?"detail-photo ":"")+"catalog-thumb placeholder";
+  ph.setAttribute("role","img");ph.setAttribute("aria-label","Pas de photo");
+  const badge=document.createElement("span");badge.className="no-photo-badge";badge.textContent="Pas de photo";
+  ph.append(badge);
   return ph;
  }
  function subtitleFor(pt){
@@ -484,7 +482,7 @@
   }
   gridWrap.append(gh,grid);
   const cred=document.createElement("div");cred.className="detail-credits";
-  const media=mediaById[pt.id];
+  const media=mediaFor(pt);
   if(media){
    cred.append(document.createTextNode([media.caption,media.attribution,media.license].filter(Boolean).join(" · ")));
    if(media.source){try{const u=new URL(media.source);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=" Source";cred.append(a)}}catch{}}
@@ -513,26 +511,32 @@
  function zoom(f,x,y){if(!M())return;const [w,h]=size();view=M().constrain(M().zoomAt(view,w,h,x??w/2,y??h/2,f,Math.min(w,h)/1200,64),w,h);schedule()}
  function local(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
  function activeRenderer(){
-  if(state.mapStyle==="neon"&&calibrationOk&&window.LeonidaNeon)return window.LeonidaNeon;
+  if(window.LeonidaNeon)return window.LeonidaNeon;
   return G();
  }
  function drawAtlas(w,h,ratio){
-  if(!geography||!G())return false;
+  if(!geography)return false;
   const renderer=activeRenderer();if(!renderer||!renderer.draw)return false;
-  const theme=state.theme==="light"?"light":"dark",pad=72,styleId=renderer===window.LeonidaNeon?"neon":"atlas";
+  const theme=state.theme==="light"?"light":"dark",pad=72,styleId=renderer===window.LeonidaNeon?"neon":"vector";
   let frame=atlasFrame;
   const matching=frame&&frame.atlas===geography&&frame.theme===theme&&frame.styleId===styleId&&frame.dpr===ratio&&frame.viewportW===w&&frame.viewportH===h;
   const exact=matching&&frame.x===view.x&&frame.y===view.y&&frame.scale===view.scale;
-  let transform=matching&&G().rasterTransform?G().rasterTransform(frame,view,w,h):null;
+  let transform=matching&&G()&&G().rasterTransform?G().rasterTransform(frame,view,w,h):null;
   const preview=transform&&transform.covered&&transform.ratio>=.8&&transform.ratio<=1.65&&!atlasRefine;
   if(!exact&&!preview){
    clearTimeout(atlasSettle);atlasSettle=null;atlasRefine=false;
    const width=w+pad*2,height=h+pad*2,bitmap=frame?.bitmap||document.createElement("canvas");
    bitmap.width=Math.round(width*ratio);bitmap.height=Math.round(height*ratio);
-   const target=bitmap.getContext("2d");target.setTransform(ratio,0,0,ratio,0,0);
-   renderer.draw(target,geography,view,width,height,theme);
+   const target=bitmap.getContext("2d");if(!target)return false;
+   target.setTransform(ratio,0,0,ratio,0,0);
+   try{renderer.draw(target,geography,view,width,height,theme)}
+   catch(err){
+    if(renderer!==G()&&G()&&G().draw){
+     try{G().draw(target,geography,view,width,height,theme)}catch{return false}
+    }else return false;
+   }
    atlasFrame=frame={atlas:geography,theme,styleId,dpr:ratio,viewportW:w,viewportH:h,bitmap,width,height,...view};
-   transform=G().rasterTransform(frame,view,w,h);
+   transform=G()&&G().rasterTransform?G().rasterTransform(frame,view,w,h):{x: -72, y: -72, w: width, h: height, covered:true, ratio:1};
   }else if(!exact){
    clearTimeout(atlasSettle);
    atlasSettle=setTimeout(()=>{atlasRefine=true;atlasSettle=null;schedule()},120);
@@ -562,10 +566,13 @@
     ctx.fillText(String(g.count),g.x,g.y);
     markerHits.push({x:g.x,y:g.y,r:r+8,type:"cluster",cx:g.cx,cy:g.cy,count:g.count,points:g.points});
    }else{
-    const p=g.point,a={x:g.x,y:g.y},color=COLORS[p.kind]||"#618db6",r=mapPosition&&Math.hypot(p.x-mapPosition.x,p.y-mapPosition.y)<=aroundRadius?7:5,on=done.has(p.id);
-    ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);
-    ctx.fillStyle=on?"#00e58a":color;ctx.globalAlpha=on?.55:.9;ctx.fill();ctx.globalAlpha=1;
-    ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke();
+    const p=g.point,a={x:g.x,y:g.y},color=COLORS[p.kind]||"#618db6",r=mapPosition&&Math.hypot(p.x-mapPosition.x,p.y-mapPosition.y)<=aroundRadius?10:8,on=done.has(p.id);
+    if(window.LeonidaNeon&&window.LeonidaNeon.drawMarker)window.LeonidaNeon.drawMarker(ctx,p.kind,a.x,a.y,r,color,on);
+    else{
+     ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);
+     ctx.fillStyle=on?"#00e58a":color;ctx.globalAlpha=on?.55:.9;ctx.fill();ctx.globalAlpha=1;
+     ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke();
+    }
     markerHits.push({x:a.x,y:a.y,r:r+8,type:"point",point:p});
    }
   }
@@ -575,6 +582,24 @@
    ctx.strokeStyle="#fa4ba788";ctx.lineWidth=2;if(aroundRadius!==1500)ctx.stroke();
    ctx.beginPath();ctx.arc(a.x,a.y,9,0,Math.PI*2);ctx.fillStyle="#fa4ba7";ctx.fill();
    ctx.beginPath();ctx.arc(a.x,a.y,4,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+  }
+ }
+ function draw(){
+  if(!canvas||!ctx||!M())return;
+  const [w,h]=size();if(!w||!h)return;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.fillStyle="#070314";ctx.fillRect(0,0,w,h);
+  try{
+   if(!drawAtlas(w,h,ratio)&&!geography){
+    ctx.fillStyle="#d4d7e3";ctx.font="14px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("Chargement de la carte…",w/2,h/2);
+   }
+   drawMarkers(w,h);
+  }catch(err){
+   ctx.fillStyle="#d4d7e3";ctx.font="13px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText("La carte n’a pas pu être dessinée.",w/2,h/2);
   }
  }
  function hitMarker(x,y){
@@ -610,35 +635,12 @@
   });
   canvas.addEventListener("pointercancel",e=>{pointers.delete(e.pointerId);starts.delete(e.pointerId);dragged=true});
   canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-Math.max(-500,Math.min(500,e.deltaY))*.0015),...local(e))},{passive:false});
-  new ResizeObserver(()=>schedule()).observe(canvas);
- }
-
- function mapFilterRows(){
-  const sel=$("map-category");if(!sel)return[];
-  const byValue=Object.create(null);
-  for(const o of sel.options)byValue[o.value]={value:o.value,label:o.value?o.textContent:"Tous"};
-  const rows=[];
-  for(const v of PILL_ORDER)if(byValue[v])rows.push(byValue[v]);
-  for(const o of sel.options)if(!PILL_ORDER.includes(o.value))rows.push({value:o.value,label:o.textContent});
-  return rows;
- }
- function renderMapPills(){
-  const bar=$("map-pills");if(!bar)return;
-  if(!bar.dataset.ready){
-   bar.replaceChildren();
-   for(const row of mapFilterRows()){
-    const b=document.createElement("button");b.type="button";b.dataset.cat=row.value;b.setAttribute("role","tab");
-    b.append(iconSvg(row.value||"all"),document.createTextNode(row.label));
-    b.addEventListener("click",()=>{$("map-category").value=row.value;loadMap()});
-    bar.append(b);
-   }
-   bar.dataset.ready="1";
-  }
-  syncRefPills();
- }
- function syncRefPills(){
-  const current=$("map-category")?.value||"";
-  document.querySelectorAll("#map-pills button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.cat||"")===current)));
+  let mapSized=false;
+  new ResizeObserver(()=>{
+   const [w,h]=size();
+   if(!mapSized&&w&&h){mapSized=true;if(mapPosition)schedule();else overview()}
+   else schedule();
+  }).observe(canvas);
  }
 
  function bindSheet(){
@@ -651,24 +653,15 @@
 
  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>viewName(b.dataset.view)));
  document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{
-  if($("map-category"))$("map-category").value=b.dataset.category;
-  if(b.closest("#view-catalog")&&b.dataset.kind){catalogFilter=b.dataset.kind;catalogLimit=PAGE;renderCatalog();$("catalog-list")?.scrollIntoView({block:"start",behavior:"smooth"});return}
+   if(b.closest("#view-catalog")&&b.dataset.kind){catalogFilter=b.dataset.kind;catalogLimit=PAGE;renderCatalog();$("catalog-list")?.scrollIntoView({block:"start",behavior:"smooth"});return}
   if(b.dataset.kind){mapFilter=b.dataset.kind;persistMapPrefs();viewName("home")}
  }));
- $("map-category")?.addEventListener("change",loadMap);
- $("map-language")?.addEventListener("change",loadMap);
- $("map-reset")?.addEventListener("click",()=>{$("map-category").value="";loadMap()});
  $("catalog-search")?.addEventListener("input",()=>{catalogLimit=PAGE;renderCatalog()});
  $("shortcut-favorites")?.addEventListener("click",()=>{catalogFilter="favorites";catalogLimit=PAGE;viewName("catalog")});
  $("shortcut-notes")?.addEventListener("click",()=>viewName("goals"));
  $("shortcut-backup")?.addEventListener("click",()=>{viewName("part");$("export-data")?.closest("details")?.setAttribute("open","");$("export-data")?.scrollIntoView({block:"center"})});
- $("shortcut-theme")?.addEventListener("click",()=>{state.theme=state.theme==="light"?"dark":"light";save();persistMapPrefs();if(!$("view-map").hidden)loadMap()});
- $("open-reference-map")?.addEventListener("click",()=>viewName("map"));
- $("map-style-toggle")?.addEventListener("click",()=>{
-  if(state.mapStyle==="neon")state.mapStyle="atlas";
-  else if(calibrationOk)state.mapStyle="neon";
-  atlasFrame=null;save();syncStyleToggle();schedule();
- });
+ $("shortcut-theme")?.addEventListener("click",()=>{state.theme=state.theme==="light"?"dark":"light";save();persistMapPrefs();schedule()});
+
 
  function writeProfile(){
   state.profile.platform=$("platform").value;
@@ -703,7 +696,6 @@
  $("import-data")?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>2_000_000)throw Error("Fichier trop volumineux.");const raw=JSON.parse(await file.text());if(raw.format!=="leonida-companion-backup"||!raw.state)throw Error("Format de sauvegarde non reconnu.");state=normalize(raw.state);save();$("data-status").textContent="Sauvegarde restaurée."}catch(err){$("data-status").textContent=err.message||"Import impossible."}finally{e.target.value=""}});
 
  hydratePrefs();
- renderMapPills();
  renderFilterPills();
  renderRadii();
  bindMap();

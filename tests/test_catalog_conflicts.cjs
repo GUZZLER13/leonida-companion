@@ -1,0 +1,16 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const reportPath=path.resolve(__dirname,'../ops/catalog-conflict-report.json');
+const report=JSON.parse(fs.readFileSync(reportPath,'utf8'));
+assert.equal(typeof report.totals.merged_unique,'number');
+assert(report.totals.merged_unique>0);
+assert.equal(report.totals.invalid_coordinates,0);
+assert.equal(report.totals.kind_conflicts,0);
+assert(Array.isArray(report.coordinate_conflicts));
+assert(report.sources.activity.source.includes('Open GTA 6 Map'));
+assert(report.sources.landmarks.source.includes('GTADB')||report.sources.landmarks.source.includes('Landmarks'));
+assert(report.totals.merged_unique>=report.totals.activity);
+assert(report.totals.aliases_deduped>=0);
+assert.equal(report.totals.with_photo+report.totals.without_photo,report.totals.merged_unique);
+const app=fs.readFileSync(path.resolve(__dirname,'../preview/companion-app.js'),'utf8');
+assert(app.includes('function mediaFor'));
+console.log('LEONIDA catalog conflicts: report present, '+report.totals.merged_unique+' unique points, '+report.coordinate_conflicts.length+' coordinate conflicts');
