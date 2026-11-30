@@ -695,8 +695,7 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
  else if(manifest?.style==="demo"){ctx.strokeStyle="#426474";ctx.lineWidth=1;const step=32;for(let n=0;n<=1024;n+=step){let a=M.screenAt(view,w,h,{x:n,y:0}),b=M.screenAt(view,w,h,{x:n,y:1024}),d=M.screenAt(view,w,h,{x:0,y:n}),e=M.screenAt(view,w,h,{x:1024,y:n});ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(d.x,d.y);ctx.lineTo(e.x,e.y);ctx.stroke()}}
  if(manifest&&(!geography||mapStyle!=="atlas")){
   // Round up to avoid magnifying raster tiles; bound visible tile count on large screens.
-  let z=Math.min(6,Math.max(manifest.minLevel??0,Math.ceil(Math.log2(view.scale*ratio))));
-  while(z>(manifest.minLevel??0)&&(Math.ceil(w/(256/2**z*view.scale))+2)*(Math.ceil(h/(256/2**z*view.scale))+2)>144)z--;
+  const z=G.rasterLevel(view.scale,ratio,w,h,manifest.minLevel??0,6,mapStyle==="tropical");
   const unit=256/2**z;
   const a=M.worldAt(view,w,h,0,0),b=M.worldAt(view,w,h,w,h),minX=Math.max(0,Math.floor(a.x/unit)),maxX=Math.min(4*2**z-1,Math.floor(b.x/unit)),minY=Math.max(0,Math.floor(a.y/unit)),maxY=Math.min(4*2**z-1,Math.floor(b.y/unit));
   const ops=[];let waiting=0;
@@ -713,7 +712,7 @@ function draw(){let [w,h]=size();if(!w||!h)return;let ratio=Math.min(devicePixel
    if(exists&&!found)waiting++;
   }
   // Keep the coherent vector atlas until every visible raster area has a tile or parent.
-  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";ctx.fillRect(0,0,w,h);for(const args of ops)ctx.drawImage(...args);if(geography){if(mapStyle==="tropical"){G.drawCoastalHighlights(ctx,geography,view,w,h);G.drawRoadHighlights(ctx,geography,view,w,h)}G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light")}count=ops.length}
+  if(!waiting&&ops.length){ctx.fillStyle=mapStyle==="tropical"?"#06253b":"#2d8ba7";ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=mapStyle==='tropical'?'high':'medium';for(const args of ops)ctx.drawImage(...args);if(geography){if(mapStyle==="tropical"){G.drawCoastalHighlights(ctx,geography,view,w,h);G.drawRoadHighlights(ctx,geography,view,w,h)}G.drawLabels(ctx,geography,view,w,h,mapStyle==="tropical"?"dark":"light")}count=ops.length}
   trim();pump()
  }
  ready=count>0||Boolean(geography)||manifest?.style==="demo";
