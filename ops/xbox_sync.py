@@ -38,8 +38,8 @@ def transport(key):
             and all(33 <= ord(c) <= 126 for c in key), "invalid_key")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     def get(path):
-        require(path == "/v2/account" or re.fullmatch(
-            r"/v2/achievements/title/[1-9][0-9]{0,19}(?:/[A-Za-z0-9_.~%=-]{1,8192})?", path),
+        require(path in ("/v2/account", "/v2/marketplace/titleid/9NL3WWNZLZZN") or re.fullmatch(
+            r"/v2/achievements/title/[1-9][0-9]{0,19}(?:\?continuationToken=[A-Za-z0-9_.~%=-]{1,8192})?", path),
             "unapproved_endpoint")
         req = urllib.request.Request(BASE + path, headers={
             "X-Authorization": key, "Accept": "application/json", "Accept-Language": "en-US"
@@ -84,6 +84,7 @@ def parse_page(raw, title_id, scid):
         titles = row.get("titleAssociations")
         require(isinstance(titles,list) and any(isinstance(t,dict) and str(t.get("id")) == title_id for t in titles)
                 and row.get("serviceConfigId") == scid, "wrong_title")
+        require(row.get("isRevoked", False) is False, "revoked_achievement")
         state = row.get("progressState")
         require(state in ("Achieved","NotStarted","InProgress","Unknown"), "unknown_achievement_state")
         progress = row.get("progression")
@@ -106,7 +107,7 @@ def collect(get, *, expected_xuid, reviewed_title, consent):
     seen_tokens, rows = set(), {}
     token = None
     for _ in range(MAX_PAGES):
-        page, token = parse_page(get(path if token is None else path+"/"+urllib.parse.quote(token,safe="")),title_id,scid)
+        page, token = parse_page(get(path if token is None else path+"?continuationToken="+urllib.parse.quote(token,safe="")),title_id,scid)
         for row in page:
             require(row["id"] not in rows,"duplicate_achievement")
             rows[row["id"]] = row["state"]

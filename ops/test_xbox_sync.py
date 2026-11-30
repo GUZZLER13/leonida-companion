@@ -18,7 +18,7 @@ def run(replies, **kw):
                    reviewed_title=kw.get("title",CONFIG),consent=kw.get("consent",True))
 class Tests(unittest.TestCase):
     def test_pagination_and_minimization(self):
-        snap=run({PATH:page([("a","Achieved")],"next"),PATH+"/next":page([("b","InProgress")])})
+        snap=run({PATH:page([("a","Achieved")],"next"),PATH+"?continuationToken=next":page([("b","InProgress")])})
         self.assertEqual(snap["achievements"],{"a":"Achieved","b":"InProgress"})
         self.assertNotIn("spoiler",str(snap));self.assertNotIn("RealName",str(snap))
     def test_no_consent_or_title(self):
@@ -32,7 +32,7 @@ class Tests(unittest.TestCase):
             run({PATH:page([("a","Achieved")],title="2")})
     def test_pagination_loop(self):
         with self.assertRaisesRegex(SyncError,"pagination_loop"):
-            run({PATH:page([("a","Achieved")],"next"),PATH+"/next":page([("b","Achieved")],"next")})
+            run({PATH:page([("a","Achieved")],"next"),PATH+"?continuationToken=next":page([("b","Achieved")],"next")})
     def test_missing_paging_and_empty(self):
         for payload in ({"achievements":[]},page([])):
             with self.assertRaises(SyncError):run({PATH:payload})
