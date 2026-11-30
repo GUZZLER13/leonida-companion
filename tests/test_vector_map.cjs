@@ -50,3 +50,14 @@ assert.equal(coastal.filter(c=>c[0]==="stroke").length,4);
 assert.equal(coastal.filter(c=>c[0]==="closePath").length,1);
 assert.equal(coastal.at(-1)[0],"restore");
 console.log("Coastal illumination uses existing land polygons without mutation");
+
+const {rasterLevel}=globalThis.LeonidaGeography;
+assert.equal(rasterLevel(.52,1,366,590,0,6,false),0);
+assert.equal(rasterLevel(.52,1,366,590,0,6,true),1);
+assert.equal(rasterLevel(.52,2,366,590,0,6,true),1);
+for(const scale of [.25,.5,.52,1,2,4,8,32,64])for(const dpr of [1,2])for(const [w,h] of [[360,600],[390,844],[1440,1000],[3840,2160]]){
+ const normal=rasterLevel(scale,dpr,w,h,0,6,false),hd=rasterLevel(scale,dpr,w,h,0,6,true);
+ assert(hd>=normal&&hd<=normal+1&&hd<=6);
+ if(hd>normal)assert((Math.ceil(w/(256/2**hd*scale))+2)*(Math.ceil(h/(256/2**hd*scale))+2)<=96);
+}
+console.log("Tropical HD selection: bounded extra resolution, original mode unchanged");

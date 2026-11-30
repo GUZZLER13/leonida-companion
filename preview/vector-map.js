@@ -206,6 +206,15 @@
     }
     ctx.restore();
   }
+  // Select one extra source level where it fits a conservative visible tile
+  // budget. No invented geometry, no additional files on disk.
+  function rasterLevel(scale,dpr,width,height,min=0,max=6,tropical=false){
+    const count=z=>(Math.ceil(width/(256/2**z*scale))+2)*(Math.ceil(height/(256/2**z*scale))+2);
+    let z=Math.min(max,Math.max(min,Math.ceil(Math.log2(scale*dpr))));
+    while(z>min&&count(z)>144)z--;
+    if(tropical&&z<max&&count(z+1)<=96)z++;
+    return z;
+  }
   function gradeTile(bitmap){
     const canvas=document.createElement("canvas");
     canvas.width=bitmap.width;canvas.height=bitmap.height;
@@ -215,5 +224,5 @@
     gradePixels(data.data);ctx.putImageData(data,0,0);
     return canvas;
   }
-  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform,gradePixels,gradeTile,drawLabels,drawRoadHighlights,drawCoastalHighlights};
+  root.LeonidaGeography={draw,roadStyle,roads,rasterTransform,gradePixels,gradeTile,drawLabels,drawRoadHighlights,drawCoastalHighlights,rasterLevel};
 })(globalThis);
