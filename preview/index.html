@@ -360,6 +360,16 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
 #startup-screen .wordmark{flex:1;min-width:0;width:100%;height:auto}
 #startup-screen[hidden]{display:none}
 @keyframes startup-fallback{to{visibility:hidden}}
+
+/* Primary map action: high contrast, compact and fully visible. */
+#view-home{grid-template-rows:minmax(0,clamp(34px,7.5dvh,54px)) minmax(0,clamp(32px,7dvh,54px)) minmax(0,1fr)}
+#view-home .explore-map{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:3px 12px;border:1px solid #ffb6df;border-radius:12px;background:linear-gradient(110deg,#ff95d0,#f35fae 60%,#ff83bb);color:#260b25;box-shadow:0 3px 14px #fa4ba733;overflow:hidden;text-align:left;line-height:1.15}
+#view-home .explore-map strong{flex:1;min-width:0;font-size:clamp(13px,2.1dvh,18px);font-weight:850;letter-spacing:-.02em}
+#view-home .explore-icon{width:clamp(22px,4.5dvh,34px);height:clamp(22px,4.5dvh,34px);display:grid;place-items:center;flex:none;border-radius:8px;background:#260b2514}
+#view-home .explore-icon svg,#view-home .explore-arrow{width:20px;height:20px;flex:none}
+#view-home .explore-map:active{filter:brightness(.91)}
+#view-home .explore-map:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+@media(max-height:500px){#view-home .explore-map{gap:7px;padding:2px 9px}#view-home .explore-icon svg,#view-home .explore-arrow{width:17px;height:17px}}
 </style>
 <noscript><style>#startup-screen{display:none}</style></noscript>
 </head>
@@ -383,7 +393,7 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
 </header>
 <main>
 <section class="view" id="view-home">
- <button class="home-shortcut explore-map" type="button" data-view="map">Explorer la carte</button>
+ <button class="home-shortcut explore-map" type="button" data-view="map"><span class="explore-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><strong>Explorer la carte</strong><svg class="explore-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
  <div class="card coverage-card"><div><strong>Ma progression</strong><p id="dashboard-progress" aria-live="polite">— / —</p></div><div style="flex:1"><progress id="dashboard-progress-bar" max="100" value="0" style="width:100%;accent-color:var(--pink)"></progress></div></div>
  <div class="home-categories" id="home-categories">
   <button class="home-category" type="button" data-category="vehicles" data-kind="vehicles" style="--art:url(art-vehicles.webp)" aria-label="Véhicules"><span class="badge" aria-hidden="true">✓</span><strong>Véhicules</strong><span data-count-for="vehicles">Catalogue</span></button><button class="home-category" type="button" data-category="weapons" data-kind="weapons" style="--art:url(art-weapons.webp)" aria-label="Armes"><span class="badge" aria-hidden="true">✓</span><strong>Armes</strong><span data-count-for="weapons">Catalogue</span></button><button class="home-category" type="button" data-category="collectibles" data-kind="collection" style="--art:url(art-collection.webp)" aria-label="Collections"><span class="badge" aria-hidden="true">✓</span><strong>Collections</strong><span data-count-for="collection">Catalogue</span></button><button class="home-category" type="button" data-category="atm" data-kind="money" style="--art:url(art-money.webp)" aria-label="Argent"><span class="badge" aria-hidden="true">✓</span><strong>Argent</strong><span data-count-for="money">Catalogue</span></button><button class="home-category" type="button" data-category="secrets" data-kind="secrets" style="--art:url(art-secrets.webp)" aria-label="Secrets"><span class="badge" aria-hidden="true">✓</span><strong>Secrets</strong><span data-count-for="secrets">Catalogue</span></button><button class="home-category" type="button" data-category="activities" data-kind="activities" style="--art:url(art-activities.webp)" aria-label="Activités"><span class="badge" aria-hidden="true">✓</span><strong>Activités</strong><span data-count-for="activities">Catalogue</span></button>
