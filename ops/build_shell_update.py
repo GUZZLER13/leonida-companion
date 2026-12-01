@@ -25,7 +25,7 @@ def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
-def rewrite(source, dest, revision, expected, replacements, *, allow_additions=False, allow_media=False):
+def rewrite(source, dest, revision, expected, replacements, *, allow_additions=False, allow_media=False, keep_media=None):
     source, dest = Path(source), Path(dest)
     if not REV.fullmatch(revision) or not SHA.fullmatch(expected):
         raise ValueError("invalid release identity")
@@ -38,6 +38,10 @@ def rewrite(source, dest, revision, expected, replacements, *, allow_additions=F
     fd, tmp = tempfile.mkstemp(prefix=".leonida-build-", dir=dest)
     temp = Path(tmp)
     seen = set()
+    pruned = 0
+    if keep_media is not None:
+        if not allow_media or any(not re.fullmatch(r"media/[0-9a-f]{64}\.(?:webp|jpg|png)", n) for n in keep_media):
+            raise ValueError("invalid media retention set")
     try:
         with os.fdopen(fd, "wb") as out, tarfile.open(source, "r:") as original:
             with tarfile.open(fileobj=out, mode="w", format=tarfile.USTAR_FORMAT) as target:
@@ -46,6 +50,11 @@ def rewrite(source, dest, revision, expected, replacements, *, allow_additions=F
                     if path.is_absolute() or ".." in path.parts or str(path) != member.name or not member.isfile() or member.name in seen:
                         raise ValueError("unsafe source member")
                     seen.add(member.name)
+                    if keep_media is not None and re.fullmatch(r"media/[0-9a-f]{64}\.(?:webp|jpg|png)", member.name) and member.name not in keep_media:
+                        if member.name in replacements:
+                            raise ValueError("media retention conflicts with replacement")
+                        pruned += 1
+                        continue
                     entry = tarfile.TarInfo(member.name)
                     entry.mode = 0o644
                     if member.name in replacements:
@@ -76,7 +85,7 @@ def rewrite(source, dest, revision, expected, replacements, *, allow_additions=F
         final = dest / (revision + "-" + sha + ".tar")
         # No overwrite, even if the final name already exists.
         os.link(temp, final)
-        return final, len(seen) - len(replacements.keys() & seen)
+        return final, len(seen) - len(replacements.keys() & seen) - pruned
     finally:
         temp.unlink(missing_ok=True)
 
@@ -138,7 +147,8 @@ def build(repo, current, inbox, revision, media_manifest=None):
         assets.update({"version.json":json.dumps(version,ensure_ascii=False,sort_keys=True).encode(),
                        "release.json":json.dumps(release,ensure_ascii=False,sort_keys=True).encode()})
         changes = {n: b for n,b in assets.items() if b != read(n)}
-    result, unchanged = rewrite(source,inbox,revision,old_sha,changes,allow_additions=True,allow_media=media_manifest is not None)
+    keep_media = {n for n in assets if n.startswith("media/")} if media_manifest is not None else None
+    result, unchanged = rewrite(source,inbox,revision,old_sha,changes,allow_additions=True,allow_media=media_manifest is not None,keep_media=keep_media)
     return {"revision":revision,"sha256":result.stem.split("-")[1],"archive":str(result),
             "bytes":result.stat().st_size,"changed":sorted(changes),"unchanged":unchanged}
 

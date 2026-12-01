@@ -53,4 +53,20 @@ class ShellArchive(unittest.TestCase):
         final,_=rewrite(self.source,self.dest,self.rev,old,{name:payload},allow_additions=True,allow_media=True)
         with tarfile.open(final) as t:self.assertEqual(t.extractfile(name).read(),payload)
 
+    def test_prune_only_unreferenced_media_from_new_archive(self):
+        import hashlib
+        keep="media/"+hashlib.sha256(b"kept").hexdigest()+".webp"
+        drop="media/"+hashlib.sha256(b"old").hexdigest()+".webp"
+        self.source_with([("index.html",b"x"),(keep,b"kept"),(drop,b"old"),("game-tiles/tile.bin",b"tile")])
+        old=digest(self.source)
+        with self.assertRaises(ValueError):
+            rewrite(self.source,self.dest,self.rev,old,{},keep_media={keep})
+        final,unchanged=rewrite(self.source,self.dest,self.rev,old,{},allow_media=True,keep_media={keep})
+        self.assertEqual(unchanged,3)
+        self.assertEqual(digest(self.source),old)
+        with tarfile.open(final) as t:
+            self.assertEqual(set(t.getnames()),{"index.html",keep,"game-tiles/tile.bin"})
+        with tarfile.open(self.source) as t:
+            self.assertEqual(t.extractfile(drop).read(),b"old")
+
 if __name__=='__main__':unittest.main()
