@@ -8,3 +8,6 @@ for(const [id,s] of Object.entries(G.supplements)){assert(s.url.startsWith('http
 assert.equal(G.guide({id:'open-gta6:weapon-spawn-001',name:'Arme',kind:'weapons',description:'new source text'},N,N.options({}),false).french,'');
 const html=fs.readFileSync(path.join(__dirname,'../preview/index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'../preview/sw.js'),'utf8'),app=fs.readFileSync(path.join(__dirname,'../preview/companion-app.js'),'utf8');assert(html.indexOf('/point-guide.js')<html.indexOf('/companion-app.js'));assert(sw.includes('/point-guide.js'));assert(app.includes('s.notes[pt.id]'));assert(app.includes('guide.supplement'));
 console.log('Point guides: individual goals, profile status, safe source matching, personal notes');
+assert.equal(Object.keys(G.batch001).length,500);
+for(const [id,[source,fr]] of Object.entries(G.batch001)){assert(source&&fr);assert.equal(G.guide({id,name:'Repère',kind:'collection',description:source},N,N.options({}),false).french,fr);assert.equal(G.guide({id,name:'Repère',kind:'collection',description:'Source modifiée'},N,N.options({}),false).french,'')}
+assert.equal(G.guide({id:'gtadb:test',name:'Repère sans description',kind:'geography'},N,N.options({}),false).french,'');
