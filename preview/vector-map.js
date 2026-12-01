@@ -4,10 +4,10 @@
   "use strict";
   const palettes = {
     dark: {
-      sea:["#082a40","#04192c","#020e20"], coast:["#10475c","#157b85","#30c7b8"], shore:"#b4e0c5",
-      land:["#315b32","#20482d","#142f23"], shallow:"#126c75", park:"#1b422b",
-      urban:"#42394f", paved:"#61576f", building:"#82758e", sand:"#b6a57d",
-      casing:"#152629", minor:"#657b60", street:"#a99cbd", main:"#e6c08a", highway:"#f5ce78", label:"#f4f8f5", halo:"#102831"
+      sea:["#07546a","#06394d","#06283c"], coast:["#10475c","#157b85","#30c7b8"], shore:"#b4e0c5",
+      land:["#497c38","#315d35","#23482d"], shallow:"#126c75", park:"#1b422b",
+      urban:"#555b53", paved:"#777b70", building:"#a0a297", sand:"#b6a57d",
+      casing:"#152629", minor:"#657b60", street:"#d5d9cd", main:"#e6c08a", highway:"#f5ce78", label:"#f4f8f5", halo:"#102831"
     },
     light: {
       sea:["#c7e9ec","#a0d7df","#79b8c9"], coast:["#86cad1","#75c3bd","#8ad5c9"], shore:"#669d87",
@@ -151,9 +151,9 @@
       const foliage=land*clamp((g-45)/80,0,1);
       const urban=(1-water)*(1-land)*clamp((b-r-2)/17,0,1)*clamp((r-90)/60,0,1)*clamp((235-r)/45,0,1);
       const blend=(base,d,c,l,u)=>base*(1-deep-coast-foliage-urban)+d*deep+c*coast+l*foliage+u*urban;
-      pixels[i]=blend(r,3,Math.max(5,r*.22),r*.46,r*.57);
-      pixels[i+1]=blend(g,23,Math.min(161,g*.82+14),Math.max(22,(g-90)*1.08+45),g*.54);
-      pixels[i+2]=blend(b,40,Math.min(170,b*.76+14),b*.33,b*.72);
+      pixels[i]=blend(r,7,Math.max(12,r*.45),r*.78,r*.88);
+      pixels[i+1]=blend(g,84,Math.min(180,g*.90+18),Math.max(42,g*.92),g*.90);
+      pixels[i+2]=blend(b,106,Math.min(185,b*.82+10),b*.62,b*.86);
     }
     return pixels;
   }
@@ -176,7 +176,7 @@
         ctx.moveTo((line[0][0]-left)*s,(line[0][1]-top)*s);
         for(let i=1;i<line.length;i++)ctx.lineTo((line[i][0]-left)*s,(line[i][1]-top)*s);
       }
-      ctx.strokeStyle=kind==="highway"?"#f4bb70":kind==="main"?"#eecba3":"#d9c9ed";
+      ctx.strokeStyle=kind==="highway"?"#f4bb70":kind==="main"?"#eecba3":"#e5e8df";
       ctx.globalAlpha=kind==="street"?.12:kind==="main"?.18:.23;
       ctx.lineWidth=paint.width+1.7;ctx.stroke();
       ctx.globalAlpha=kind==="street"?.30:kind==="main"?.55:.72;
