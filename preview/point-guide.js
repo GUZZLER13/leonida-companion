@@ -2944,6 +2944,26 @@ const vehicleGuide=Object.freeze({
   "extraUrl": "https://goblink.gg/guides/gta-6-standout-vehicle-locations-guide-part-1/"
  }
 });
+const reserveGuide=Object.freeze({
+ "open-gta6:standout-vehicle-086": {
+  "name": "Maibatsu Penumbra FF (Paul Walker tribute)",
+  "sourceText": "Paul Walker Maibatsu Penumbra FF",
+  "text": "Le guide communautaire situe cette Penumbra FF dans le garage d’une maison de Vespucci Island, dans les îles Rialto, au large de Vice City. Reconnais sa carrosserie verte.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=vehicle-spawn#standout-vehicle-086"
+ },
+ "open-gta6:book-swap-009": {
+  "name": "Book: Children of Wizard Wang",
+  "sourceText": "Children of Wizard Wang Book by Brenton Marshall",
+  "text": "Le guide indique que le livre est récupérable au motel jusqu’à la fin du chapitre 2. À partir du chapitre 3, cherche-le dans la friperie Dr Froogal. Disponibilité à vérifier dans ta partie.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=magazine#book-swap-009"
+ },
+ "open-gta6:weapon-spawn-044": {
+  "name": "AT-T",
+  "sourceText": "On a crate in the fence's yard.",
+  "text": "Le guide communautaire précise que le contenu de la caisse peut varier : ne considère pas l’arme annoncée comme garantie.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=weapon-spawn#weapon-spawn-044"
+ }
+});
 const actions={vehicles:"Repérer le véhicule et vérifier s’il est disponible",weapons:"Localiser l’arme et vérifier si elle est récupérable",collection:"Retrouver l’objet de collection et vérifier son obtention",money:"Vérifier le gain annoncé et ses conditions dans le jeu",secrets:"Examiner le repère et vérifier le secret signalé",activities:"Identifier l’activité et vérifier ses conditions d’accès",services:"Localiser le service et vérifier son accessibilité",transport:"Identifier le point de transport",explore:"Explorer le lieu et relever ses particularités",geography:"Identifier le repère pour s’orienter",lodging:"Localiser le lieu et vérifier son accessibilité",buildings:"Identifier le bâtiment",infrastructure:"Repérer l’infrastructure",public:"Localiser le lieu public"};
 const specific={card:"Retrouver la carte de collection",bottle:"Retrouver la bouteille et son message",meteorite:"Repérer le fragment de météorite",treasure:"Examiner le point de trésor signalé",mural:"Identifier la fresque ou le motif signalé",magazine:"Retrouver le magazine",streetart:"Identifier l’œuvre de rue",race:"Vérifier l’accès à l’épreuve",bridge:"Identifier le passage sous le pont signalé",stunt:"Vérifier le point de cascade signalé",fishing:"Repérer le lieu de pêche",hunting:"Repérer la zone de chasse",shop:"Identifier le commerce et ses services",safehouse:"Vérifier si la planque est accessible",food:"Localiser le point de restauration"};
 function guide(p,nearby,config,done){
@@ -2952,6 +2972,8 @@ function guide(p,nearby,config,done){
  if(card)french+=(french?" ":"")+card.text;
  const vehicle=Object.hasOwn(vehicleGuide,p.id)&&vehicleGuide[p.id].name===p.name&&vehicleGuide[p.id].sourceText===p.description?vehicleGuide[p.id]:null;
  if(vehicle)french+=(french?" ":"")+vehicle.text;
+ const reserve=Object.hasOwn(reserveGuide,p.id)&&reserveGuide[p.id].name===p.name&&reserveGuide[p.id].sourceText===p.description?reserveGuide[p.id]:null;
+ if(reserve)french+=(french?" ":"")+reserve.text;
  const original=typeof p.description==="string"?p.description.trim():"";
  const area=p.area?" — "+p.area:"";
  const type=nearby?.types?.[p.kind]||p.kind||"Point d’intérêt";
@@ -2961,9 +2983,9 @@ function guide(p,nearby,config,done){
  const access=nearby?.availability?.(p,config||{})||{state:"unknown",reason:"Prérequis non documentés."};
  const extra=supplements[p.id];
  const supplement=extra&&extra.name===p.name&&extra.kind===p.kind&&extra.area===p.area?extra:null;
- return {supplement,vehicleSource:vehicle?.url||null,vehicleExtraSource:vehicle?.extraUrl||null,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
+ return {supplement,reserveSource:reserve?.url||null,vehicleSource:vehicle?.url||null,vehicleExtraSource:vehicle?.extraUrl||null,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
 }
 const visibleKinds=Object.freeze(["vehicles","weapons","collection","money","secrets"]);
 function visiblePoints(points){return points.filter(p=>p&&p.confidence!=="withdrawn"&&visibleKinds.includes(p.kind))}
-const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,vehicleGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
+const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,vehicleGuide,reserveGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
