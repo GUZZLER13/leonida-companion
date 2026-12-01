@@ -382,6 +382,10 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
 @media(prefers-reduced-motion:reduce){#install-toast{animation:none}}
 @media(max-width:350px){#install-toast{gap:6px;padding:8px}#install-toast img{width:32px;height:32px}.install-copy small{font-size:10px}}
 @media(max-height:350px){#install-toast{bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:6px 9px}}
+
+#update-banner{bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),440px);justify-content:flex-start;border-radius:16px;border:1px solid #e7a4d344;background:linear-gradient(125deg,#24182f,#130d20);animation:install-enter .25s ease-out}
+#update-banner img{flex:none;border-radius:9px}#update-banner svg{flex:none}
+@media(prefers-reduced-motion:reduce){#update-banner{animation:none}}
 </style>
 <noscript><style>#startup-screen{display:none}</style></noscript>
 </head>
@@ -549,9 +553,10 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
  <button type="button" data-view="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="10" width="3" height="6" rx="0.5"/><rect x="12" y="7" width="3" height="9" rx="0.5"/><rect x="17" y="12" width="3" height="4" rx="0.5"/></svg>Progression</button>
  <button type="button" data-view="part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5"/></svg>Profil</button>
 </nav>
-<div id="update-banner" hidden role="status">
- <span>Nouvelle version disponible.</span>
- <button class="btn primary small" id="update-app" type="button">Mettre à jour</button>
+<div id="update-banner" hidden role="status" aria-live="polite">
+ <img src="/icon-palm-v1-192.png" width="36" height="36" alt="">
+ <div class="install-copy"><strong>LEONIDA</strong><small id="update-message">Application à jour</small></div>
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#55ddcf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
 </div>
 <aside id="install-toast" hidden aria-label="Installer LEONIDA">
  <img src="/icon-palm-v1-192.png" width="40" height="40" alt="">
