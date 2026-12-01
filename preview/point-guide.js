@@ -2877,22 +2877,40 @@ const artGuide=Object.freeze({
   "url": "https://www.powerpyx.com/gta-6-all-ahol-container-scan-locations/"
  }
 });
+const cardGuide=Object.freeze({
+ "open-gta6:card-ed-comics-007": {
+  "name": "Ed Comics Universe card: Vaccerine",
+  "sourceText": "In the shed.",
+  "variant": "Vaccerine (rose)",
+  "text": "Repère la remise ouverte derrière Lost Mines Souvenirs à Tola Bay. La capture montre l’interaction de récupération à l’intérieur de la remise. Le guide identifie cette carte comme Vaccerine, variante rose (n° 14 de la série).",
+  "url": "https://www.powerpyx.com/gta-6-ed-comics-universe-collectible-card-set-locations/"
+ },
+ "open-gta6:card-ed-comics-009": {
+  "name": "Ed Comics Universe card: Capsule",
+  "sourceText": "On top of the toilet tank.",
+  "variant": "Capsule (rose)",
+  "text": "Dans une caravane à Ambrosia, regarde le dessus du réservoir des toilettes. Le guide identifie cette carte comme Capsule, variante rose (n° 2 de la série). La capture indique précisément le point de récupération.",
+  "url": "https://www.powerpyx.com/gta-6-ed-comics-universe-collectible-card-set-locations/"
+ }
+});
 const actions={vehicles:"Repérer le véhicule et vérifier s’il est disponible",weapons:"Localiser l’arme et vérifier si elle est récupérable",collection:"Retrouver l’objet de collection et vérifier son obtention",money:"Vérifier le gain annoncé et ses conditions dans le jeu",secrets:"Examiner le repère et vérifier le secret signalé",activities:"Identifier l’activité et vérifier ses conditions d’accès",services:"Localiser le service et vérifier son accessibilité",transport:"Identifier le point de transport",explore:"Explorer le lieu et relever ses particularités",geography:"Identifier le repère pour s’orienter",lodging:"Localiser le lieu et vérifier son accessibilité",buildings:"Identifier le bâtiment",infrastructure:"Repérer l’infrastructure",public:"Localiser le lieu public"};
 const specific={card:"Retrouver la carte de collection",bottle:"Retrouver la bouteille et son message",meteorite:"Repérer le fragment de météorite",treasure:"Examiner le point de trésor signalé",mural:"Identifier la fresque ou le motif signalé",magazine:"Retrouver le magazine",streetart:"Identifier l’œuvre de rue",race:"Vérifier l’accès à l’épreuve",bridge:"Identifier le passage sous le pont signalé",stunt:"Vérifier le point de cascade signalé",fishing:"Repérer le lieu de pêche",hunting:"Repérer la zone de chasse",shop:"Identifier le commerce et ses services",safehouse:"Vérifier si la planque est accessible",food:"Localiser le point de restauration"};
 function guide(p,nearby,config,done){
  let french=typeof p.description_fr==="string"&&p.description_fr.trim()||(sourceTexts[p.id]===p.description?translations[p.id]:"")||(Object.hasOwn(batch001,p.id)&&batch001[p.id][0]===p.description?batch001[p.id][1]:"")||(Object.hasOwn(batch001Extra,p.id)&&batch001Extra[p.id][0]===p.description?batch001Extra[p.id][1]:"")||"";
+ const card=Object.hasOwn(cardGuide,p.id)&&cardGuide[p.id].name===p.name&&cardGuide[p.id].sourceText===p.description?cardGuide[p.id]:null;
+ if(card)french+=(french?" ":"")+card.text;
  const original=typeof p.description==="string"?p.description.trim():"";
  const area=p.area?" — "+p.area:"";
  const type=nearby?.types?.[p.kind]||p.kind||"Point d’intérêt";
  const art=Object.hasOwn(artGuide,p.id)&&artGuide[p.id].name===p.name&&artGuide[p.id].sourceText===p.description?artGuide[p.id]:null;
  if(art){french+=(french?" ":"")+"Secteur indiqué par PowerPyx : "+art.area+". Pour enregistrer cette œuvre dans ta collection, utilise WAiNK à proximité. Les œuvres Ahol ne sont pas incluses dans les 100 scans requis pour la complétion du jeu.";}
- const objective=((art?"Scanner cette œuvre avec WAiNK":null)||(Object.hasOwn(specific,p.type)?specific[p.type]:null)||(Object.hasOwn(actions,p.kind)?actions[p.kind]:null)||"Identifier le point signalé")+" : "+p.name+area+".";
+ const objective=((card?"Récupérer la carte "+card.variant:null)||(art?"Scanner cette œuvre avec WAiNK":null)||(Object.hasOwn(specific,p.type)?specific[p.type]:null)||(Object.hasOwn(actions,p.kind)?actions[p.kind]:null)||"Identifier le point signalé")+" : "+p.name+area+".";
  const access=nearby?.availability?.(p,config||{})||{state:"unknown",reason:"Prérequis non documentés."};
  const extra=supplements[p.id];
  const supplement=extra&&extra.name===p.name&&extra.kind===p.kind&&extra.area===p.area?extra:null;
- return {supplement,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
+ return {supplement,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
 }
 const visibleKinds=Object.freeze(["vehicles","weapons","collection","money","secrets"]);
 function visiblePoints(points){return points.filter(p=>p&&p.confidence!=="withdrawn"&&visibleKinds.includes(p.kind))}
-const api={guide,translations,supplements,batch001,batch001Extra,artGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
+const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

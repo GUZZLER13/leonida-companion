@@ -20,3 +20,9 @@ assert.equal(Object.keys(G.batch001Extra).length,91);
 for(const [id,[source,fr]] of Object.entries(G.batch001Extra)){assert(source&&fr);assert.equal(G.guide({id,name:"Repère",kind:"collection",description:source},N,N.options({}),false).french,fr)}
 assert.equal(Object.keys(G.artGuide).length,42);
 for(const [id,a] of Object.entries(G.artGuide)){const g=G.guide({id,name:a.name,kind:"collection",description:a.sourceText},N,N.options({}),false);assert(g.french.includes(a.area));assert(g.objective.includes("WAiNK"));assert(!G.guide({id,name:"Autre",kind:"collection",description:"new source"},N,N.options({}),false).french.includes("Secteur indiqué par PowerPyx"))}
+assert.equal(Object.keys(G.cardGuide).length,2);
+for(const [id,c] of Object.entries(G.cardGuide)){
+ const g=G.guide({id,name:c.name,kind:"collection",description:c.sourceText},N,N.options({}),false);
+ assert(g.french.includes(c.text));assert(g.objective.includes(c.variant));assert.equal(g.cardSource,c.url);
+ assert.equal(G.guide({id,name:c.name,kind:"collection",description:"Source changed"},N,N.options({}),false).cardSource,null);
+}
