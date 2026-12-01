@@ -534,6 +534,7 @@
   const mediaCaption=mediaFor(pt)?.caption||"";
   if(mediaCaption.startsWith("Photo de repérage — "))photoLabel.textContent="Photo de repérage : accès ou environnement utile";
   else if(mediaCaption.startsWith("Photo de l’objet — "))photoLabel.textContent="Photo de l’objet";
+  else if(mediaCaption.startsWith("Visuel du véhicule — "))photoLabel.textContent="Visuel de référence : emplacement non représenté";
   else photoLabel.hidden=true;
   card.append(back,photo,photoLabel,heading,chips,actions,objective,section,grid.children.length?gridWrap:document.createTextNode(""),noteSection,cred);
  }
