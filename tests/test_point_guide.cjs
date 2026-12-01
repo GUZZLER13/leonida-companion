@@ -16,3 +16,7 @@ assert.deepEqual(G.visibleKinds,["vehicles","weapons","collection","money","secr
 assert.deepEqual(G.visiblePoints([{kind:"vehicles"},{kind:"activities"},{kind:"services"},{kind:"money",confidence:"withdrawn"},{kind:"secrets"}]).map(x=>x.kind),["vehicles","secrets"]);
 assert(app.includes("visiblePoints(allMergedPoints())"));
 assert(!html.includes('data-kind="activities"'));
+assert.equal(Object.keys(G.batch001Extra).length,91);
+for(const [id,[source,fr]] of Object.entries(G.batch001Extra)){assert(source&&fr);assert.equal(G.guide({id,name:"Repère",kind:"collection",description:source},N,N.options({}),false).french,fr)}
+assert.equal(Object.keys(G.artGuide).length,42);
+for(const [id,a] of Object.entries(G.artGuide)){const g=G.guide({id,name:a.name,kind:"collection",description:a.sourceText},N,N.options({}),false);assert(g.french.includes(a.area));assert(g.objective.includes("WAiNK"));assert(!G.guide({id,name:"Autre",kind:"collection",description:"new source"},N,N.options({}),false).french.includes("Secteur indiqué par PowerPyx"))}
