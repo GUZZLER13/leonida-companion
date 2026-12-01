@@ -18,5 +18,13 @@ def png(size):
         rows.append(row)
     def chunk(t,d):return struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d)&0xffffffff)
     return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",size,size,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(b"".join(rows),9))+chunk(b"IEND",b"")
+def icon_assets():
+    assets = {}
+    for size in (192, 512):
+        data = png(size)
+        for prefix in ("icon", "icon-palm-v1"):
+            assets[f"{prefix}-{size}.png"] = data
+    return assets
+
 if __name__=="__main__":
-    for size in (192,512):(Path(__file__).parent/f"icon-{size}.png").write_bytes(png(size))
+    for name,data in icon_assets().items():(Path(__file__).parent/name).write_bytes(data)

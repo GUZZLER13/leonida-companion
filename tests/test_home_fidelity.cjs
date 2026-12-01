@@ -80,3 +80,8 @@ assert.equal(JSON.parse(read("preview/manifest.webmanifest")).background_color,"
 assert(html.includes('class="home-shortcut explore-map" type="button" data-view="map"'));
 assert(html.includes('<strong>Explorer la carte</strong>'));
 assert(html.includes('class="explore-arrow"'));
+
+const iconManifest=JSON.parse(read("preview/manifest.webmanifest"));
+assert.deepEqual(iconManifest.icons.map(i=>i.src),["/icon-palm-v1-192.png","/icon-palm-v1-512.png"]);
+assert.equal(iconManifest.id,"/");
+for(const i of iconManifest.icons)assert(read("preview/sw.js").includes(i.src));

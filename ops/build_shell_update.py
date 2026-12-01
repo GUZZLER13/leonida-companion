@@ -115,9 +115,8 @@ def build(repo, current, inbox, revision):
         if version["merged_main"] != old_rev or release["merged_main"] != old_rev:
             raise ValueError("source revision mismatch")
         assets = {n: blob(n) for n in SHELL}
-        for n in ("icon-192.png", "icon-512.png"):
-            from pwa_icons import png
-            assets[n] = png(int(n.split("-")[1].split(".")[0]))
+        from pwa_icons import icon_assets
+        assets.update(icon_assets())
         if (repo / "preview/sw.js").read_bytes() != blob("sw.js"):
             raise ValueError("local service worker differs from revision")
         assets["sw.js"] = versioned_worker(repo / "preview", assets)
