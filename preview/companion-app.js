@@ -496,15 +496,27 @@
   const section=document.createElement("section");section.className="detail-section";
   const sh=document.createElement("h3");sh.textContent="Description";
   const desc=document.createElement("p");
-  const text=(typeof pt.description==="string"&&pt.description.trim())?pt.description.trim():"";
-  desc.textContent=text||"Pas de description dans le catalogue publié.";
+  const guide=window.LeonidaGuide.guide(pt,N(),nearbyConfig(),isDone(pt.id));
+  desc.textContent=guide.french||guide.original||guide.summary;
   section.append(sh,desc);
+  const provenance=document.createElement("small");provenance.className="muted";provenance.textContent=guide.french||guide.original?"Informations de la source communautaire, non vérifiées en jeu.":"Résumé du repère ; détails de jeu non documentés.";section.append(provenance);
+  if(guide.supplement){const extra=document.createElement("details");extra.className="detail-source-note";const title=document.createElement("summary");title.textContent="Complément MyGTA6Map";const text=document.createElement("p");text.textContent=guide.supplement.text;const caution=document.createElement("small");caution.textContent="Correspondance par nom, catégorie et secteur ; indications non vérifiées en jeu, à confronter à la source principale.";const link=document.createElement("a");link.href=guide.supplement.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Consulter la source";extra.append(title,text,caution,document.createElement("br"),link);section.append(extra)}
+  const objective=document.createElement("section");objective.className="detail-section guide-objective";
+  const oh=document.createElement("h3");oh.textContent="Mon objectif";
+  const op=document.createElement("p");op.textContent=guide.objective;
+  const os=document.createElement("small");os.textContent=guide.objectiveStatus+" · Suggestion LEONIDA";objective.append(oh,op,os);
+  const noteSection=document.createElement("section");noteSection.className="detail-section";
+  const nh=document.createElement("h3");nh.textContent="Mes notes";
+  const note=document.createElement("textarea");note.maxLength=1000;note.rows=3;note.setAttribute("aria-label","Note personnelle");note.placeholder="Ajoute tes observations…";note.value=personal()?.notes?.[pt.id]?.value||"";
+  const saveNote=document.createElement("button");saveNote.type="button";saveNote.className="btn small";saveNote.textContent="Enregistrer ma note";
+  const noteStatus=document.createElement("small");noteStatus.setAttribute("role","status");saveNote.addEventListener("click",()=>{const ok=mutatePersonal(s=>{s.notes[pt.id]={value:note.value.trim(),at:stamp()}});noteStatus.textContent=ok?"Note enregistrée.":"Enregistrement impossible."});noteSection.append(nh,note,saveNote,noteStatus);
+  const mapButton=document.createElement("button");mapButton.type="button";mapButton.className="btn";mapButton.textContent="Voir sur la carte";mapButton.addEventListener("click",()=>{viewName("map");focus(pt)});actions.append(mapButton);
   const gridWrap=document.createElement("section");gridWrap.className="detail-section";
   const gh=document.createElement("h3");gh.textContent="Caractéristiques";
   const grid=document.createElement("div");grid.className="detail-grid";
-  const facts=[["Catégorie",KIND_LABELS[pt.kind]||""],["Type",pt.label||""],["Zone",pt.area||""]];
+  const facts=[["Catégorie",N()?.types?.[pt.kind]||KIND_LABELS[pt.kind]||""],["Type",pt.label||""],["Zone",pt.area||""],["Accès",guide.access.reason]];
   if(Number.isFinite(pt.gain_min)&&Number.isFinite(pt.gain_max)&&pt.gain_min>0)facts.push(["Gain documenté",fmt(pt.gain_min)+" – "+fmt(pt.gain_max)]);
-  if(pt.requirement)facts.push(["Prérequis",String(pt.requirement)]);
+  if(pt.requirement)facts.push(["Prérequis",({jammer:"Brouilleur de marquage",vault_unlock:"Accès au coffre et brouilleur"})[pt.requirement]||String(pt.requirement)]);
   for(const [k,v] of facts){
    if(!v)continue;
    const cell=document.createElement("div");
@@ -519,7 +531,7 @@
    cred.append(document.createTextNode([media.caption,media.attribution,media.license].filter(Boolean).join(" · ")));
    if(media.source){try{const u=new URL(media.source);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=" Source";cred.append(a)}}catch{}}
   }else if(pt.source){cred.textContent="Source : "+pt.source}
-  card.append(back,photo,heading,chips,actions,section,grid.children.length?gridWrap:document.createTextNode(""),cred);
+  card.append(back,photo,heading,chips,actions,objective,section,grid.children.length?gridWrap:document.createTextNode(""),noteSection,cred);
  }
 
  /* —— Carte vectorielle : rendu néon LEONIDA, atlas historique en repli. —— */
