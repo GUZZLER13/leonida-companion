@@ -2893,12 +2893,65 @@ const cardGuide=Object.freeze({
   "url": "https://www.powerpyx.com/gta-6-ed-comics-universe-collectible-card-set-locations/"
  }
 });
+const vehicleGuide=Object.freeze({
+ "open-gta6:standout-vehicle-103": {
+  "name": "Bravado Driveshaft Banshee",
+  "sourceText": "In the junkyard.",
+  "text": "Cherche cette Banshee modifiée dans la casse de Hamlet. Sa carrosserie rouge et sa suspension surélevée permettent de la reconnaître.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=standout-vehicle#standout-vehicle-103"
+ },
+ "open-gta6:standout-vehicle-108": {
+  "name": "Gator Shack Bison",
+  "sourceText": "Parked at the Gator Shack.",
+  "text": "Cherche le pick-up vert aux motifs du Gator Shack, dans le secteur de Big Pine. La capture montre sa décoration distinctive.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=standout-vehicle#standout-vehicle-108"
+ },
+ "open-gta6:standout-vehicle-110": {
+  "name": "MER-CAN Outlaw Love Buggy",
+  "sourceText": "In the garage.",
+  "text": "Repère ce buggy à la carrosserie multicolore, dans le garage indiqué par le point de la carte.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=standout-vehicle#standout-vehicle-110"
+ },
+ "open-gta6:standout-vehicle-116": {
+  "name": "Annis Elegy (Drift)",
+  "sourceText": "Drift-spec Elegy in the garage.",
+  "text": "Reconnais cette Elegy de drift à sa livrée de course et à son aileron arrière. Vérifie le garage indiqué par la carte.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=standout-vehicle#standout-vehicle-116"
+ },
+ "open-gta6:standout-vehicle-122": {
+  "name": "Maibatsu Yesteryear Boomazoom",
+  "sourceText": "A mobility scooter.",
+  "text": "Cherche le petit scooter électrique bleu à siège clair, derrière une friperie de Port Gellhorn selon le guide communautaire.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=standout-vehicle#standout-vehicle-122"
+ },
+ "open-gta6:standout-vehicle-259": {
+  "name": "Sirius Axanthic Transgressor",
+  "sourceText": "Set: Ripped & Shredded",
+  "text": "Reconnais la Transgressor turquoise de la série Ripped & Shredded. La disponibilité dépend de ta progression ; la source complémentaire la signale comme récompense Ultimate Edition, à confirmer dans ta partie.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=standout-vehicle#standout-vehicle-259"
+ },
+ "open-gta6:standout-vehicle-088": {
+  "name": "Twinstripe Vigero",
+  "sourceText": "Outside of Brian's Isla Tropical is a Twinstripe Vigero.",
+  "text": "Cherche la Vigero blanche à bandes sombres près du club Isla Tropical de Brian, à Key Lento.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=standout-vehicle#standout-vehicle-088"
+ },
+ "open-gta6:standout-vehicle-107": {
+  "name": "Spiderweb Coquette",
+  "sourceText": "In the garage downstairs. The code for the back door of the garage is on the photos upstairs.",
+  "text": "À Key Lento, rejoins le garage inférieur de la maison de fête sur Dolphin Drive. Le guide GoBlink indique le code 092319 sur le clavier arrière ; il est également visible sur une photo à l’étage. Reconnais la Coquette rouge.",
+  "url": "https://www.gtabase.com/gta-6/map/?feature=standout-vehicle#standout-vehicle-107",
+  "extraUrl": "https://goblink.gg/guides/gta-6-standout-vehicle-locations-guide-part-1/"
+ }
+});
 const actions={vehicles:"Repérer le véhicule et vérifier s’il est disponible",weapons:"Localiser l’arme et vérifier si elle est récupérable",collection:"Retrouver l’objet de collection et vérifier son obtention",money:"Vérifier le gain annoncé et ses conditions dans le jeu",secrets:"Examiner le repère et vérifier le secret signalé",activities:"Identifier l’activité et vérifier ses conditions d’accès",services:"Localiser le service et vérifier son accessibilité",transport:"Identifier le point de transport",explore:"Explorer le lieu et relever ses particularités",geography:"Identifier le repère pour s’orienter",lodging:"Localiser le lieu et vérifier son accessibilité",buildings:"Identifier le bâtiment",infrastructure:"Repérer l’infrastructure",public:"Localiser le lieu public"};
 const specific={card:"Retrouver la carte de collection",bottle:"Retrouver la bouteille et son message",meteorite:"Repérer le fragment de météorite",treasure:"Examiner le point de trésor signalé",mural:"Identifier la fresque ou le motif signalé",magazine:"Retrouver le magazine",streetart:"Identifier l’œuvre de rue",race:"Vérifier l’accès à l’épreuve",bridge:"Identifier le passage sous le pont signalé",stunt:"Vérifier le point de cascade signalé",fishing:"Repérer le lieu de pêche",hunting:"Repérer la zone de chasse",shop:"Identifier le commerce et ses services",safehouse:"Vérifier si la planque est accessible",food:"Localiser le point de restauration"};
 function guide(p,nearby,config,done){
  let french=typeof p.description_fr==="string"&&p.description_fr.trim()||(sourceTexts[p.id]===p.description?translations[p.id]:"")||(Object.hasOwn(batch001,p.id)&&batch001[p.id][0]===p.description?batch001[p.id][1]:"")||(Object.hasOwn(batch001Extra,p.id)&&batch001Extra[p.id][0]===p.description?batch001Extra[p.id][1]:"")||"";
  const card=Object.hasOwn(cardGuide,p.id)&&cardGuide[p.id].name===p.name&&cardGuide[p.id].sourceText===p.description?cardGuide[p.id]:null;
  if(card)french+=(french?" ":"")+card.text;
+ const vehicle=Object.hasOwn(vehicleGuide,p.id)&&vehicleGuide[p.id].name===p.name&&vehicleGuide[p.id].sourceText===p.description?vehicleGuide[p.id]:null;
+ if(vehicle)french+=(french?" ":"")+vehicle.text;
  const original=typeof p.description==="string"?p.description.trim():"";
  const area=p.area?" — "+p.area:"";
  const type=nearby?.types?.[p.kind]||p.kind||"Point d’intérêt";
@@ -2908,9 +2961,9 @@ function guide(p,nearby,config,done){
  const access=nearby?.availability?.(p,config||{})||{state:"unknown",reason:"Prérequis non documentés."};
  const extra=supplements[p.id];
  const supplement=extra&&extra.name===p.name&&extra.kind===p.kind&&extra.area===p.area?extra:null;
- return {supplement,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
+ return {supplement,vehicleSource:vehicle?.url||null,vehicleExtraSource:vehicle?.extraUrl||null,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
 }
 const visibleKinds=Object.freeze(["vehicles","weapons","collection","money","secrets"]);
 function visiblePoints(points){return points.filter(p=>p&&p.confidence!=="withdrawn"&&visibleKinds.includes(p.kind))}
-const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
+const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,vehicleGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

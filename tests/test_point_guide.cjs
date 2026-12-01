@@ -26,3 +26,9 @@ for(const [id,c] of Object.entries(G.cardGuide)){
  assert(g.french.includes(c.text));assert(g.objective.includes(c.variant));assert.equal(g.cardSource,c.url);
  assert.equal(G.guide({id,name:c.name,kind:"collection",description:"Source changed"},N,N.options({}),false).cardSource,null);
 }
+assert.equal(Object.keys(G.vehicleGuide).length,8);
+for(const [id,c] of Object.entries(G.vehicleGuide)){
+ const g=G.guide({id,name:c.name,kind:"vehicles",description:c.sourceText},N,N.options({}),false);
+ assert(g.french.includes(c.text));assert.equal(g.vehicleSource,c.url);
+ assert.equal(G.guide({id,name:c.name,kind:"vehicles",description:"Source changed"},N,N.options({}),false).vehicleSource,null);
+}
