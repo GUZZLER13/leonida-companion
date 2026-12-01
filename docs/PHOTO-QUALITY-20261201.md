@@ -7,3 +7,7 @@ Le contrôle technique écarte provisoirement les images de détail dont le peti
 Les exclusions sont conservées dans le rapport privé sur SSD et les fichiers sources restent dans les archives. Le catalogue visible est filtré sans modifier les coordonnées, le classement ni les identifiants. Un média restauré doit être réexaminé. Les nouveaux médias doivent disposer de leur provenance, attribution et justificatif de droits.
 
 Lot 001 : 23 candidats GTADB de la révision ab8ea601dbdd5ff508eabf9d54e5f336aa244d00 examinés, 8 nouveaux médias sélectionnés après contrôle technique, correspondance et exclusion des doublons. Les autres restent à revoir. Les captures non autorisées ne sont pas publiées.
+
+## Lot 001 — deuxième passage
+
+114 captures Open GTA 6 Map examinées techniquement : 16 admissibles, 6 retenues après examen visuel. Le propriétaire de LEONIDA a déclaré disposer des autorisations nécessaires le 1er décembre 2026 ; cette déclaration est conservée comme provenance administrative, non comme vérification indépendante des droits. Les liens source documentent l'origine des captures. Cinq autres fiches du lot sont reliées à des photos GTADB déjà publiées du même sujet, sans dupliquer les fichiers ni modifier les identifiants. Le lot passe de 9 à 20 fiches illustrées sur 500. Il reste ouvert.
