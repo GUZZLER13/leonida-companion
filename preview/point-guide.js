@@ -2990,6 +2990,20 @@ const billboardGuide=Object.freeze({
   "url": "https://www.powerpyx.com/gta-6-all-peewees-billboard-locations/"
  }
 });
+const wrestlingGuide=Object.freeze({
+ "open-gta6:card-backyard-wrestling-015": {
+  "name": "Backyard Wrestling card: Katie K",
+  "sourceText": "On the roof.",
+  "text": "Le guide situe la carte sur le toit d’un immeuble de bureaux près de Fleeca Field, à proximité de l’héliport. Cherche le bureau près de la sortie d’escalier.",
+  "url": "https://leonidaguide.com/guides/gta-6-backyard-wrestling-card-locations#7-katie-k"
+ },
+ "open-gta6:card-backyard-wrestling-020": {
+  "name": "Backyard Wrestling card: Chrissy Deangelo (Standard)",
+  "sourceText": "On the porch of Boulder Cabin, next to the door and a backpack.",
+  "text": "Dans les bois du mont Kalaga, monte les marches du chalet Boulder Cabin. La carte se trouve sur le porche, près de la porte et du sac à dos.",
+  "url": "https://leonidaguide.com/guides/gta-6-backyard-wrestling-card-locations#11-chrissy-deangelo"
+ }
+});
 const actions={vehicles:"Repérer le véhicule et vérifier s’il est disponible",weapons:"Localiser l’arme et vérifier si elle est récupérable",collection:"Retrouver l’objet de collection et vérifier son obtention",money:"Vérifier le gain annoncé et ses conditions dans le jeu",secrets:"Examiner le repère et vérifier le secret signalé",activities:"Identifier l’activité et vérifier ses conditions d’accès",services:"Localiser le service et vérifier son accessibilité",transport:"Identifier le point de transport",explore:"Explorer le lieu et relever ses particularités",geography:"Identifier le repère pour s’orienter",lodging:"Localiser le lieu et vérifier son accessibilité",buildings:"Identifier le bâtiment",infrastructure:"Repérer l’infrastructure",public:"Localiser le lieu public"};
 const specific={card:"Retrouver la carte de collection",bottle:"Retrouver la bouteille et son message",meteorite:"Repérer le fragment de météorite",treasure:"Examiner le point de trésor signalé",mural:"Identifier la fresque ou le motif signalé",magazine:"Retrouver le magazine",streetart:"Identifier l’œuvre de rue",race:"Vérifier l’accès à l’épreuve",bridge:"Identifier le passage sous le pont signalé",stunt:"Vérifier le point de cascade signalé",fishing:"Repérer le lieu de pêche",hunting:"Repérer la zone de chasse",shop:"Identifier le commerce et ses services",safehouse:"Vérifier si la planque est accessible",food:"Localiser le point de restauration"};
 function guide(p,nearby,config,done){
@@ -3002,6 +3016,8 @@ function guide(p,nearby,config,done){
  if(reserve)french+=(french?" ":"")+reserve.text;
  const billboard=Object.hasOwn(billboardGuide,p.id)&&billboardGuide[p.id].name===p.name&&billboardGuide[p.id].sourceText===p.description?billboardGuide[p.id]:null;
  if(billboard)french+=(french?" ":"")+billboard.text;
+ const wrestling=Object.hasOwn(wrestlingGuide,p.id)&&wrestlingGuide[p.id].name===p.name&&wrestlingGuide[p.id].sourceText===p.description?wrestlingGuide[p.id]:null;
+ if(wrestling)french+=(french?" ":"")+wrestling.text;
  const original=typeof p.description==="string"?p.description.trim():"";
  const area=p.area?" — "+p.area:"";
  const type=nearby?.types?.[p.kind]||p.kind||"Point d’intérêt";
@@ -3011,9 +3027,9 @@ function guide(p,nearby,config,done){
  const access=nearby?.availability?.(p,config||{})||{state:"unknown",reason:"Prérequis non documentés."};
  const extra=supplements[p.id];
  const supplement=extra&&extra.name===p.name&&extra.kind===p.kind&&extra.area===p.area?extra:null;
- return {supplement,billboardSource:billboard?.url||null,reserveSource:reserve?.url||null,vehicleSource:vehicle?.url||null,vehicleExtraSource:vehicle?.extraUrl||null,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
+ return {supplement,wrestlingSource:wrestling?.url||null,billboardSource:billboard?.url||null,reserveSource:reserve?.url||null,vehicleSource:vehicle?.url||null,vehicleExtraSource:vehicle?.extraUrl||null,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
 }
 const visibleKinds=Object.freeze(["vehicles","weapons","collection","money","secrets"]);
 function visiblePoints(points){return points.filter(p=>p&&p.confidence!=="withdrawn"&&visibleKinds.includes(p.kind))}
-const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,vehicleGuide,reserveGuide,billboardGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
+const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,vehicleGuide,reserveGuide,billboardGuide,wrestlingGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
