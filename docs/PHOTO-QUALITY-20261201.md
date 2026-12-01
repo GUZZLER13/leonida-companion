@@ -1,0 +1,9 @@
+# Qualité photographique — priorité éditoriale
+
+Le lot 001 conserve ses 500 identifiants. Une fiche n'est complète qu'avec un texte français, un objectif, une capture pertinente et sa miniature. Les illustrations de catégorie et les images candidates non validées ne comptent pas.
+
+Le contrôle technique écarte provisoirement les images de détail dont le petit côté est inférieur à 360 px, le grand côté inférieur à 640 px, la luminance moyenne inférieure à 70/255, la fraction de pixels très sombres supérieure à 35 %, le contraste inférieur à 28/255 ou l'indice de détail inférieur à 12/255. Ces seuils conservateurs signalent des photos à revoir : ils ne constituent pas une preuve de flou ou d'erreur de sujet. Un contrôle visuel est nécessaire, en particulier pour les nouvelles captures. Aucun agrandissement artificiel ne valide une photo insuffisante.
+
+Les exclusions sont conservées dans le rapport privé sur SSD et les fichiers sources restent dans les archives. Le catalogue visible est filtré sans modifier les coordonnées, le classement ni les identifiants. Un média restauré doit être réexaminé. Les nouveaux médias doivent disposer de leur provenance, attribution et justificatif de droits.
+
+Lot 001 : 23 candidats GTADB de la révision ab8ea601dbdd5ff508eabf9d54e5f336aa244d00 examinés, 8 nouveaux médias sélectionnés après contrôle technique, correspondance et exclusion des doublons. Les autres restent à revoir. Les captures non autorisées ne sont pas publiées.

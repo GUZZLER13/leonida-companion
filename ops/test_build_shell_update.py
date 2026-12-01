@@ -38,4 +38,19 @@ class ShellArchive(unittest.TestCase):
         with self.assertRaises(ValueError):rewrite(self.source,self.dest,self.rev,digest(self.source),{'../escape':b'y'},allow_additions=True)
         self.assertEqual(list(self.dest.iterdir()),[])
 
+    def test_media_additions_opt_in_and_content_addressed(self):
+        import hashlib
+        payload=b"image"
+        name="media/"+hashlib.sha256(payload).hexdigest()+".webp"
+        self.source_with([("index.html",b"x")])
+        old=digest(self.source)
+        with self.assertRaises(ValueError):
+            rewrite(self.source,self.dest,self.rev,old,{name:payload},allow_additions=True)
+        with self.assertRaises(ValueError):
+            rewrite(self.source,self.dest,self.rev,old,{name:b"wrong"},allow_additions=True,allow_media=True)
+        with self.assertRaises(ValueError):
+            rewrite(self.source,self.dest,self.rev,old,{"media/../escape.webp":payload},allow_additions=True,allow_media=True)
+        final,_=rewrite(self.source,self.dest,self.rev,old,{name:payload},allow_additions=True,allow_media=True)
+        with tarfile.open(final) as t:self.assertEqual(t.extractfile(name).read(),payload)
+
 if __name__=='__main__':unittest.main()
