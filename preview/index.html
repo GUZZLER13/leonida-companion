@@ -370,6 +370,22 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
 #view-home .explore-map:active{filter:brightness(.91)}
 #view-home .explore-map:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 @media(max-height:500px){#view-home .explore-map{gap:7px;padding:2px 9px}#view-home .explore-icon svg,#view-home .explore-arrow{width:17px;height:17px}}
+
+#install-toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:44;display:flex;align-items:center;gap:10px;width:min(calc(100% - 24px),440px);padding:10px 12px;border:1px solid #e7a4d344;border-radius:16px;background:linear-gradient(125deg,#24182f,#130d20);color:#fff;box-shadow:0 10px 30px #0008;animation:install-enter .25s ease-out}
+#install-toast[hidden],#install-from-profile[hidden]{display:none}
+#install-toast img{flex:none;border-radius:10px;border:1px solid #fa4ba733}
+.install-copy{flex:1;min-width:0;line-height:1.25}.install-copy strong{display:block;font-size:13px;font-weight:800;letter-spacing:.04em}.install-copy small{display:block;font-size:11px;color:#cbbcd7;margin-top:3px}
+#install-app{border:0;border-radius:9px;padding:8px 11px;background:#f78fc8;color:#260b25;font-size:12px;font-weight:800;flex:none}
+#install-dismiss{border:0;background:transparent;color:#cbbcd7;font-size:24px;line-height:1;width:26px;height:32px;padding:0;flex:none}
+#install-from-profile{width:100%;margin-bottom:10px}
+@keyframes install-enter{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){#install-toast{animation:none}}
+@media(max-width:350px){#install-toast{gap:6px;padding:8px}#install-toast img{width:32px;height:32px}.install-copy small{font-size:10px}}
+@media(max-height:350px){#install-toast{bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:6px 9px}}
+
+#update-banner{bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),440px);justify-content:flex-start;border-radius:16px;border:1px solid #e7a4d344;background:linear-gradient(125deg,#24182f,#130d20);animation:install-enter .25s ease-out}
+#update-banner img{flex:none;border-radius:9px}#update-banner svg{flex:none}
+@media(prefers-reduced-motion:reduce){#update-banner{animation:none}}
 </style>
 <noscript><style>#startup-screen{display:none}</style></noscript>
 </head>
@@ -449,6 +465,7 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
  <article class="detail-card" id="detail-card"></article>
 </section>
 <section class="view" id="view-part" hidden>
+ <button class="btn" id="install-from-profile" type="button" hidden>Installer LEONIDA</button>
  <section class="card player-card" id="player-card">
   <div class="player-avatar" id="player-avatar" aria-hidden="true">L</div>
   <div class="player-id">
@@ -536,11 +553,17 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
  <button type="button" data-view="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="10" width="3" height="6" rx="0.5"/><rect x="12" y="7" width="3" height="9" rx="0.5"/><rect x="17" y="12" width="3" height="4" rx="0.5"/></svg>Progression</button>
  <button type="button" data-view="part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5"/></svg>Profil</button>
 </nav>
-<div id="update-banner" hidden role="status">
- <span>Nouvelle version disponible.</span>
- <button class="btn primary small" id="update-app" type="button">Mettre à jour</button>
+<div id="update-banner" hidden role="status" aria-live="polite">
+ <img src="/icon-palm-v1-192.png" width="36" height="36" alt="">
+ <div class="install-copy"><strong>LEONIDA</strong><small id="update-message">Application à jour</small></div>
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#55ddcf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
 </div>
-<button class="btn small" id="install-app" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:30">Installer LEONIDA</button>
+<aside id="install-toast" hidden aria-label="Installer LEONIDA">
+ <img src="/icon-palm-v1-192.png" width="40" height="40" alt="">
+ <div class="install-copy"><strong>LEONIDA</strong><small>À portée de main, même hors ligne</small></div>
+ <button id="install-app" type="button">Installer</button>
+ <button id="install-dismiss" type="button" aria-label="Fermer la suggestion d’installation">×</button>
+</aside>
 <div class="small" id="pwa-status" role="status" hidden></div>
 <input id="legacy-file" type="file" hidden>
 <script src="/manual-map-model.js" defer></script>
