@@ -67,3 +67,7 @@ console.log('LEONIDA home fidelity: separate home and map, Autour de moi, catalo
 assert(html.includes("html:has(#view-home:not([hidden]))"));
 assert(html.includes("position:fixed;inset:0;max-height:100dvh"));
 assert(html.includes("clamp(48px,17dvh,160px)"));
+
+assert(html.includes("top:10px;right:12px"));
+assert(html.includes("width:min(40%,160px)"));
+assert(html.includes("bottom:calc(69px + env(safe-area-inset-bottom,0px));height:auto"));

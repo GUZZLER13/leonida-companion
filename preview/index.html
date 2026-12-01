@@ -339,10 +339,17 @@ body:has(#view-home:not([hidden])) header .header-content{height:100%;min-height
 #view-home .home-category span{font-size:clamp(9px,1.5dvh,12px);line-height:1.1}
 @media(max-height:500px){#view-home{gap:3px}body:has(#view-home:not([hidden])) .shell{gap:3px}#view-home .home-categories{gap:3px}}
 
-body:has(#view-home:not([hidden])) header .header-content{justify-content:flex-start;align-items:flex-end;padding:clamp(5px,1.2dvh,12px) clamp(10px,2vw,24px)}
-body:has(#view-home:not([hidden])) header .brandline{justify-content:flex-end;gap:7px;max-width:100%}
-body:has(#view-home:not([hidden])) header .brandmark{width:clamp(24px,4.5dvh,42px);height:clamp(24px,4.5dvh,42px)}
-body:has(#view-home:not([hidden])) header .wordmark{width:clamp(110px,22dvh,184px);height:auto;filter:drop-shadow(0 2px 5px #0009)}
+/* Anchor the logo inside the artwork, independently of flex alignment. */
+body:has(#view-home:not([hidden])) header .header-content{position:absolute;inset:0;height:100%;padding:0;display:block}
+body:has(#view-home:not([hidden])) header .brandline{position:absolute;top:10px;right:12px;display:flex;align-items:center;justify-content:flex-end;gap:5px;width:min(40%,160px);max-width:calc(100% - 24px);margin:0;transform:none}
+body:has(#view-home:not([hidden])) header .brandline>div{flex:1;min-width:0}
+body:has(#view-home:not([hidden])) header .brandmark{width:clamp(18px,5.5vw,25px);height:auto;flex:none}
+body:has(#view-home:not([hidden])) header .wordmark{display:block;width:100%;height:auto;max-width:130px;filter:drop-shadow(0 2px 5px #0009)}
+/* Reserve the entire navigation footprint, including device safe area. */
+body:has(#view-home:not([hidden])) .shell{padding-bottom:0;bottom:calc(69px + env(safe-area-inset-bottom,0px));height:auto;max-height:none}
+body:has(#view-home:not([hidden])) .nav{height:calc(69px + env(safe-area-inset-bottom,0px));padding:6px 8px calc(7px + env(safe-area-inset-bottom,0px))}
+body:has(#view-home:not([hidden])) .nav button{min-height:0}
+#view-home .home-categories{padding-bottom:6px}
 </style>
 </head>
 <body>
