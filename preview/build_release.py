@@ -10,7 +10,7 @@ from pathlib import Path
 from build_activity_catalog import build as build_activities
 from build_geography import build as build_geography
 from build_landmark_catalog import build as build_landmarks
-from pwa_icons import png
+from pwa_icons import icon_assets
 from build_media import package as package_media
 
 
@@ -35,7 +35,7 @@ def build_bundle(root, output, *, locations, roads, land, landmarks=None, revisi
         raise ValueError("revision must be a lowercase Git SHA")
     geography = build_geography(roads, land, surface, labels)
     names = {name: (root / name).read_bytes() for name in SHELL}
-    names.update({f"icon-{size}.png": png(size) for size in (192, 512)})
+    names.update(icon_assets())
     worker = versioned_worker(root, names)
     output.mkdir(parents=True, exist_ok=False)
     try:
