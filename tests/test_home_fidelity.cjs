@@ -76,3 +76,7 @@ assert(html.includes('id="startup-screen"'));
 assert(pwa.includes("dismissStartup"));
 assert(pwa.includes('screen.hidden=true'));
 assert.equal(JSON.parse(read("preview/manifest.webmanifest")).background_color,"#0a0614");
+
+assert(html.includes('class="home-shortcut explore-map" type="button" data-view="map"'));
+assert(html.includes('<strong>Explorer la carte</strong>'));
+assert(html.includes('class="explore-arrow"'));
