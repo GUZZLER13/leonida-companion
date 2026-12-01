@@ -2624,6 +2624,8 @@ const batch001Extra=Object.freeze({
  ]
 });
 const artGuide=Object.freeze({
+"open-gta6:ahol-street-art-015":{"name": "Ahol Street Art: Wheel 186", "sourceText": "Behind the corner shops, in the back alley.", "area": "Rockridge", "url": "https://www.powerpyx.com/gta-6-all-ahol-tire-scan-locations/"},
+"open-gta6:ahol-street-art-017":{"name": "Ahol Street Art: Wheel 311", "sourceText": "Under the overpass, by a support pillar.", "area": "Downtown", "url": "https://www.powerpyx.com/gta-6-all-ahol-tire-scan-locations/"},
  "open-gta6:ahol-street-art-052": {
   "name": "Ahol Street Art: Container 290",
   "sourceText": "Ocean Beach.",
