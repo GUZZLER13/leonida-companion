@@ -1,4 +1,6 @@
 "use strict";
+function dismissStartup(){const screen=document.getElementById("startup-screen");if(screen)screen.hidden=true}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dismissStartup,{once:true});else dismissStartup();
 let installEvent=null;
 const installButton=document.getElementById("install-app"),pwaStatus=document.getElementById("pwa-status"),reloadButton=document.getElementById("update-app"),banner=document.getElementById("update-banner");
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;installButton.hidden=false});

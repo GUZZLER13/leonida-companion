@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0612">
+<meta name="theme-color" content="#0a0614">
 <meta name="description" content="LEONIDA — ton compagnon personnel pour explorer GTA VI, suivre ta partie et organiser tes prochaines découvertes.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>LEONIDA — Compagnon GTA VI</title>
 <style>
 
@@ -350,9 +351,20 @@ body:has(#view-home:not([hidden])) .shell{padding-bottom:0;bottom:calc(69px + en
 body:has(#view-home:not([hidden])) .nav{height:calc(69px + env(safe-area-inset-bottom,0px));padding:6px 8px calc(7px + env(safe-area-inset-bottom,0px))}
 body:has(#view-home:not([hidden])) .nav button{min-height:0}
 #view-home .home-categories{padding-bottom:6px}
+
+/* Branded web startup: dismiss as soon as deferred scripts have run. */
+#startup-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#0a0614 url('./art-hero.webp') center center/cover no-repeat;animation:startup-fallback 0s 8s forwards;pointer-events:none}
+#startup-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0614a8 0%,#0a061422 42%,#0a0614d9 100%)}
+#startup-screen .startup-brand{position:relative;display:flex;align-items:center;gap:12px;width:min(78vw,340px);filter:drop-shadow(0 3px 12px #000b)}
+#startup-screen .brandmark{width:clamp(35px,12vw,60px);height:auto;flex:none}
+#startup-screen .wordmark{flex:1;min-width:0;width:100%;height:auto}
+#startup-screen[hidden]{display:none}
+@keyframes startup-fallback{to{visibility:hidden}}
 </style>
+<noscript><style>#startup-screen{display:none}</style></noscript>
 </head>
 <body>
+<div id="startup-screen" aria-hidden="true"><div class="startup-brand"><svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fa4ba7" d="M17 46C19 32 23 21 28 14C23 24 23 37 22 46ZM28 14C17 4 8 6 1 15C10 11 18 12 28 14ZM28 14C17 0 9 0 5 5C15 4 22 9 28 14ZM28 14C24 1 30 0 35 2C30 6 29 10 28 14ZM28 14C35 2 44 5 48 10C38 8 34 11 28 14ZM28 14C40 11 46 17 47 23C39 18 34 16 28 14ZM28 14C36 20 37 29 34 35C33 25 30 19 28 14ZM28 14C15 15 10 24 9 31C16 23 22 18 28 14Z"/></svg><svg class="wordmark" viewBox="0 0 210 40" aria-label="LEONIDA"><g fill="#fff" transform="translate(9 1) skewX(-12)"><path d="M0 0H9V28H25V37H0Z M30 0H54V8H39V14H52V22H39V29H54V37H30Z M60 0H78L84 6V31L78 37H60L54 31V6ZM63 9V28H75V9Z M90 0H99L112 22V0H121V37H112L99 15V37H90Z M127 0H137V37H127Z M143 0H161L170 9V28L161 37H143ZM152 9V28H158L161 25V12Z M181 0H192L204 37H194L192 29H180L177 37H168ZM183 21H190L186 9Z"/></g></svg></div></div>
 <div class="shell">
 <header>
  <div class="header-content">

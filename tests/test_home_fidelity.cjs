@@ -71,3 +71,8 @@ assert(html.includes("clamp(48px,17dvh,160px)"));
 assert(html.includes("top:10px;right:12px"));
 assert(html.includes("width:min(40%,160px)"));
 assert(html.includes("bottom:calc(69px + env(safe-area-inset-bottom,0px));height:auto"));
+
+assert(html.includes('id="startup-screen"'));
+assert(pwa.includes("dismissStartup"));
+assert(pwa.includes('screen.hidden=true'));
+assert.equal(JSON.parse(read("preview/manifest.webmanifest")).background_color,"#0a0614");
