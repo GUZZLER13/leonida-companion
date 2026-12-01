@@ -2964,6 +2964,32 @@ const reserveGuide=Object.freeze({
   "url": "https://www.gtabase.com/gta-6/map/?feature=weapon-spawn#weapon-spawn-044"
  }
 });
+const billboardGuide=Object.freeze({
+ "open-gta6:waink-curiosity-062": {
+  "name": "Pee Wee's Billboard (Vice-Dale)",
+  "sourceText": "Scan it with WAiNK.",
+  "text": "À Balsero, cherche la bretelle au nord-ouest du Ron Stop’n’Snack. Le panneau se trouve au sud de cette bretelle : scanne sa face ouest. Après les quatre scans, le guide indique de parler au responsable du Peewees de Belville pour obtenir la casquette et le tee-shirt Mr Enigma x Peewees pour les deux personnages.",
+  "url": "https://www.powerpyx.com/gta-6-all-peewees-billboard-locations/"
+ },
+ "open-gta6:waink-curiosity-063": {
+  "name": "Pee Wee's Billboard (Mariana County)",
+  "sourceText": "Scan it with WAiNK.",
+  "text": "Dans Grassrivers, à l’est de Richardson Hunting Supplies, repère le panneau entre les voies de l’autoroute, près de la limite nord du secteur. Scanne sa face ouest. Après les quatre scans, le guide indique de parler au responsable du Peewees de Belville pour obtenir la casquette et le tee-shirt Mr Enigma x Peewees pour les deux personnages.",
+  "url": "https://www.powerpyx.com/gta-6-all-peewees-billboard-locations/"
+ },
+ "open-gta6:waink-curiosity-064": {
+  "name": "Pee Wee's Billboard (Lummox County)",
+  "sourceText": "Scan it with WAiNK.",
+  "text": "Dans le parc national du mont Kalaga, suis la route au sud-est de Grayson. Le panneau se trouve à l’ouest de la route : scanne sa face nord. Après les quatre scans, le guide indique de parler au responsable du Peewees de Belville pour obtenir la casquette et le tee-shirt Mr Enigma x Peewees pour les deux personnages.",
+  "url": "https://www.powerpyx.com/gta-6-all-peewees-billboard-locations/"
+ },
+ "open-gta6:waink-curiosity-065": {
+  "name": "Pee Wee's Billboard (Leonard County)",
+  "sourceText": "Scan it with WAiNK.",
+  "text": "À Waning Sands, sur la rive est du lac Leonida, cherche le carrefour au nord-ouest du Mount Hailes Club. Le panneau est à l’est de la route : scanne sa face nord. Après les quatre scans, le guide indique de parler au responsable du Peewees de Belville pour obtenir la casquette et le tee-shirt Mr Enigma x Peewees pour les deux personnages.",
+  "url": "https://www.powerpyx.com/gta-6-all-peewees-billboard-locations/"
+ }
+});
 const actions={vehicles:"Repérer le véhicule et vérifier s’il est disponible",weapons:"Localiser l’arme et vérifier si elle est récupérable",collection:"Retrouver l’objet de collection et vérifier son obtention",money:"Vérifier le gain annoncé et ses conditions dans le jeu",secrets:"Examiner le repère et vérifier le secret signalé",activities:"Identifier l’activité et vérifier ses conditions d’accès",services:"Localiser le service et vérifier son accessibilité",transport:"Identifier le point de transport",explore:"Explorer le lieu et relever ses particularités",geography:"Identifier le repère pour s’orienter",lodging:"Localiser le lieu et vérifier son accessibilité",buildings:"Identifier le bâtiment",infrastructure:"Repérer l’infrastructure",public:"Localiser le lieu public"};
 const specific={card:"Retrouver la carte de collection",bottle:"Retrouver la bouteille et son message",meteorite:"Repérer le fragment de météorite",treasure:"Examiner le point de trésor signalé",mural:"Identifier la fresque ou le motif signalé",magazine:"Retrouver le magazine",streetart:"Identifier l’œuvre de rue",race:"Vérifier l’accès à l’épreuve",bridge:"Identifier le passage sous le pont signalé",stunt:"Vérifier le point de cascade signalé",fishing:"Repérer le lieu de pêche",hunting:"Repérer la zone de chasse",shop:"Identifier le commerce et ses services",safehouse:"Vérifier si la planque est accessible",food:"Localiser le point de restauration"};
 function guide(p,nearby,config,done){
@@ -2974,18 +3000,20 @@ function guide(p,nearby,config,done){
  if(vehicle)french+=(french?" ":"")+vehicle.text;
  const reserve=Object.hasOwn(reserveGuide,p.id)&&reserveGuide[p.id].name===p.name&&reserveGuide[p.id].sourceText===p.description?reserveGuide[p.id]:null;
  if(reserve)french+=(french?" ":"")+reserve.text;
+ const billboard=Object.hasOwn(billboardGuide,p.id)&&billboardGuide[p.id].name===p.name&&billboardGuide[p.id].sourceText===p.description?billboardGuide[p.id]:null;
+ if(billboard)french+=(french?" ":"")+billboard.text;
  const original=typeof p.description==="string"?p.description.trim():"";
  const area=p.area?" — "+p.area:"";
  const type=nearby?.types?.[p.kind]||p.kind||"Point d’intérêt";
  const art=Object.hasOwn(artGuide,p.id)&&artGuide[p.id].name===p.name&&artGuide[p.id].sourceText===p.description?artGuide[p.id]:null;
  if(art){french+=(french?" ":"")+"Secteur indiqué par PowerPyx : "+art.area+". Pour enregistrer cette œuvre dans ta collection, utilise WAiNK à proximité. Les œuvres Ahol ne sont pas incluses dans les 100 scans requis pour la complétion du jeu.";}
- const objective=((card?"Récupérer la carte "+card.variant:null)||(art?"Scanner cette œuvre avec WAiNK":null)||(Object.hasOwn(specific,p.type)?specific[p.type]:null)||(Object.hasOwn(actions,p.kind)?actions[p.kind]:null)||"Identifier le point signalé")+" : "+p.name+area+".";
+ const objective=((billboard?"Scanner le panneau Peewees avec WAiNK":null)||(card?"Récupérer la carte "+card.variant:null)||(art?"Scanner cette œuvre avec WAiNK":null)||(Object.hasOwn(specific,p.type)?specific[p.type]:null)||(Object.hasOwn(actions,p.kind)?actions[p.kind]:null)||"Identifier le point signalé")+" : "+p.name+area+".";
  const access=nearby?.availability?.(p,config||{})||{state:"unknown",reason:"Prérequis non documentés."};
  const extra=supplements[p.id];
  const supplement=extra&&extra.name===p.name&&extra.kind===p.kind&&extra.area===p.area?extra:null;
- return {supplement,reserveSource:reserve?.url||null,vehicleSource:vehicle?.url||null,vehicleExtraSource:vehicle?.extraUrl||null,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
+ return {supplement,billboardSource:billboard?.url||null,reserveSource:reserve?.url||null,vehicleSource:vehicle?.url||null,vehicleExtraSource:vehicle?.extraUrl||null,cardSource:card?.url||null,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
 }
 const visibleKinds=Object.freeze(["vehicles","weapons","collection","money","secrets"]);
 function visiblePoints(points){return points.filter(p=>p&&p.confidence!=="withdrawn"&&visibleKinds.includes(p.kind))}
-const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,vehicleGuide,reserveGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
+const api={guide,translations,supplements,batch001,batch001Extra,artGuide,cardGuide,vehicleGuide,reserveGuide,billboardGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

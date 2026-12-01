@@ -38,3 +38,9 @@ for(const [id,c] of Object.entries(G.reserveGuide)){
  assert(g.french.includes(c.text));assert.equal(g.reserveSource,c.url);
  assert.equal(G.guide({id,name:c.name,kind:"collection",description:"Source changed"},N,N.options({}),false).reserveSource,null);
 }
+assert.equal(Object.keys(G.billboardGuide).length,4);
+for(const [id,c] of Object.entries(G.billboardGuide)){
+ const g=G.guide({id,name:c.name,kind:"collection",description:c.sourceText},N,N.options({}),false);
+ assert(g.french.includes(c.text));assert(g.objective.includes("WAiNK"));assert.equal(g.billboardSource,c.url);
+ assert.equal(G.guide({id,name:c.name,kind:"collection",description:"Source changed"},N,N.options({}),false).billboardSource,null);
+}
