@@ -11,3 +11,11 @@ Lot 001 : 23 candidats GTADB de la révision ab8ea601dbdd5ff508eabf9d54e5f336aa2
 ## Lot 001 — deuxième passage
 
 114 captures Open GTA 6 Map examinées techniquement : 16 admissibles, 6 retenues après examen visuel. Le propriétaire de LEONIDA a déclaré disposer des autorisations nécessaires le 1er décembre 2026 ; cette déclaration est conservée comme provenance administrative, non comme vérification indépendante des droits. Les liens source documentent l'origine des captures. Cinq autres fiches du lot sont reliées à des photos GTADB déjà publiées du même sujet, sans dupliquer les fichiers ni modifier les identifiants. Le lot passe de 9 à 20 fiches illustrées sur 500. Il reste ouvert.
+
+## Lot 001 recentré — troisième passage
+
+Les 91 descriptions restantes du lot révisé sont traduites et liées au texte source. 42 œuvres Ahol rapprochées par type et numéro exact avec le guide PowerPyx : secteur et méthode de scan WAiNK ajoutés sans modification des coordonnées. Les sources ne constituent pas une vérification indépendante en jeu.
+
+144 nouveaux candidats Open GTA 6 Map, 19 admissibles techniquement, 7 retenus visuellement. 42 candidats PowerPyx, 24 admissibles techniquement, 12 retenus visuellement. Les captures sont redimensionnées en WebP sans agrandissement artificiel ; attribution et adresse d'origine conservées. Les autorisations sont déclarées par le propriétaire de LEONIDA, non vérifiées indépendamment.
+
+Lot 001 : 500 textes français et 29 fiches avec capture et miniature ; 471 images encore manquantes. Aucun changement de périmètre ni d'identité des fiches.

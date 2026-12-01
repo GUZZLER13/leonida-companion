@@ -2257,14 +2257,636 @@ const batch001=Object.freeze({
   "En vente chez Pawn & Gun à Port Gellhorn."
  ]
 });
+const batch001Extra=Object.freeze({
+ "open-gta6:ahol-street-art-002": [
+  "A chair painted with black and white stripes, next to the dumpster in the alley.",
+  "Chaise peinte de rayures noires et blanches, près de la benne dans la ruelle."
+ ],
+ "open-gta6:ahol-street-art-003": [
+  "A pallet with painted eyes, just at the start of the alleyway on the right.",
+  "Palette portant des yeux peints, au début de la ruelle, à droite."
+ ],
+ "open-gta6:ahol-street-art-006": [
+  "Tucked around a corner next to the green dustbin and proper aganced a short wall is a matriss painted with a face",
+  "Matelas orné d'un visage peint, dissimulé dans un angle près de la poubelle verte et appuyé contre un muret."
+ ],
+ "open-gta6:ahol-street-art-007": [
+  "In front of the stairs up to the house, on the road side.",
+  "Devant l'escalier qui monte à la maison, côté route."
+ ],
+ "open-gta6:ahol-street-art-008": [
+  "On the corner where the road comes into the lot.",
+  "À l'angle où la route débouche sur le terrain."
+ ],
+ "open-gta6:ahol-street-art-009": [
+  "Along the short side of the red building, next to an AC unit.",
+  "Le long du petit côté du bâtiment rouge, près d'un climatiseur."
+ ],
+ "open-gta6:ahol-street-art-010": [
+  "Behind the fence, leaning against the wall.",
+  "Derrière la clôture, appuyé contre le mur."
+ ],
+ "open-gta6:ahol-street-art-011": [
+  "Between a brown power pole and a window, leaning against the wall.",
+  "Entre un poteau électrique brun et une fenêtre, appuyé contre le mur."
+ ],
+ "open-gta6:ahol-street-art-012": [
+  "Just inside the gated area, next to a red skip.",
+  "Juste à l'intérieur de l'espace clôturé, près d'une benne rouge."
+ ],
+ "open-gta6:ahol-street-art-013": [
+  "Inside the bin area, leaning against the wall.",
+  "Dans l'espace réservé aux poubelles, contre le mur."
+ ],
+ "open-gta6:ahol-street-art-014": [
+  "Next to a green bin at the end of a parking space.",
+  "Près d'une poubelle verte, au fond d'une place de stationnement."
+ ],
+ "open-gta6:ahol-street-art-015": [
+  "Behind the corner shops, in the back alley.",
+  "Derrière les commerces d'angle, dans la ruelle arrière."
+ ],
+ "open-gta6:ahol-street-art-016": [
+  "Between an orange construction sign and a garage marked \"Keep Clear\".",
+  "Entre un panneau orange de chantier et un garage portant l'inscription « Keep Clear »."
+ ],
+ "open-gta6:ahol-street-art-017": [
+  "Under the overpass, by a support pillar.",
+  "Sous le viaduc, près d'un pilier de soutien."
+ ],
+ "open-gta6:ahol-street-art-019": [
+  "Under the steps, by the mailboxes.",
+  "Sous les marches, près des boîtes aux lettres."
+ ],
+ "open-gta6:ahol-street-art-020": [
+  "Behind the red wall of Jeff's Discount Centre: a stack of tires.",
+  "Pile de pneus derrière le mur rouge du Jeff's Discount Centre."
+ ],
+ "open-gta6:ahol-street-art-021": [
+  "In the front doorway of the building.",
+  "Dans l'encadrement de la porte d'entrée du bâtiment."
+ ],
+ "open-gta6:ahol-street-art-022": [
+  "Just inside the open gated area, in front of a red skip.",
+  "Juste après l'entrée de l'espace clôturé ouvert, devant une benne rouge."
+ ],
+ "open-gta6:ahol-street-art-023": [
+  "In the grassy corner with the rubbish and green dumpsters.",
+  "Dans le coin herbeux où se trouvent les déchets et les bennes vertes."
+ ],
+ "open-gta6:ahol-street-art-026": [
+  "In the corner of the car park, by the large red skip: a stack of tires painted green.",
+  "Pile de pneus peints en vert, dans un coin du parking près de la grande benne rouge."
+ ],
+ "open-gta6:ahol-street-art-027": [
+  "Behind the Euroform van, next to the silver shutters: a wheel painted with stripes.",
+  "Roue peinte de rayures, derrière la camionnette Euroform, près des volets métalliques argentés."
+ ],
+ "open-gta6:ahol-street-art-028": [
+  "Behind the petrol station, under the \"GAS ->\" sign on the wall: a painted wheel.",
+  "Roue peinte derrière la station-service, sous l'inscription « GAS -> » sur le mur."
+ ],
+ "open-gta6:ahol-street-art-029": [
+  "On the right-hand corner of the building, under the purple graffiti.",
+  "À l'angle droit du bâtiment, sous le graffiti violet."
+ ],
+ "open-gta6:ahol-street-art-030": [
+  "On the right side of the building, under the yellow graffiti.",
+  "Sur le côté droit du bâtiment, sous le graffiti jaune."
+ ],
+ "open-gta6:ahol-street-art-031": [
+  "On the corner of VCA, propped up by a telephone pole.",
+  "À l'angle de VCA, appuyé contre un poteau téléphonique."
+ ],
+ "open-gta6:ahol-street-art-032": [
+  "Geographies of Trash: buckets on the corner, on a maintenance box.",
+  "Œuvre Geographies of Trash : des seaux posés sur un coffret technique, à l'angle."
+ ],
+ "open-gta6:ahol-street-art-033": [
+  "A striped black and white chair leaning against a wall.",
+  "Chaise à rayures noires et blanches, appuyée contre un mur."
+ ],
+ "open-gta6:ahol-street-art-035": [
+  "Decor District: next to the dumpster by the blue and black building.",
+  "Decor District : près de la benne qui jouxte le bâtiment bleu et noir."
+ ],
+ "open-gta6:ahol-street-art-036": [
+  "Decor District: at the construction site entrance, on the right.",
+  "Decor District : à droite de l'entrée du chantier."
+ ],
+ "open-gta6:ahol-street-art-037": [
+  "Decor District: buckets looking out of a dumpster like eyes, under the big \"Tetes\" lettering on the side of the building.",
+  "Decor District : des seaux évoquant des yeux dépassent d'une benne, sous la grande inscription « Tetes » sur le bâtiment."
+ ],
+ "open-gta6:ahol-street-art-038": [
+  "Crosstown: across the street from 247 - Bayside, by a wall that says \"SAUTE\".",
+  "Crosstown : de l'autre côté de la rue face au 247 de Bayside, près du mur portant « SAUTE »."
+ ],
+ "open-gta6:ahol-street-art-039": [
+  "Tucked in the alcove of the blue building next to the dirt mound: a wheel covered in striped paint.",
+  "Roue rayée dissimulée dans un renfoncement du bâtiment bleu, près du monticule de terre."
+ ],
+ "open-gta6:ahol-street-art-041": [
+  "At the base of the Brian Bradley ad sign: a fridge with blue paint on its side.",
+  "Réfrigérateur peint en bleu sur le côté, au pied du panneau publicitaire Brian Bradley."
+ ],
+ "open-gta6:ahol-street-art-042": [
+  "At the corner of the Tropical Thrift: a fridge painted blue.",
+  "Réfrigérateur peint en bleu à l'angle de Tropical Thrift."
+ ],
+ "open-gta6:ahol-street-art-043": [
+  "Down the middle of an alleyway, between some old boxes and a green dumpster: a fridge painted blue.",
+  "Réfrigérateur peint en bleu au milieu d'une ruelle, entre de vieilles caisses et une benne verte."
+ ],
+ "open-gta6:ahol-street-art-044": [
+  "A painted pallet with boxes on it, by the fence.",
+  "Palette peinte portant des cartons, près de la clôture."
+ ],
+ "open-gta6:ahol-street-art-045": [
+  "Just inside an alleyway by some rubbish: a fridge painted blue.",
+  "Réfrigérateur peint en bleu juste à l'entrée d'une ruelle, près de déchets."
+ ],
+ "open-gta6:ahol-street-art-046": [
+  "Next to a green dumpster at the end of a parking spot: a fridge painted blue.",
+  "Réfrigérateur peint en bleu près d'une benne verte, au bout d'une place de stationnement."
+ ],
+ "open-gta6:ahol-street-art-047": [
+  "Just inside an alleyway, next to a green cabinet and cardboard boxes: a fridge painted blue.",
+  "Réfrigérateur peint en bleu à l'entrée d'une ruelle, près d'une armoire verte et de cartons."
+ ],
+ "open-gta6:ahol-street-art-048": [
+  "Just under the overhang of some flats: a fridge painted blue.",
+  "Réfrigérateur peint en bleu sous le débord d'un immeuble d'appartements."
+ ],
+ "open-gta6:ahol-street-art-049": [
+  "Under a telephone pole next to Logan's Machine Shop: a fridge painted blue.",
+  "Réfrigérateur peint en bleu sous un poteau téléphonique près de Logan's Machine Shop."
+ ],
+ "open-gta6:ahol-street-art-050": [
+  "On the sidewalk next to a staircase: a fridge painted blue.",
+  "Réfrigérateur peint en bleu sur le trottoir, près d'un escalier."
+ ],
+ "open-gta6:ahol-street-art-054": [
+  "Between the bank and Ammu-Nation.",
+  "Entre la banque et Ammu-Nation."
+ ],
+ "open-gta6:ahol-street-art-056": [
+  "To the left of the Food Mart entrance, Tequesta.",
+  "À gauche de l'entrée du Food Mart, à Tequesta."
+ ],
+ "open-gta6:ahol-street-art-058": [
+  "Next to the trash can.",
+  "Près de la poubelle."
+ ],
+ "open-gta6:ahol-street-art-063": [
+  "A folding chair under the stairs.",
+  "Chaise pliante sous l'escalier."
+ ],
+ "open-gta6:ahol-street-art-064": [
+  "La Perla.",
+  "Dans le secteur de La Perla."
+ ],
+ "open-gta6:ahol-street-art-065": [
+  "Geographies of Trash: Armchairs.",
+  "Œuvre Geographies of Trash : des fauteuils."
+ ],
+ "open-gta6:ahol-street-art-066": [
+  "On a pallet leaning on a shop door, Ocean Beach.",
+  "Sur une palette appuyée contre la porte d'un commerce, à Ocean Beach."
+ ],
+ "open-gta6:ahol-street-art-067": [
+  "Ocean Beach. Against the white building, between the drain spout and the power pole.",
+  "Ocean Beach : contre le bâtiment blanc, entre la descente d'eau pluviale et le poteau électrique."
+ ],
+ "open-gta6:ahol-street-art-076": [
+  "At the corner of the building.",
+  "À l'angle du bâtiment."
+ ],
+ "open-gta6:ahol-street-art-078": [
+  "Leaning against a container.",
+  "Appuyé contre un conteneur."
+ ],
+ "open-gta6:ahol-street-art-081": [
+  "On an orange traffic barrel at a construction site in Southside, next to metal cages and blue portable toilets.",
+  "Sur un baril orange de signalisation d'un chantier à Southside, près de cages métalliques et de toilettes mobiles bleues."
+ ],
+ "open-gta6:ahol-street-art-082": [
+  "Up the stairs on the left side of the building.",
+  "En haut de l'escalier du côté gauche du bâtiment."
+ ],
+ "open-gta6:ahol-street-art-083": [
+  "Across from the art museum.",
+  "En face du musée d'art."
+ ],
+ "open-gta6:ahol-street-art-085": [
+  "In a parking space at the side of the buildings.",
+  "Sur une place de stationnement le long des bâtiments."
+ ],
+ "open-gta6:atm-196": [
+  "At the Xero gas station.",
+  "À la station-service Xero."
+ ],
+ "open-gta6:book-swap-008": [
+  "Dicked down in Deep Space: An Alien Love Saga book by Benjamin Williams",
+  "Livre « Dicked down in Deep Space: An Alien Love Saga », de Benjamin Williams."
+ ],
+ "open-gta6:book-swap-009": [
+  "Children of Wizard Wang Book by Brenton Marshall",
+  "Livre « Children of Wizard Wang », de Brenton Marshall."
+ ],
+ "open-gta6:card-americas-next-top-hooker-001": [
+  "In the only open storage unit: the box next to the locked door at the back.",
+  "Dans le seul box de stockage ouvert : la boîte près de la porte verrouillée au fond."
+ ],
+ "open-gta6:card-americas-next-top-hooker-002": [
+  "Next to the chair by the campfire, near the tents.",
+  "À côté de la chaise près du feu de camp, à proximité des tentes."
+ ],
+ "open-gta6:card-americas-next-top-hooker-003": [
+  "On top of the building, in a yellow box.",
+  "Sur le toit du bâtiment, dans une caisse jaune."
+ ],
+ "open-gta6:card-americas-next-top-hooker-006": [
+  "In the basement, next to the bed.",
+  "Au sous-sol, près du lit."
+ ],
+ "open-gta6:card-americas-next-top-hooker-007": [
+  "In the bathroom.",
+  "Dans la salle de bains."
+ ],
+ "open-gta6:card-americas-next-top-hooker-011": [
+  "In a warehouse, follow the robotic voice saying Daddy inside, and it will be next to a laptop.",
+  "Dans l'entrepôt, près d'un ordinateur portable. La source indique de suivre la voix robotique qui prononce « Daddy »."
+ ],
+ "open-gta6:card-americas-next-top-hooker-015": [
+  "Random contents (a card, cash, jewelry...). A member found the Crystal card (America's Next Top Hooker) here. In a yellow box at the top of the tower.",
+  "Contenu aléatoire : carte, argent ou bijoux. La source rapporte qu'un joueur y a trouvé la carte Crystal de la série America's Next Top Hooker, dans une caisse jaune au sommet de la tour."
+ ],
+ "open-gta6:card-americas-next-top-hooker-017": [
+  "On top of the highest point.",
+  "Au sommet du point le plus élevé."
+ ],
+ "open-gta6:card-americas-next-top-hooker-023": [
+  "On top of the tower: stand on a vehicle to reach the broken ladder.",
+  "Au sommet de la tour : dans le jeu, monte sur un véhicule pour atteindre l'échelle endommagée."
+ ],
+ "open-gta6:card-americas-next-top-hooker-024": [
+  "Climb the ladder by the garden gnome; the card is on the platform halfway up.",
+  "Grimpe à l'échelle près du nain de jardin : la carte se trouve sur la plateforme à mi-hauteur."
+ ],
+ "open-gta6:card-americas-next-top-hooker-036": [
+  "Inside the warehouse, next to the computer. Second spot for this card.",
+  "Dans l'entrepôt, près de l'ordinateur. La source signale un deuxième emplacement pour cette carte."
+ ],
+ "open-gta6:card-backyard-wrestling-001": [
+  "On the bleachers by the wrestling ring.",
+  "Sur les gradins près du ring de catch."
+ ],
+ "open-gta6:card-backyard-wrestling-003": [
+  "BAM Shovel 8 of 12 - on second floor side away from water of Harpoon Saloon pink large building",
+  "Carte BAM Shovel, numéro 8 sur 12, à l'étage du grand bâtiment rose Harpoon Saloon, du côté opposé à l'eau."
+ ],
+ "open-gta6:card-backyard-wrestling-006": [
+  "In a yellow box on the left as you enter.",
+  "Dans une caisse jaune à gauche en entrant."
+ ],
+ "open-gta6:card-backyard-wrestling-010": [
+  "Behind the purple house, inside a yellow box.",
+  "Derrière la maison violette, dans une caisse jaune."
+ ],
+ "open-gta6:card-backyard-wrestling-017": [
+  "On the sofa outside the trailer.",
+  "Sur le canapé à l'extérieur de la caravane."
+ ],
+ "open-gta6:card-backyard-wrestling-018": [
+  "Inside the treehouse covered with a red tarp, on the ground next to a pile of magazines.",
+  "Dans la cabane perchée couverte d'une bâche rouge, au sol près d'une pile de magazines."
+ ],
+ "open-gta6:card-backyard-wrestling-019": [
+  "Inside the abandoned railway car on the tracks.",
+  "Dans le wagon abandonné sur les voies ferrées."
+ ],
+ "open-gta6:card-backyard-wrestling-020": [
+  "On the porch of Boulder Cabin, next to the door and a backpack.",
+  "Sur le porche de Boulder Cabin, près de la porte et d'un sac à dos."
+ ],
+ "open-gta6:card-backyard-wrestling-022": [
+  "In the blue portable toilet.",
+  "Dans les toilettes mobiles bleues."
+ ],
+ "open-gta6:card-backyard-wrestling-023": [
+  "On a ledge under a crane, near a ladder over the water in north-western Watson Bay.",
+  "Sur un rebord sous une grue, près d'une échelle au-dessus de l'eau, au nord-ouest de Watson Bay."
+ ],
+ "open-gta6:card-delights-002": [
+  "On the floor of the office bathroom behind the Starlet Motel reception. Reported unreachable after Chapter 2.",
+  "Au sol dans les toilettes du bureau derrière la réception du Starlet Motel. La source signale un accès impossible après le chapitre 2."
+ ],
+ "open-gta6:card-delights-009": [
+  "In front of the house, in the yellow box.",
+  "Devant la maison, dans la caisse jaune."
+ ],
+ "open-gta6:card-delights-014": [
+  "Open the garage: yellow box on top of the cabinet on the right.",
+  "Dans le garage : caisse jaune sur le dessus du meuble à droite."
+ ],
+ "open-gta6:card-delights-017": [
+  "On a shelf in the garage of the 4th house.",
+  "Sur une étagère dans le garage de la quatrième maison."
+ ],
+ "open-gta6:card-ed-comics-001": [
+  "At the top of the water tower.",
+  "Au sommet du château d'eau."
+ ],
+ "open-gta6:card-ed-comics-002": [
+  "In the office behind the service station.",
+  "Dans le bureau derrière la station-service."
+ ],
+ "open-gta6:card-ed-comics-005": [
+  "Inside the shed, on the table next to the red car.",
+  "Dans la remise, sur la table près de la voiture rouge."
+ ],
+ "open-gta6:card-ed-comics-006": [
+  "On the shelf inside the building, through the back entrance.",
+  "Sur l'étagère à l'intérieur du bâtiment, en passant par l'entrée arrière."
+ ],
+ "open-gta6:card-ed-comics-009": [
+  "On top of the toilet tank.",
+  "Sur le réservoir des toilettes."
+ ],
+ "open-gta6:card-ed-comics-010": [
+  "On the roof: the ladder is on the east side of the building (broken barbed wire on the west side).",
+  "Sur le toit : échelle sur le côté est du bâtiment, barbelés endommagés sur le côté ouest."
+ ],
+ "open-gta6:card-ed-comics-012": [
+  "Inside the abandoned shed, on the left near the wall.",
+  "Dans la remise abandonnée, à gauche près du mur."
+ ]
+});
+const artGuide=Object.freeze({
+ "open-gta6:ahol-street-art-052": {
+  "name": "Ahol Street Art: Container 290",
+  "sourceText": "Ocean Beach.",
+  "area": "Ocean Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-container-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-002": {
+  "name": "Ahol Street Art: Chair 135",
+  "sourceText": "A chair painted with black and white stripes, next to the dumpster in the alley.",
+  "area": "Downtown",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-chair-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-003": {
+  "name": "Ahol Street Art: Pallet 353",
+  "sourceText": "A pallet with painted eyes, just at the start of the alleyway on the right.",
+  "area": "Downtown",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-pallet-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-006": {
+  "name": "Ahol Street Art: Mattress 62",
+  "sourceText": "Tucked around a corner next to the green dustbin and proper aganced a short wall is a matriss painted with a face",
+  "area": "Ocean Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-007": {
+  "name": "Ahol Street Art: Mattress 72",
+  "sourceText": "In front of the stairs up to the house, on the road side.",
+  "area": "Tequesta",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-008": {
+  "name": "Ahol Street Art: Mattress 168",
+  "sourceText": "On the corner where the road comes into the lot.",
+  "area": "Bayside",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-009": {
+  "name": "Ahol Street Art: Mattress 433",
+  "sourceText": "Along the short side of the red building, next to an AC unit.",
+  "area": "Balsero",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-010": {
+  "name": "Ahol Street Art: Mattress 292",
+  "sourceText": "Behind the fence, leaning against the wall.",
+  "area": "Little Cuba",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-011": {
+  "name": "Ahol Street Art: Mattress 74",
+  "sourceText": "Between a brown power pole and a window, leaning against the wall.",
+  "area": "Ocean Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-012": {
+  "name": "Ahol Street Art: Mattress 181",
+  "sourceText": "Just inside the gated area, next to a red skip.",
+  "area": "La Perle",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-013": {
+  "name": "Ahol Street Art: Mattress 133",
+  "sourceText": "Inside the bin area, leaning against the wall.",
+  "area": "Southside",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-014": {
+  "name": "Ahol Street Art: Mattress 252",
+  "sourceText": "Next to a green bin at the end of a parking space.",
+  "area": "Salton",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-mattress-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-016": {
+  "name": "Ahol Street Art: Tires 262",
+  "sourceText": "Between an orange construction sign and a garage marked \"Keep Clear\".",
+  "area": "Crosstown",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-tire-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-021": {
+  "name": "Ahol Street Art: Chair 337",
+  "sourceText": "In the front doorway of the building.",
+  "area": "Decor District",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-chair-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-022": {
+  "name": "Ahol Street Art: Tires 460",
+  "sourceText": "Just inside the open gated area, in front of a red skip.",
+  "area": "La Perle",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-tire-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-023": {
+  "name": "Ahol Street Art: Tires 140",
+  "sourceText": "In the grassy corner with the rubbish and green dumpsters.",
+  "area": "Vice-Dale County",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-tire-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-026": {
+  "name": "Ahol Street Art: Tires 188",
+  "sourceText": "In the corner of the car park, by the large red skip: a stack of tires painted green.",
+  "area": "Vice Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-tire-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-027": {
+  "name": "Ahol Street Art: Wheel 498",
+  "sourceText": "Behind the Euroform van, next to the silver shutters: a wheel painted with stripes.",
+  "area": "Little Cuba",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-wheel-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-028": {
+  "name": "Ahol Street Art: Wheel 429",
+  "sourceText": "Behind the petrol station, under the \"GAS ->\" sign on the wall: a painted wheel.",
+  "area": "Rockridge",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-wheel-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-029": {
+  "name": "Ahol Street Art: Wheel 78",
+  "sourceText": "On the right-hand corner of the building, under the purple graffiti.",
+  "area": "Crosstown",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-wheel-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-031": {
+  "name": "Ahol Street Art: Wheel 216",
+  "sourceText": "On the corner of VCA, propped up by a telephone pole.",
+  "area": "Rockridge",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-wheel-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-035": {
+  "name": "Ahol Street Art: TV 367",
+  "sourceText": "Decor District: next to the dumpster by the blue and black building.",
+  "area": "Decor District",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-tv-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-036": {
+  "name": "Ahol Street Art: Cone 435",
+  "sourceText": "Decor District: at the construction site entrance, on the right.",
+  "area": "Decor District",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-cone-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-037": {
+  "name": "Ahol Street Art: Buckets 212",
+  "sourceText": "Decor District: buckets looking out of a dumpster like eyes, under the big \"Tetes\" lettering on the side of the building.",
+  "area": "Decor District",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-bucket-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-038": {
+  "name": "Ahol Street Art: Cone 246",
+  "sourceText": "Crosstown: across the street from 247 - Bayside, by a wall that says \"SAUTE\".",
+  "area": "Crosstown",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-cone-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-039": {
+  "name": "Ahol Street Art: Wheel 468",
+  "sourceText": "Tucked in the alcove of the blue building next to the dirt mound: a wheel covered in striped paint.",
+  "area": "Little Cuba",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-wheel-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-041": {
+  "name": "Ahol Street Art: Fridge 442",
+  "sourceText": "At the base of the Brian Bradley ad sign: a fridge with blue paint on its side.",
+  "area": "Crosstown",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-042": {
+  "name": "Ahol Street Art: Fridge 136",
+  "sourceText": "At the corner of the Tropical Thrift: a fridge painted blue.",
+  "area": "La Perle",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-043": {
+  "name": "Ahol Street Art: Fridge 207",
+  "sourceText": "Down the middle of an alleyway, between some old boxes and a green dumpster: a fridge painted blue.",
+  "area": "Ocean Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-044": {
+  "name": "Ahol Street Art: Pallet 108",
+  "sourceText": "A painted pallet with boxes on it, by the fence.",
+  "area": "Salton",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-pallet-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-045": {
+  "name": "Ahol Street Art: Fridge 53",
+  "sourceText": "Just inside an alleyway by some rubbish: a fridge painted blue.",
+  "area": "Ocean Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-046": {
+  "name": "Ahol Street Art: Fridge 25",
+  "sourceText": "Next to a green dumpster at the end of a parking spot: a fridge painted blue.",
+  "area": "Ocean Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-047": {
+  "name": "Ahol Street Art: Fridge 187",
+  "sourceText": "Just inside an alleyway, next to a green cabinet and cardboard boxes: a fridge painted blue.",
+  "area": "Peacock Bay",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-048": {
+  "name": "Ahol Street Art: Fridge 199",
+  "sourceText": "Just under the overhang of some flats: a fridge painted blue.",
+  "area": "Peacock Bay",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-049": {
+  "name": "Ahol Street Art: Fridge 49",
+  "sourceText": "Under a telephone pole next to Logan's Machine Shop: a fridge painted blue.",
+  "area": "Balsero",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-050": {
+  "name": "Ahol Street Art: Fridge 319",
+  "sourceText": "On the sidewalk next to a staircase: a fridge painted blue.",
+  "area": "Downtown",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-fridge-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-056": {
+  "name": "Ahol Street Art: Buckets 394",
+  "sourceText": "To the left of the Food Mart entrance, Tequesta.",
+  "area": "Tequesta",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-bucket-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-064": {
+  "name": "Ahol Street Art: Cone 183",
+  "sourceText": "La Perla.",
+  "area": "La Perle",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-cone-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-066": {
+  "name": "Ahol Street Art: Pallet 434",
+  "sourceText": "On a pallet leaning on a shop door, Ocean Beach.",
+  "area": "Ocean Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-pallet-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-067": {
+  "name": "Ahol Street Art: Pallet 134",
+  "sourceText": "Ocean Beach. Against the white building, between the drain spout and the power pole.",
+  "area": "Ocean Beach",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-pallet-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-076": {
+  "name": "Ahol Street Art: Armchair 487",
+  "sourceText": "At the corner of the building.",
+  "area": "Rockridge",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-armchairs-scan-locations/"
+ },
+ "open-gta6:ahol-street-art-083": {
+  "name": "Ahol Street Art: Container 410",
+  "sourceText": "Across from the art museum.",
+  "area": "Decor District",
+  "url": "https://www.powerpyx.com/gta-6-all-ahol-container-scan-locations/"
+ }
+});
 const actions={vehicles:"Repérer le véhicule et vérifier s’il est disponible",weapons:"Localiser l’arme et vérifier si elle est récupérable",collection:"Retrouver l’objet de collection et vérifier son obtention",money:"Vérifier le gain annoncé et ses conditions dans le jeu",secrets:"Examiner le repère et vérifier le secret signalé",activities:"Identifier l’activité et vérifier ses conditions d’accès",services:"Localiser le service et vérifier son accessibilité",transport:"Identifier le point de transport",explore:"Explorer le lieu et relever ses particularités",geography:"Identifier le repère pour s’orienter",lodging:"Localiser le lieu et vérifier son accessibilité",buildings:"Identifier le bâtiment",infrastructure:"Repérer l’infrastructure",public:"Localiser le lieu public"};
 const specific={card:"Retrouver la carte de collection",bottle:"Retrouver la bouteille et son message",meteorite:"Repérer le fragment de météorite",treasure:"Examiner le point de trésor signalé",mural:"Identifier la fresque ou le motif signalé",magazine:"Retrouver le magazine",streetart:"Identifier l’œuvre de rue",race:"Vérifier l’accès à l’épreuve",bridge:"Identifier le passage sous le pont signalé",stunt:"Vérifier le point de cascade signalé",fishing:"Repérer le lieu de pêche",hunting:"Repérer la zone de chasse",shop:"Identifier le commerce et ses services",safehouse:"Vérifier si la planque est accessible",food:"Localiser le point de restauration"};
 function guide(p,nearby,config,done){
- const french=typeof p.description_fr==="string"&&p.description_fr.trim()||(sourceTexts[p.id]===p.description?translations[p.id]:"")||(Object.hasOwn(batch001,p.id)&&batch001[p.id][0]===p.description?batch001[p.id][1]:"")||"";
+ let french=typeof p.description_fr==="string"&&p.description_fr.trim()||(sourceTexts[p.id]===p.description?translations[p.id]:"")||(Object.hasOwn(batch001,p.id)&&batch001[p.id][0]===p.description?batch001[p.id][1]:"")||(Object.hasOwn(batch001Extra,p.id)&&batch001Extra[p.id][0]===p.description?batch001Extra[p.id][1]:"")||"";
  const original=typeof p.description==="string"?p.description.trim():"";
  const area=p.area?" — "+p.area:"";
  const type=nearby?.types?.[p.kind]||p.kind||"Point d’intérêt";
- const objective=((Object.hasOwn(specific,p.type)?specific[p.type]:null)||(Object.hasOwn(actions,p.kind)?actions[p.kind]:null)||"Identifier le point signalé")+" : "+p.name+area+".";
+ const art=Object.hasOwn(artGuide,p.id)&&artGuide[p.id].name===p.name&&artGuide[p.id].sourceText===p.description?artGuide[p.id]:null;
+ if(art){french+=(french?" ":"")+"Secteur indiqué par PowerPyx : "+art.area+". Pour enregistrer cette œuvre dans ta collection, utilise WAiNK à proximité. Les œuvres Ahol ne sont pas incluses dans les 100 scans requis pour la complétion du jeu.";}
+ const objective=((art?"Scanner cette œuvre avec WAiNK":null)||(Object.hasOwn(specific,p.type)?specific[p.type]:null)||(Object.hasOwn(actions,p.kind)?actions[p.kind]:null)||"Identifier le point signalé")+" : "+p.name+area+".";
  const access=nearby?.availability?.(p,config||{})||{state:"unknown",reason:"Prérequis non documentés."};
  const extra=supplements[p.id];
  const supplement=extra&&extra.name===p.name&&extra.kind===p.kind&&extra.area===p.area?extra:null;
@@ -2272,5 +2894,5 @@ function guide(p,nearby,config,done){
 }
 const visibleKinds=Object.freeze(["vehicles","weapons","collection","money","secrets"]);
 function visiblePoints(points){return points.filter(p=>p&&p.confidence!=="withdrawn"&&visibleKinds.includes(p.kind))}
-const api={guide,translations,supplements,batch001,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
+const api={guide,translations,supplements,batch001,batch001Extra,artGuide,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
