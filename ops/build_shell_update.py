@@ -2,7 +2,7 @@
 
 No network, no deployment, no removal of existing files. The source archive
 must be the verified, currently published archive; only known shell files
-and release metadata are replaced. The final name is its content digest.
+and release metadata are replaced, optionally with a validated media manifest. The final name is its content digest.
 """
 import argparse
 import hashlib
@@ -25,7 +25,7 @@ def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
-def rewrite(source, dest, revision, expected, replacements, *, allow_additions=False):
+def rewrite(source, dest, revision, expected, replacements, *, allow_additions=False, allow_media=False):
     source, dest = Path(source), Path(dest)
     if not REV.fullmatch(revision) or not SHA.fullmatch(expected):
         raise ValueError("invalid release identity")
@@ -61,7 +61,8 @@ def rewrite(source, dest, revision, expected, replacements, *, allow_additions=F
                     raise ValueError("replacement missing in source")
                 for name in sorted(missing):
                     path = PurePosixPath(name)
-                    if path.is_absolute() or len(path.parts) != 1 or ".." in path.parts or str(path) != name or not isinstance(replacements[name], bytes):
+                    media_path = allow_media and isinstance(replacements[name], bytes) and re.fullmatch(r"media/[0-9a-f]{64}\.webp", name) and hashlib.sha256(replacements[name]).hexdigest() == path.stem
+                    if path.is_absolute() or (len(path.parts) != 1 and not media_path) or ".." in path.parts or str(path) != name or not isinstance(replacements[name], bytes):
                         raise ValueError("unsafe added member")
                     entry = tarfile.TarInfo(name)
                     entry.mode = 0o644
@@ -79,7 +80,7 @@ def rewrite(source, dest, revision, expected, replacements, *, allow_additions=F
     finally:
         temp.unlink(missing_ok=True)
 
-def build(repo, current, inbox, revision):
+def build(repo, current, inbox, revision, media_manifest=None):
     repo, current, inbox = Path(repo), Path(current), Path(inbox)
     if not REV.fullmatch(revision):
         raise ValueError("invalid revision")
@@ -119,13 +120,25 @@ def build(repo, current, inbox, revision):
         assets.update(icon_assets())
         if (repo / "preview/sw.js").read_bytes() != blob("sw.js"):
             raise ValueError("local service worker differs from revision")
+        if media_manifest is not None:
+            from build_media import package
+            known_ids = {p["id"] for name in ("activity-catalog.json", "landmark-catalog.json") for p in json.loads(read(name))["points"]}
+            with tempfile.TemporaryDirectory(prefix="leonida-media-", dir=inbox) as stage:
+                staged = Path(stage)
+                media_info = package(staged, known_ids, Path(media_manifest))
+                assets["media-catalog.json"] = (staged / "media-catalog.json").read_bytes()
+                if (staged / "media").is_dir():
+                    for image in (staged / "media").iterdir():
+                        assets["media/" + image.name] = image.read_bytes()
+                release["media"] = media_info
+                version["media_count"] = media_info["illustrated_records"]
         assets["sw.js"] = versioned_worker(repo / "preview", assets)
         version["merged_main"] = revision
         release.update({"revision":revision,"merged_main":revision})
         assets.update({"version.json":json.dumps(version,ensure_ascii=False,sort_keys=True).encode(),
                        "release.json":json.dumps(release,ensure_ascii=False,sort_keys=True).encode()})
         changes = {n: b for n,b in assets.items() if b != read(n)}
-    result, unchanged = rewrite(source,inbox,revision,old_sha,changes,allow_additions=True)
+    result, unchanged = rewrite(source,inbox,revision,old_sha,changes,allow_additions=True,allow_media=media_manifest is not None)
     return {"revision":revision,"sha256":result.stem.split("-")[1],"archive":str(result),
             "bytes":result.stat().st_size,"changed":sorted(changes),"unchanged":unchanged}
 
@@ -135,5 +148,6 @@ if __name__ == "__main__":
     p.add_argument("current",type=Path)
     p.add_argument("inbox",type=Path)
     p.add_argument("revision")
+    p.add_argument("--media-manifest",type=Path)
     a=p.parse_args()
-    print(json.dumps(build(a.repo,a.current,a.inbox,a.revision),ensure_ascii=False))
+    print(json.dumps(build(a.repo,a.current,a.inbox,a.revision,a.media_manifest),ensure_ascii=False))
