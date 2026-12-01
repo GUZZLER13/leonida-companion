@@ -9,8 +9,7 @@
   {kind:"weapons",label:"Armes",map:"weapons",art:"art-weapons.webp"},
   {kind:"collection",label:"Collections",map:"collectibles",art:"art-collection.webp"},
   {kind:"money",label:"Argent",map:"atm",art:"art-money.webp"},
-  {kind:"secrets",label:"Secrets",map:"secrets",art:"art-secrets.webp"},
-  {kind:"activities",label:"Activités",map:"activities",art:"art-activities.webp"}
+  {kind:"secrets",label:"Secrets",map:"secrets",art:"art-secrets.webp"}
  ];
  const RADIUS_LABELS={8:"Très proche",25:"Quartier",75:"Secteur",200:"Grande zone",1500:"Toute la carte"};
  const RADII=[8,25,75,200,1500];
@@ -70,12 +69,13 @@
   return ok;
  }
  function legacy(){let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith("leonida-")&&k!==KEY)}catch{}let completed=0;for(const k of keys){try{const v=JSON.parse(localStorage.getItem(k));for(const x of Object.values(v?.state?.progress||{}))if(x?.value===true)completed++;if(Array.isArray(v?.completed))completed=Math.max(completed,v.completed.length)}catch{}}return{keys,completed}}
- function mergedPoints(){
+ function allMergedPoints(){
   if(N()&&N().mergeCatalogs){
    try{return N().mergeCatalogs(catalogPoints,landmarkPoints).points||catalogPoints}catch{}
   }
   return catalogPoints.length?catalogPoints:landmarkPoints;
  }
+ function mergedPoints(){return window.LeonidaGuide.visiblePoints(allMergedPoints())}
  function validPoint(p){return p&&typeof p.id==="string"&&typeof p.name==="string"&&M()&&M().valid(p)}
  function profileFilterActive(){
   const p=state.profile;
@@ -173,15 +173,16 @@
   }
   const byKind=Object.create(null);
   for(const k of Object.keys(coverage.groups||{}))byKind[k]={total:Number(coverage.groups[k])||0,found:0};
-  coverage={...coverage,found:done.size,byKind,classified:false};
+  coverage={...coverage,found:0,byKind,classified:false};
  }
  function refreshProgress(){recountFound();renderCoverage();renderCatalog();renderAround();schedule();syncPlayerCard()}
 
  async function loadCoverage(){
   try{
    const rel=await fetch("/release.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);
-   const groups=rel?.catalogue?.groups&&typeof rel.catalogue.groups==="object"?rel.catalogue.groups:{};
-   const total=Number(rel?.catalogue?.included);
+   const rawGroups=rel?.catalogue?.groups||{};
+   const groups=Object.fromEntries(HOME_KINDS.map(k=>[k.kind,Number(rawGroups[k.kind])||0]));
+   const total=Object.values(groups).reduce((a,b)=>a+b,0);
    catalogPoints=[];landmarkPoints=[];
    try{
     const cat=await fetch("/activity-catalog.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);
@@ -206,7 +207,7 @@
    for(const k of Object.keys(groups))coverage.byKind[k]={total:Number(groups[k])||0,found:0};
    recountFound();verifyCalibration();
   }catch{
-   coverage={total:0,groups:{},found:foundIds().size,byKind:{},ready:true,classified:false,source:null};
+   coverage={total:0,groups:{},found:0,byKind:{},ready:true,classified:false,source:null};
   }
   renderCoverage();renderCatalog();renderAround();renderFilterPills();schedule();
  }
@@ -214,7 +215,7 @@
  function verifyCalibration(){
   const Neon=window.LeonidaNeon;
   if(!Neon||!geography||!Array.isArray(geography.labels)||!mergedPoints().length)return;
-  const report=Neon.calibrate(geography.labels,mergedPoints().filter(validPoint));
+  const report=Neon.calibrate(geography.labels,allMergedPoints().filter(validPoint));
   calibrationOk=report.ok===true;
   if(!calibrationOk)atlasFrame=null;
   syncStyleToggle();
@@ -420,15 +421,9 @@
  }
 
  function chipRows(){
-  const fav=favoriteIds().size;
+  const favorites=favoriteIds(),fav=mergedPoints().filter(p=>favorites.has(p.id)).length;
   const rows=[{kind:"all",label:"Tous",total:coverage.total},{kind:"favorites",label:"Favoris",total:fav}];
   for(const k of HOME_KINDS)rows.push({kind:k.kind,label:k.label,total:coverage.byKind[k.kind]?.total||0});
-  const seen=new Set(rows.map(r=>r.kind));
-  for(const kind of Object.keys(coverage.groups||{})){
-   if(seen.has(kind))continue;
-   const total=Number(coverage.groups[kind])||0;if(!total)continue;
-   rows.push({kind,label:KIND_LABELS[kind]||kind,total});
-  }
   return rows;
  }
  function filteredPoints(){
@@ -764,10 +759,11 @@
   document.querySelectorAll("#chapter-frieze button").forEach(b=>b.addEventListener("click",()=>{$("chapter").value=b.dataset.chapter||"";writeProfile();syncPlayerCard()}));
  }
  function accessible(g){return !g.requiredChapter||!state.profile.chapter||state.profile.chapter>=g.requiredChapter}
- function stats(){const done=state.goals.filter(x=>x.done).length,blocked=state.goals.filter(x=>!x.done&&!accessible(x)).length;return{done,blocked,active:state.goals.length-done,percent:state.goals.length?Math.round(done/state.goals.length*100):0}}
- function renderGoals(){const list=$("goal-list"),filter=$("goal-filter").value;list.replaceChildren();let rows=state.goals.filter(g=>filter==="all"||(filter==="done"&&g.done)||(filter==="open"&&!g.done&&accessible(g))||(filter==="blocked"&&!g.done&&!accessible(g))).sort((a,b)=>Number(a.done)-Number(b.done)||b.created-a.created);if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent=state.goals.length?"Aucun objectif dans ce filtre.":"Ta liste est vide. Ajoute une découverte à ne pas manquer.";list.append(e)}
+ function visibleGoals(){return state.goals.filter(g=>["vehicle","collectible","weapon","secret","money"].includes(g.category))}
+ function stats(){const goals=visibleGoals(),done=goals.filter(x=>x.done).length,blocked=goals.filter(x=>!x.done&&!accessible(x)).length;return{done,blocked,active:goals.length-done,percent:goals.length?Math.round(done/goals.length*100):0}}
+ function renderGoals(){const list=$("goal-list"),filter=$("goal-filter").value;list.replaceChildren();let rows=visibleGoals().filter(g=>filter==="all"||(filter==="done"&&g.done)||(filter==="open"&&!g.done&&accessible(g))||(filter==="blocked"&&!g.done&&!accessible(g))).sort((a,b)=>Number(a.done)-Number(b.done)||b.created-a.created);if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent=state.goals.length?"Aucun objectif dans ce filtre.":"Ta liste est vide. Ajoute une découverte à ne pas manquer.";list.append(e)}
  for(const g of rows){const row=document.createElement("article");row.className="goal"+(g.done?" completed":"");const check=document.createElement("input");check.type="checkbox";check.checked=g.done;check.disabled=!g.done&&!accessible(g);check.setAttribute("aria-label","Objectif terminé");check.addEventListener("change",()=>{g.done=check.checked;save()});const body=document.createElement("div"),title=document.createElement("div"),meta=document.createElement("div");title.className="goal-title";title.textContent=g.title;meta.className="goal-meta";meta.textContent=CATS[g.category]+" · "+(g.requiredChapter?"Chapitre "+g.requiredChapter+" requis":"Sans chapitre renseigné");body.append(title,meta);if(!accessible(g)){const tag=document.createElement("span");tag.className="tag blocked";tag.textContent="À débloquer · Chapitre "+g.requiredChapter;body.append(tag)}else if(g.done){const tag=document.createElement("span");tag.className="tag done";tag.textContent="Terminé";body.append(tag)}if(g.note){const note=document.createElement("div");note.className="goal-note";note.textContent=g.note;body.append(note)}if(g.url){const a=document.createElement("a");a.href=g.url;a.target="_blank";a.rel="noopener noreferrer";a.className="tag";a.textContent="Voir sur la carte ↗";body.append(a)}const actions=document.createElement("div");actions.className="goal-actions";const del=document.createElement("button");del.className="btn small";del.type="button";del.textContent="Supprimer";del.addEventListener("click",()=>{state.goals=state.goals.filter(x=>x.id!==g.id);save()});actions.append(del);row.append(check,body,actions);list.append(row)}
- const s=stats();$("goal-count-tag").textContent=state.goals.length+" objectif"+(state.goals.length>1?"s":"");$("goal-subtitle").textContent=s.done+" terminés · "+s.active+" restants · "+s.blocked+" à débloquer"}
+ const s=stats();$("goal-count-tag").textContent=visibleGoals().length+" objectif"+(visibleGoals().length>1?"s":"");$("goal-subtitle").textContent=s.done+" terminés · "+s.active+" restants · "+s.blocked+" à débloquer"}
  function render(){const p=state.profile,s=stats(),old=legacy();if($("platform"))$("platform").value=p.platform;if($("gamertag"))$("gamertag").value=p.gamertag;if($("chapter"))$("chapter").value=p.chapter?String(p.chapter):"";if($("save-name"))$("save-name").value=p.saveName;if($("cutter"))$("cutter").checked=p.cutter;if($("jammer"))$("jammer").checked=p.jammer;if($("vault"))$("vault").checked=p.vault;if($("profile-chip"))$("profile-chip").textContent=(p.gamertag||p.platform)+(p.chapter?" · Ch. "+p.chapter:"");if($("active-count"))$("active-count").textContent=s.active;if($("done-count"))$("done-count").textContent=s.done;if($("blocked-count"))$("blocked-count").textContent=s.blocked;if($("part-progress"))$("part-progress").style.width=s.percent+"%";if($("part-summary"))$("part-summary").textContent=s.percent?s.percent+" % de tes objectifs personnels.":"";if($("legacy-completed"))$("legacy-completed").textContent=old.completed;if($("legacy-keys"))$("legacy-keys").textContent=old.keys.length?old.keys.length+" espaces locaux détectés":"";if($("export-legacy"))$("export-legacy").disabled=!old.keys.length;if($("goal-list"))renderGoals();renderCoverage();syncPlayerCard()}
  function download(name,data){const blob=new Blob([data],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
  $("goal-form")?.addEventListener("submit",e=>{e.preventDefault();const title=$("goal-title").value.trim();if(!title)return;let url="";if($("goal-url").value){url=safeUrl($("goal-url").value.trim());if(!url){$("data-status").textContent="Le lien doit provenir de mygta6map.com.";return}}if(state.goals.length>=1000){$("data-status").textContent="Limite de 1 000 objectifs atteinte.";return}state.goals.push({id:crypto.randomUUID(),title,category:$("goal-category").value,requiredChapter:Number($("goal-chapter").value)||0,note:$("goal-note").value.trim(),url,done:false,created:Date.now()});$("goal-form").reset();save();$("data-status").textContent="Objectif ajouté."});

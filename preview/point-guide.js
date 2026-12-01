@@ -2270,5 +2270,7 @@ function guide(p,nearby,config,done){
  const supplement=extra&&extra.name===p.name&&extra.kind===p.kind&&extra.area===p.area?extra:null;
  return {supplement,objective,objectiveStatus:done?"Terminé dans ta partie":access.state==="locked"?"Prérequis non satisfaits":access.state==="missable"?"Disponibilité à vérifier":"À vérifier en jeu",french,original,summary:p.name+area+". Catégorie : "+type+".",access};
 }
-const api={guide,translations,supplements,batch001};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
+const visibleKinds=Object.freeze(["vehicles","weapons","collection","money","secrets"]);
+function visiblePoints(points){return points.filter(p=>p&&p.confidence!=="withdrawn"&&visibleKinds.includes(p.kind))}
+const api={guide,translations,supplements,batch001,visibleKinds,visiblePoints};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LeonidaGuide=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

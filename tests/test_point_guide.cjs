@@ -11,3 +11,8 @@ console.log('Point guides: individual goals, profile status, safe source matchin
 assert.equal(Object.keys(G.batch001).length,500);
 for(const [id,[source,fr]] of Object.entries(G.batch001)){assert(source&&fr);assert.equal(G.guide({id,name:'Repère',kind:'collection',description:source},N,N.options({}),false).french,fr);assert.equal(G.guide({id,name:'Repère',kind:'collection',description:'Source modifiée'},N,N.options({}),false).french,'')}
 assert.equal(G.guide({id:'gtadb:test',name:'Repère sans description',kind:'geography'},N,N.options({}),false).french,'');
+
+assert.deepEqual(G.visibleKinds,["vehicles","weapons","collection","money","secrets"]);
+assert.deepEqual(G.visiblePoints([{kind:"vehicles"},{kind:"activities"},{kind:"services"},{kind:"money",confidence:"withdrawn"},{kind:"secrets"}]).map(x=>x.kind),["vehicles","secrets"]);
+assert(app.includes("visiblePoints(allMergedPoints())"));
+assert(!html.includes('data-kind="activities"'));

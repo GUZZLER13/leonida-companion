@@ -10,7 +10,7 @@ assert.match(nav,/data-view="goals"/);
 assert.match(nav,/data-view="part"/);
 assert(nav.includes('data-view="map"'));
 assert(html.includes('id="home-categories"'));
-assert.equal((html.match(/class="home-category"/g)||[]).length,6);
+assert.equal((html.match(/class="home-category"/g)||[]).length,5);
 assert(html.includes('id="view-catalog"')&&html.split('id="view-home"')[1].split('id="view-map"')[0].includes('id="home-categories"'));
 assert(html.includes('id="coverage-card"'));
 assert(html.includes('id="leonida-map"'));
