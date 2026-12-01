@@ -18,7 +18,7 @@ assert(app.includes("visiblePoints(allMergedPoints())"));
 assert(!html.includes('data-kind="activities"'));
 assert.equal(Object.keys(G.batch001Extra).length,91);
 for(const [id,[source,fr]] of Object.entries(G.batch001Extra)){assert(source&&fr);assert.equal(G.guide({id,name:"Repère",kind:"collection",description:source},N,N.options({}),false).french,fr)}
-assert.equal(Object.keys(G.artGuide).length,42);
+assert.equal(Object.keys(G.artGuide).length,44);
 for(const [id,a] of Object.entries(G.artGuide)){const g=G.guide({id,name:a.name,kind:"collection",description:a.sourceText},N,N.options({}),false);assert(g.french.includes(a.area));assert(g.objective.includes("WAiNK"));assert(!G.guide({id,name:"Autre",kind:"collection",description:"new source"},N,N.options({}),false).french.includes("Secteur indiqué par PowerPyx"))}
 assert.equal(Object.keys(G.cardGuide).length,2);
 for(const [id,c] of Object.entries(G.cardGuide)){
