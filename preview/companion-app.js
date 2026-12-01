@@ -529,7 +529,13 @@
    cred.append(document.createTextNode([media.caption,media.attribution,media.license].filter(Boolean).join(" · ")));
    if(media.source){try{const u=new URL(media.source);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=" Source";cred.append(a)}}catch{}}
   }else if(pt.source){cred.textContent="Source : "+pt.source}
-  card.append(back,photo,heading,chips,actions,objective,section,grid.children.length?gridWrap:document.createTextNode(""),noteSection,cred);
+  const photoLabel=document.createElement("small");
+  photoLabel.className="muted";
+  const mediaCaption=mediaFor(pt)?.caption||"";
+  if(mediaCaption.startsWith("Photo de repérage — "))photoLabel.textContent="Photo de repérage : accès ou environnement utile";
+  else if(mediaCaption.startsWith("Photo de l’objet — "))photoLabel.textContent="Photo de l’objet";
+  else photoLabel.hidden=true;
+  card.append(back,photo,photoLabel,heading,chips,actions,objective,section,grid.children.length?gridWrap:document.createTextNode(""),noteSection,cred);
  }
 
  /* —— Carte vectorielle : rendu néon LEONIDA, atlas historique en repli. —— */
