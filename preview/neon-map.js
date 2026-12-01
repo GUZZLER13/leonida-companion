@@ -23,8 +23,8 @@
       paved: "#7c7880",
       building: "#8a8490",
       sand: "#8a7a58",
-      coast: ["#1ee08a55", "#5CFF9A", "#c8ffe0"],
-      shore: "#9affc8",
+      coast: ["#247f83", "#398f89", "#6aa79a"],
+      shore: "#63998a",
       casing: "#0a1810",
       minor: "#8a9088",
       street: "#d0cec8",
@@ -127,10 +127,10 @@
     if (scale >= .35) fillAreas(detail.shallow || [], style.shallow);
     ctx.beginPath();
     for (const area of atlas.land) if (visible(area)) trace(area[4], true);
-    const bloom = clamp(Math.sqrt(scale) * 4.2, 3.2, 11);
+    const bloom = clamp(Math.sqrt(scale) * .85, .7, 1.8);
     ctx.strokeStyle = style.coast[0]; ctx.lineWidth = bloom; ctx.stroke();
     ctx.strokeStyle = style.coast[1]; ctx.lineWidth = bloom * .45; ctx.stroke();
-    if (scale >= .8) { ctx.strokeStyle = style.coast[2]; ctx.lineWidth = Math.max(1, bloom * .18); ctx.stroke(); }
+    if (scale >= .8) { ctx.strokeStyle = style.coast[2]; ctx.lineWidth = Math.max(.3, bloom * .18); ctx.stroke(); }
     fillAreas(atlas.land, land);
     if (scale >= .45) fillAreas(detail.park || [], style.park);
     if (scale >= .4) fillAreas(detail.urban || [], style.urban);
