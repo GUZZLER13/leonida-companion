@@ -4,7 +4,7 @@
   "use strict";
   const palettes = {
     dark: {
-      sea:["#07546a","#06394d","#06283c"], coast:["#10475c","#157b85","#30c7b8"], shore:"#b4e0c5",
+      sea:["#07546a","#06394d","#06283c"], coast:["#185c68","#247e80","#47988d"], shore:"#63998a",
       land:["#497c38","#315d35","#23482d"], shallow:"#126c75", park:"#1b422b",
       urban:"#555b53", paved:"#777b70", building:"#a0a297", sand:"#b6a57d",
       casing:"#152629", minor:"#657b60", street:"#d5d9cd", main:"#e6c08a", highway:"#f5ce78", label:"#f4f8f5", halo:"#102831"
@@ -88,7 +88,7 @@
     fillAreas(detail.shallow||[],style.shallow);
     // Narrow decorative shoreline bands: not bathymetric measurements.
     outline(atlas.land);
-    const coastalWidth=clamp(Math.sqrt(scale)*2.2,1.6,4.2);
+    const coastalWidth=clamp(Math.sqrt(scale)*.65,.5,1.2);
     for(const [i,factor] of (scale<2?[[0,2.6],[2,.65]]:[[0,2.6],[1,1.5],[2,.65]])){
       ctx.strokeStyle=style.coast[i];ctx.lineWidth=coastalWidth*factor;ctx.stroke();
     }
@@ -201,7 +201,7 @@
       for(let i=1;i<ring.length;i++)ctx.lineTo((ring[i][0]-left)*s,(ring[i][1]-top)*s);
       ctx.closePath();
     }
-    for(const [color,weight,alpha] of [["#0ed5d7",5,.10],["#15c6ce",2.6,.18],["#52e4cb",1.15,.33],["#d6e49e",.48,.52]]){
+    for(const [color,weight,alpha] of [["#247e80",1.5,.10],["#398f89",1,.12],["#47988d",.65,.18],["#63998a",.35,.24]]){
       ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.globalAlpha=alpha*opacity;ctx.stroke();
     }
     ctx.restore();

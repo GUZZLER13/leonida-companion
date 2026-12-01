@@ -202,8 +202,8 @@ body:has(#view-part:not([hidden])) .shell{padding-top:12px}
 body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 
 .home-stage{position:fixed;inset:0 0 calc(68px + env(safe-area-inset-bottom,0px)) 0;display:flex;flex-direction:column;background:#001018;z-index:20}
-.home-banner{flex:none;display:flex;align-items:center;gap:12px;padding:16px 16px 14px;min-height:124px;height:124px;position:relative;overflow:hidden;border-bottom:1px solid #fa4ba755;background:#141725 url('./art-hero.webp') center 36%/cover no-repeat;z-index:3;transition:min-height .32s ease,height .32s ease,padding .32s ease}
-.home-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#09061acc 0%,#11101ab8 42%,#11101822 100%),linear-gradient(0deg,#0a0614cc,transparent 62%);pointer-events:none;transition:background .32s ease}
+.home-banner{flex:none;display:flex;align-items:center;gap:12px;padding:16px 16px 14px;min-height:124px;height:124px;position:relative;overflow:hidden;border-bottom:1px solid #fa4ba755;background:#141725 url('./art-hero.webp') center 36%/cover no-repeat;z-index:3;transition:none}
+.home-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#09061a99 0%,#11101a55 42%,#11101800 100%),linear-gradient(0deg,#0a0614cc,transparent 62%);pointer-events:none;transition:background .32s ease}
 .home-banner > *{position:relative;z-index:1}
 .home-banner .brand-hit{display:flex;align-items:center;gap:10px;margin:0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
 .home-banner .brandmark{width:52px;height:52px;filter:drop-shadow(0 0 12px #fa4ba799);transition:width .32s ease,height .32s ease}
@@ -211,10 +211,6 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 .home-banner .tagline{display:none}
 .home-banner .spacer{flex:1}
 .home-banner .icon-btn{background:#10162699;border-color:#fa4ba755;box-shadow:0 0 12px #fa4ba722}
-.home-stage.banner-compact .home-banner{flex:0 0 56px;min-height:56px;max-height:56px;height:56px;padding:6px 12px;overflow:hidden}
-.home-stage.banner-compact .home-banner:before{background:linear-gradient(90deg,#09061ae8 0%,#11101ab8 50%,#11101855 100%),linear-gradient(0deg,#0a0614e8,transparent 70%)}
-.home-stage.banner-compact .home-banner .brandmark{width:32px;height:32px}
-.home-stage.banner-compact .home-banner .wordmark{width:132px;height:24px}
 .home-progress{flex:none;display:flex;align-items:center;gap:12px;padding:6px 14px 8px;background:linear-gradient(180deg,#0a0614f0,#0c0a16e8);z-index:3}
 .home-progress .progress-line{flex:1;height:7px;margin:0;background:#ffffff14;box-shadow:inset 0 0 0 1px #fa4ba744,0 0 12px #fa4ba722}
 .home-progress .progress-line span{background:linear-gradient(90deg,#fa4ba7,#7cf0ff,#00e58a);box-shadow:0 0 10px #fa4ba788}

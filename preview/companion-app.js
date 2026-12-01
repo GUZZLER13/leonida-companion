@@ -117,17 +117,6 @@
   const h=wrap&&wrap.clientHeight?wrap.clientHeight:(window.innerHeight||800);
   return {peek:96,mid:Math.round(h*.44),full:Math.round(Math.min(h*.78,Math.max(140,h-8)))};
  }
- let bannerSheetTouched=false;
- function setBannerCompact(on){
-  $("home-stage")?.classList.toggle("banner-compact",!!on);
- }
- function syncBannerFromSheet(px){
-  const sheet=$("around-sheet");
-  if(!sheet)return;
-  const h=px!=null?px:sheet.getBoundingClientRect().height;
-  if(h<=sheetHeights().peek+20)setBannerCompact(false);
-  else if(bannerSheetTouched)setBannerCompact(true);
- }
  function applySheetHeight(px,animate,snapName){
   const sheet=$("around-sheet");
   if(!sheet)return;
@@ -144,7 +133,7 @@
    if(best<=48){px=s[n];sheet.style.height=px+"px";sheet.dataset.snap=n}
    else sheet.dataset.snap="custom";
   }
-  syncBannerFromSheet(px);
+
  }
  function applySheetSnap(name,animate){
   const s=sheetHeights();
@@ -155,7 +144,7 @@
  function viewName(name){
   const sheet=$("around-sheet");
   const nearbyOpen=name==="nearby";
-  if(name==="nearby"){name="map";if(sheet){bannerSheetTouched=true;applySheetSnap("full")}}
+  if(name==="nearby"){name="map";if(sheet){applySheetSnap("full")}}
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="view-"+name);
   document.querySelectorAll("nav [data-view]").forEach(b=>{
    b.setAttribute("aria-current",String(nearbyOpen?b.dataset.view==="map":b.dataset.view===name));
@@ -346,7 +335,7 @@
   mapPosition={x,y,at:stamp(),...(label?{label:String(label).slice(0,180),approximate:true}:{})};
   persistMapPrefs();
   focus(mapPosition);
-  const sheet=$("around-sheet");if(sheet&&(sheet.dataset.snap==="peek"||sheet.getBoundingClientRect().height<=sheetHeights().peek+24)){bannerSheetTouched=true;applySheetSnap("mid")}
+  const sheet=$("around-sheet");if(sheet&&(sheet.dataset.snap==="peek"||sheet.getBoundingClientRect().height<=sheetHeights().peek+24)){applySheetSnap("mid")}
   renderAround();schedule();
  }
  function mediaFor(pt){
@@ -652,7 +641,7 @@
  }
  function bindMap(){
   if(!canvas||!M())return;
-  canvas.addEventListener("pointerdown",e=>{if(e.button!==0)return;if(!pointers.size)dragged=false;pointers.set(e.pointerId,local(e));starts.set(e.pointerId,local(e));if(pointers.size>1)dragged=true;canvas.setPointerCapture(e.pointerId);setBannerCompact(true)});
+  canvas.addEventListener("pointerdown",e=>{if(e.button!==0)return;if(!pointers.size)dragged=false;pointers.set(e.pointerId,local(e));starts.set(e.pointerId,local(e));if(pointers.size>1)dragged=true;canvas.setPointerCapture(e.pointerId)});
   canvas.addEventListener("pointermove",e=>{
    if(!pointers.has(e.pointerId))return;
    const old=pointers.get(e.pointerId),p=local(e),s=starts.get(e.pointerId);
@@ -695,7 +684,7 @@
   const onDown=e=>{
    if(e.pointerType==="mouse"&&e.button!==0)return;
    if(e.target.closest("input,textarea,a,button:not(#around-handle)"))return;
-   bannerSheetTouched=true;dragging=true;moved=false;startY=e.clientY;startH=sheet.getBoundingClientRect().height;pointerId=e.pointerId;
+   dragging=true;moved=false;startY=e.clientY;startH=sheet.getBoundingClientRect().height;pointerId=e.pointerId;
    try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
    sheet.style.transition="none";
    e.preventDefault();
@@ -728,7 +717,7 @@
    el.addEventListener("pointercancel",onUp);
   }
   $("around-search")?.addEventListener("input",e=>renderPlaceSuggest(e.target.value));
-  $("banner-brand")?.addEventListener("click",()=>setBannerCompact(false));
+
   applySheetSnap(sheet.dataset.snap||"mid",false);
  }
 
