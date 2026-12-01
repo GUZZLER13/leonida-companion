@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const G=require('../preview/point-guide.js'),N=require('../preview/nearby-model.js');
+const p={id:'open-gta6:standout-vehicle-296',name:'Véhicule',area:'Vice City',kind:'vehicles',x:10,y:20};
+let g=G.guide(p,N,N.options({chapter:2,cutter:'no'}),false);assert.equal(g.access.state,'locked');assert.match(g.objective,/Véhicule.*Vice City/);assert.match(g.objectiveStatus,/Prérequis/);assert(!g.french);assert(!g.original);assert.match(g.summary,/Vice City/);
+g=G.guide({...p,description_fr:'Description existante'},N,N.options({chapter:3,cutter:'yes'}),true);assert.equal(g.french,'Description existante');assert.equal(g.objectiveStatus,'Terminé dans ta partie');assert.equal(g.access.state,'eligible');
+assert.equal(Object.keys(G.translations).length,25);assert.equal(Object.keys(G.supplements).length,25);
+for(const [id,s] of Object.entries(G.supplements)){assert(s.url.startsWith('https://mygta6map.com/'));assert.equal(G.guide({id,name:s.name,kind:s.kind,area:s.area},N,N.options({}),false).supplement,s);assert.equal(G.guide({id,name:s.name,kind:s.kind,area:'different'},N,N.options({}),false).supplement,null)}
+assert.equal(G.guide({id:'open-gta6:weapon-spawn-001',name:'Arme',kind:'weapons',description:'new source text'},N,N.options({}),false).french,'');
+const html=fs.readFileSync(path.join(__dirname,'../preview/index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'../preview/sw.js'),'utf8'),app=fs.readFileSync(path.join(__dirname,'../preview/companion-app.js'),'utf8');assert(html.indexOf('/point-guide.js')<html.indexOf('/companion-app.js'));assert(sw.includes('/point-guide.js'));assert(app.includes('s.notes[pt.id]'));assert(app.includes('guide.supplement'));
+console.log('Point guides: individual goals, profile status, safe source matching, personal notes');

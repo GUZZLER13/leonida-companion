@@ -386,6 +386,8 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
 #update-banner{bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),440px);justify-content:flex-start;border-radius:16px;border:1px solid #e7a4d344;background:linear-gradient(125deg,#24182f,#130d20);animation:install-enter .25s ease-out}
 #update-banner img{flex:none;border-radius:9px}#update-banner svg{flex:none}
 @media(prefers-reduced-motion:reduce){#update-banner{animation:none}}
+
+.guide-objective{padding:12px 14px;border:1px solid #fa4ba744;border-radius:14px;background:#24152f}.guide-objective p{margin:0 0 6px}.guide-objective small{color:#cbbcd7}.detail-section textarea{width:100%;margin-bottom:8px;resize:vertical}.detail-section small[role="status"]{display:block;margin-top:6px;color:var(--muted)}
 </style>
 <noscript><style>#startup-screen{display:none}</style></noscript>
 </head>
@@ -572,6 +574,7 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
 <script src="/vector-map.js" defer></script>
 <script src="/neon-map.js" defer></script>
 <script src="/personal-store.js" defer></script>
+<script src="/point-guide.js" defer></script>
 <script src="/companion-app.js" defer></script>
 <script src="/pwa.js" defer></script>
 </body>
