@@ -63,3 +63,7 @@ assert(app.includes('function applySheetHeight'));
 assert(!app.includes('setBannerCompact'));
 assert(app.includes('applySheetHeight(startH+dy'));
 console.log('LEONIDA home fidelity: separate home and map, Autour de moi, catalog tiles, profile card verified');
+
+assert(html.includes("html:has(#view-home:not([hidden]))"));
+assert(html.includes("position:fixed;inset:0;max-height:100dvh"));
+assert(html.includes("clamp(48px,17dvh,160px)"));
