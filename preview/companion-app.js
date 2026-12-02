@@ -24,7 +24,7 @@
  let state=load();
  let coverage={total:0,groups:{},found:0,byKind:{},ready:false,source:null};
  let catalogFilter="all",catalogPoints=[],landmarkPoints=[],mediaById=Object.create(null),catalogLimit=PAGE;
- let mapFilter="all",aroundRadius=25,mapPosition=null,geography=null,detailReturn="home",detailPoint=null;
+ let mapFilter="all",aroundRadius=25,mapPosition=null,geography=null,detailReturn="home",detailPoint=null,mapFocusPoint=null;
  let view={x:400.25,y:488.315,scale:1.2},pending=false,markerHits=[],pointers=new Map(),starts=new Map(),dragged=false,atlasFrame=null,atlasSettle=null,atlasRefine=false;
  const canvas=$("leonida-map");
  const ctx=canvas?canvas.getContext("2d"):null;
@@ -141,16 +141,27 @@
   applySheetHeight(s[n],animate!==false,n);
  }
 
- function viewName(name){
+ function viewName(name,point=null){
   const sheet=$("around-sheet");
   const nearbyOpen=name==="nearby";
-  if(name==="nearby"){name="map";if(sheet){applySheetSnap("full")}}
+  if(nearbyOpen)name="map";
+  mapFocusPoint=name==="map"&&validPoint(point)&&point.confidence!=="withdrawn"?point:null;
+  const focused=Boolean(mapFocusPoint);
+  if(sheet)sheet.hidden=focused;
+  $("map-filter-pills").hidden=focused;
+  $("map-focus-controls").hidden=!focused;
+  canvas?.setAttribute("aria-label",focused?"Carte de Leonida · "+mapFocusPoint.name:"Carte de Leonida. Touche pour indiquer où tu es.");
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!=="view-"+name);
+  if(nearbyOpen&&sheet)applySheetSnap("full");
   document.querySelectorAll("nav [data-view]").forEach(b=>{
    b.setAttribute("aria-current",String(nearbyOpen?b.dataset.view==="map":b.dataset.view===name));
   });
   if(name==="catalog")renderCatalog();
-  if(name==="map"){schedule();renderAround();renderFilterPills();renderRadii()}
+  if(name==="map"){
+   if(mapFocusPoint)focus(mapFocusPoint);
+   else{renderAround();renderFilterPills();renderRadii()}
+   schedule();
+  }
   if(name==="detail")renderDetail(detailPoint);
   if(name!=="detail")render();
   try{if(name==="home"||name==="catalog"||name==="part"||name==="goals")window.scrollTo({top:0,behavior:"instant"})}catch{}
@@ -223,7 +234,7 @@
  function loadGeography(){
   fetch("/geography.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("geography");return r.json()}).then(d=>{
    if(d.version!==1||!Array.isArray(d.land)||!d.roads)throw Error("geography");
-   geography=d;verifyCalibration();if(mapPosition)focus(mapPosition);else overview();schedule();
+   geography=d;verifyCalibration();if(!mapFocusPoint){if(mapPosition)focus(mapPosition);else overview()}schedule();
   }).catch(()=>{syncStyleToggle();schedule()});
  }
  function syncStyleToggle(){
@@ -508,7 +519,9 @@
   const note=document.createElement("textarea");note.maxLength=1000;note.rows=3;note.setAttribute("aria-label","Note personnelle");note.placeholder="Ajoute tes observations…";note.value=personal()?.notes?.[pt.id]?.value||"";
   const saveNote=document.createElement("button");saveNote.type="button";saveNote.className="btn small";saveNote.textContent="Enregistrer ma note";
   const noteStatus=document.createElement("small");noteStatus.setAttribute("role","status");saveNote.addEventListener("click",()=>{const ok=mutatePersonal(s=>{s.notes[pt.id]={value:note.value.trim(),at:stamp()}});noteStatus.textContent=ok?"Note enregistrée.":"Enregistrement impossible."});noteSection.append(nh,note,saveNote,noteStatus);
-  const mapButton=document.createElement("button");mapButton.type="button";mapButton.className="btn";mapButton.textContent="Voir sur la carte";mapButton.addEventListener("click",()=>{viewName("map");focus(pt)});actions.append(mapButton);
+  if(validPoint(pt)&&pt.confidence!=="withdrawn"){
+   const mapButton=document.createElement("button");mapButton.type="button";mapButton.className="btn";mapButton.textContent="Voir sur la carte";mapButton.addEventListener("click",()=>{viewName("map",pt);$("map-show-all").focus()});actions.append(mapButton);
+  }
   const gridWrap=document.createElement("section");gridWrap.className="detail-section";
   const gh=document.createElement("h3");gh.textContent="Caractéristiques";
   const grid=document.createElement("div");grid.className="detail-grid";
@@ -597,9 +610,9 @@
   markerHits=[];
   if(!M())return;
   const done=foundIds(),visible=[];
-  for(const p of mergedPoints()){
+  for(const p of mapFocusPoint?[mapFocusPoint]:mergedPoints()){
    if(!validPoint(p)||p.confidence==="withdrawn")continue;
-   if(mapFilter!=="all"&&p.kind!==mapFilter)continue;
+   if(!mapFocusPoint&&mapFilter!=="all"&&p.kind!==mapFilter)continue;
    const a=M().screenAt(view,w,h,p);
    if(a.x<-16||a.x>w+16||a.y<-16||a.y>h+16)continue;
    visible.push(p);
@@ -625,7 +638,7 @@
     markerHits.push({x:a.x,y:a.y,r:r+8,type:"point",point:p});
    }
   }
-  if(mapPosition&&M().valid(mapPosition)){
+  if(!mapFocusPoint&&mapPosition&&M().valid(mapPosition)){
    const a=M().screenAt(view,w,h,mapPosition);
    ctx.beginPath();ctx.arc(a.x,a.y,aroundRadius===1500?0:aroundRadius*view.scale,0,Math.PI*2);
    ctx.strokeStyle="#fa4ba788";ctx.lineWidth=2;if(aroundRadius!==1500)ctx.stroke();
@@ -678,7 +691,7 @@
     const hit=hitMarker(...p);
     if(hit&&hit.type==="cluster")animateTo({x:hit.cx,y:hit.cy,scale:Math.min(64,Math.max(view.scale*2.2,3))});
     else if(hit&&hit.point)openDetail(hit.point,"home");
-    else{const q=M().worldAt(view,...size(),...p);if(M().valid(q))setPosition(q.x,q.y,null,false)}
+    else if(!mapFocusPoint){const q=M().worldAt(view,...size(),...p);if(M().valid(q))setPosition(q.x,q.y,null,false)}
    }
    pointers.delete(e.pointerId);starts.delete(e.pointerId);
   });
@@ -687,7 +700,7 @@
   let mapSized=false;
   new ResizeObserver(()=>{
    const [w,h]=size();
-   if(!mapSized&&w&&h){mapSized=true;if(mapPosition)schedule();else overview()}
+   if(!mapSized&&w&&h){mapSized=true;if(mapPosition||mapFocusPoint)schedule();else overview()}
    else schedule();
   }).observe(canvas);
  }
@@ -739,6 +752,7 @@
  }
 
  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>viewName(b.dataset.view)));
+ $("map-show-all")?.addEventListener("click",()=>{viewName("map");canvas?.focus()});
  document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{
    if(b.closest("#view-home")&&b.dataset.kind){catalogFilter=b.dataset.kind;catalogLimit=PAGE;viewName("catalog");$("catalog-list")?.scrollIntoView({block:"start",behavior:"smooth"});return}
   if(b.dataset.kind){mapFilter=b.dataset.kind;persistMapPrefs();viewName("map")}

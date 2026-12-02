@@ -220,6 +220,7 @@ body:has(#view-catalog:not([hidden])) .shell{padding-top:12px}
 .home-progress #coverage-caption{flex:none;font-size:11px;color:#d4d7e3;font-weight:750;letter-spacing:.02em;min-width:7.5ch;text-align:right}
 .home-filters{flex:none;display:flex;gap:8px;overflow-x:auto;padding:0 10px 8px;background:#0c0a16e8;z-index:3;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .home-filters::-webkit-scrollbar{display:none}
+.home-filters[hidden],.around-sheet[hidden]{display:none}
 .home-filters button{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid #ffffff18;border-radius:999px;background:#161022;color:#d4d7e3;font-size:12px;font-weight:750}
 .home-filters button svg{width:16px;height:16px}
 .home-filters button[aria-pressed=true]{background:var(--pink);border-color:transparent;color:#fff}
@@ -439,6 +440,7 @@ body:has(#view-home:not([hidden])) .nav button{min-height:0}
    <span id="map-attrib" class="map-attrib">Néon LEONIDA · géométrie Open GTA 6 Map (CC BY 4.0)</span>
   </div>
   <div class="home-filters" id="map-filter-pills" role="tablist" aria-label="Filtrer la carte par catégorie"></div>
+  <div class="home-filters" id="map-focus-controls" hidden><button id="map-show-all" type="button">Retrouver la carte complète</button></div>
   <div class="home-canvas-wrap">
    <canvas id="leonida-map" width="800" height="600" aria-label="Carte de Leonida. Touche pour indiquer où tu es." tabindex="0"></canvas>
    <section class="around-sheet" id="around-sheet" data-snap="mid">
